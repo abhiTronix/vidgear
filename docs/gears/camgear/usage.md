@@ -247,6 +247,13 @@ The complete usage example is as follows:
     with its [`options`](params/#options) dictionary parameter. **More information can be found [here ➶](advanced/source_params/#exclusive-camgear-attributes)**
 
 
+??? warning "Video codec, JavaScript runtime and resolution labels"
+
+    - **Codec:** At equal resolution, CamGear prefers **H.264** streams, which every OpenCV build can decode. Resolutions that YouTube only offers as VP9/AV1 _(such as `QDia3e12czc` at `best`)_ need an OpenCV build whose FFmpeg can decode them. You can change this preference with yt-dlp's `format_sort` parameter in [`STREAM_PARAMS`](advanced/source_params/#exclusive-camgear-attributes).
+    - **JavaScript runtime:** yt-dlp requires a JavaScript runtime _(with `yt-dlp-ejs`)_ for full YouTube support. Install [Deno](https://deno.com) _(enabled by default)_, or use [Node.js](https://nodejs.org) with `STREAM_PARAMS={"js_runtimes": {"node": {}}}`. Without one, fewer streams are available.
+    - **Resolution labels:** `STREAM_RESOLUTION` labels are approximate: a stream is matched by its shorter side _(or by its longer side for non-16:9 videos)_ within 2%, so cropped _(`1280x718`)_, ultrawide _(`1920x800`)_ and vertical _(`1080x1920`)_ videos get the nearest label.
+
+
 ??? tip "Accessing Stream's Metadata :material-database-eye:"
 
     CamGear now provides `ytv_metadata` global parameter for accessing given Video's metadata as JSON Object. It can used as follows:

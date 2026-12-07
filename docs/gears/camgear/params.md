@@ -75,7 +75,7 @@ Its valid input can be one of the following:
 
     !!! warning "Requirements for GStreamer Pipelining"
 
-        GStreamer Pipelining in WriteGear your OpenCV to be built with GStreamer support. Checkout [this FAQ](../../help/camgear_faqs/#how-to-compile-opencv-with-gstreamer-support) for compiling OpenCV with GStreamer support.
+        GStreamer Pipelining in CamGear requires your OpenCV to be built with GStreamer support. Checkout [this FAQ](../../help/camgear_faqs/#how-to-compile-opencv-with-gstreamer-support) for compiling OpenCV with GStreamer support.
 
         Thereby, You can easily check GStreamer support by running `print(cv2.getBuildInformation())` python command and see if output contains something similar as follows:
 
@@ -86,17 +86,17 @@ Its valid input can be one of the following:
          ...
          ```
 
-    Be sure convert video output into BGR colorspace before pipelining as follows:
+    Be sure convert video output into BGR colorspace before pipelining, and select the GStreamer backend explicitly as follows:
 
     ```python
-    CamGear(source='udpsrc port=5000 ! application/x-rtp,media=video,payload=96,clock-rate=90000,encoding-name=H264, ! rtph264depay ! decodebin ! videoconvert ! video/x-raw, format=BGR ! appsink')
+    CamGear(source='udpsrc port=5000 ! application/x-rtp,media=video,payload=96,clock-rate=90000,encoding-name=H264, ! rtph264depay ! decodebin ! videoconvert ! video/x-raw, format=BGR ! appsink', backend=cv2.CAP_GSTREAMER)
     ```
 
 &nbsp;
 
 ## **`stream_mode`**
 
-This parameter controls the Stream Mode, .i.e if enabled(`stream_mode=True`), the CamGear API will interpret the given `source` input as YouTube URL address. 
+This parameter controls the Stream Mode, .i.e if enabled(`stream_mode=True`), the CamGear API will interpret the given `source` input as any [yt-dlp supported](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md#supported-sites) Streaming Website URL address (such as YouTube, Twitch, etc.). 
 
 !!! bug "Due to a [**FFmpeg bug**](https://github.com/abhiTronix/vidgear/issues/133#issuecomment-638263225) that causes video to freeze frequently in OpenCV, It is advised to always use [GStreamer backend](#backend) for any livestream videos. Checkout [this FAQ](../../help/camgear_faqs/#how-to-compile-opencv-with-gstreamer-support) for compiling OpenCV with GStreamer support."
 
@@ -158,6 +158,10 @@ Its value can be for e.g. `backend = cv2.CAP_DSHOW` for selecting Direct Show as
 CamGear(source=0, backend = cv2.CAP_DSHOW)
 ```
 
+!!! warning "Always select the `backend` explicitly when using [open-time properties](advanced/source_params/#open-time-properties), since the default `cv2.CAP_ANY` silently skips any backend that rejects them and opens the source with the next one."
+
+!!! note "On OpenCV 5.x, `stream.get()` returns `-1` for properties that the selected backend doesn't support _(OpenCV 4.x returns `0`)_."
+
 &nbsp;
 
 ## **`options`** 
@@ -180,6 +184,10 @@ options = {"CAP_PROP_FRAME_WIDTH":320, "CAP_PROP_FRAME_HEIGHT":240, "CAP_PROP_FP
 # assigning it
 CamGear(source=0, **options)
 ```
+
+!!! info "Invalid property names, values and properties that the source/backend rejects are discarded with a warning, instead of being ignored silently."
+
+!!! tip "On cameras, always set `CAP_PROP_FRAME_WIDTH` and `CAP_PROP_FRAME_HEIGHT` together, and verify the shape of the frames you get, since some backends _(such as DirectShow)_ accept a single dimension but keep the old frame size."
 
 &nbsp;
 
