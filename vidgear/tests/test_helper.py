@@ -23,6 +23,7 @@ limitations under the License.
 import logging as log
 import os
 import platform
+import re
 import shutil
 import subprocess
 import tempfile
@@ -39,6 +40,7 @@ from mpegdash.parser import MPEGDASHParser
 from vidgear.gears.asyncio.helper import generate_webdata, validate_webdata
 from vidgear.gears.helper import (
     Backend,
+    capPropId,
     check_gstreamer_support,
     check_output,
     create_blank_frame,
@@ -635,15 +637,31 @@ def test_get_video_bitrate():
         pytest.fail(str(e))
 
 
-@pytest.mark.skipif(platform.system() in ["Darwin", "Windows"], reason="Not supported")
 def test_check_gstreamer_support():
     """
-    Testing check_gstreamer_support function
+    Testing check_gstreamer_support function agrees with OpenCV build information (pip wheels have no GStreamer)
     """
-    try:
-        assert check_gstreamer_support(), "Test check_gstreamer_support failed!"
-    except Exception as e:
-        pytest.fail(str(e))
+    expected = re.search(r"GStreamer:\s+YES", cv2.getBuildInformation()) is not None
+    assert check_gstreamer_support(logging=True) == expected
+
+
+@pytest.mark.parametrize(
+    "name, valid",
+    [
+        ("CAP_PROP_FPS", True),
+        ("COLOR_BGR2GRAY", True),
+        ("VideoCapture", False),
+        ("__version__", False),
+        ("im_wrong", False),
+        (None, False),
+    ],
+)
+def test_capPropId(name, valid):
+    """
+    Testing capPropId only returns integer OpenCV constants
+    """
+    value = capPropId(name)
+    assert type(value) is int if valid else value is None
 
 
 @pytest.mark.parametrize(
