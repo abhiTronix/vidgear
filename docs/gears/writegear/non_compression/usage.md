@@ -239,8 +239,8 @@ output_params = {"-gst_pipeline_mode": True}
 # open live video stream on webcam at first index(i.e. 0) device
 stream = cv2.VideoCapture(0)
 
-# gst pipeline to write to a file `foo.mp4` at 1M video-bitrate
-GSTPipeline = "appsrc ! videoconvert ! avenc_mpeg4 bitrate=100000 ! mp4mux ! filesink location={}".format(
+# gst pipeline to write to a file `foo.mp4` at 1M video-bitrate (`x264enc` bitrate is in kbit/s)
+GSTPipeline = "appsrc ! videoconvert ! video/x-raw,format=I420 ! x264enc bitrate=1000 ! mp4mux ! filesink location={}".format(
     "foo.mp4"
 )
 
