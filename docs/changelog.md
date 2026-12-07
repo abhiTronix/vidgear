@@ -30,6 +30,9 @@ limitations under the License.
     - [x] 🚩 **YT_backend:**
         * Prefers H.264 streams at equal resolution via yt-dlp's `format_sort` _(overridable in `STREAM_PARAMS`)_, which every OpenCV/FFmpeg build decodes.
         * `STREAM_RESOLUTION` labels now match the short side _(or the long side for non-16:9 videos)_ within 2%, so cropped _(`1280x718`)_, ultrawide and vertical videos get labels.
+    - [x] ⚡️ **WriteGear: VideoWriter properties in Non-Compression Mode:**
+        * Any `VIDEOWRITER_PROP_*` key in `output_params` _(e.g. `VIDEOWRITER_PROP_QUALITY`, `VIDEOWRITER_PROP_HW_ACCELERATION`, and OpenCV 5.1's `VIDEOWRITER_PROP_BITRATE`, `VIDEOWRITER_PROP_CRF`, `VIDEOWRITER_PROP_PRESET`, `VIDEOWRITER_PROP_GOP_SIZE`)_ is now passed to `cv2.VideoWriter` at open time and applied with `set()` afterwards.
+        * If the selected backend/codec rejects them, WriteGear warns and opens the writer without them.
 
 ??? success "Updates/Improvements"
     - [x] **CamGear:**
@@ -45,11 +48,14 @@ limitations under the License.
         * Network playback test now serves the test video locally with FFmpeg.
         * Added CamGear tests for open-time properties, invalid options/colorspaces, context manager, `stop()` without `start()`, and GStreamer pipelines _(when OpenCV is built with GStreamer)_; added `capPropId` tests.
         * GStreamer support test now checks against OpenCV's build information.
+        * Added WriteGear Non-Compression test for `VIDEOWRITER_PROP_*` properties, including one the backend rejects.
     - [x] **Docs:**
         * Documented open-time properties, hardware-accelerated decoding, `format_sort`/`js_runtimes` in `STREAM_PARAMS`, YouTube codec/JavaScript runtime requirements, and approximate resolution labels.
         * Added Deep Learning examples with CamGear _(YuNet face detection, YOLOX object detection, VitTrack tracking, MOG2 motion detection)_ that work with OpenCV 4.x and 5.x, and notes on APIs removed in OpenCV 5.x.
         * Added CamGear FAQs for GPU decoding and `certificate verify failed` errors; noted `-1` from `get()` on OpenCV 5.x.
         * Updated OpenCV requirement to 4.5.2+ in installation docs and README, fixed OpenCV `3.4` links, mislabelled VideoWriter links and `cv2.write()` references.
+        * Documented `VIDEOWRITER_PROP_*` properties in WriteGear Non-Compression Mode.
+        * Fixed WriteGear GStreamer examples: the `output_params` snippet didn't enable GStreamer Pipeline Mode, and `avenc_mpeg4` ignored its `bitrate`, so the examples now use `x264enc bitrate=1000` _(1 Mbps)_ with `I420` frames.
 
 ??? danger "Breaking Updates/Changes"
     - [ ] 💥 **OpenCV:** Dropped OpenCV 3.x support; VidGear now requires OpenCV 4.5.2 or newer _(4.x and 5.x)_.
@@ -65,6 +71,9 @@ limitations under the License.
         * Fixed `720p` and other labels reverting to `best` for videos that aren't exactly 16:9.
         * Fixed AV1 streams being selected by default, which OpenCV 5.0 wheels can't decode on Linux.
         * Fixed `std_headers` leaking into every other `YoutubeDL` instance.
+    - [x] **WriteGear:**
+        * Fixed `-fourcc` being upper-cased, which made FFmpeg reject case-sensitive codes such as `mp4v` in `.mp4` files.
+        * Fixed spurious "isn't a valid system path" warnings for GStreamer pipelines in GStreamer Pipeline Mode.
 
 ## v0.3.8 (2026-11-23)
 
