@@ -60,36 +60,36 @@ dynamic = ["version", "readme"]
 
 [project.optional-dependencies]
 core = [
-    "yt-dlp[default]>=2026.10.26",
+    "yt-dlp[default]>=2026.12.6",
     "pyzmq>=27.3.0",
     "Pillow>=13.0.0",
-    "simplejpeg>=1.9.0",
+    "simplejpeg>=1.10.1",
     "deffcode>=0.3.0",
     "mss>=10.2.0",
     "pyscreenshot>=3.1",
     "dxcam>=0.3.0; sys_platform == 'win32'",
     "pexpect>=4.9.0; sys_platform != 'win32'",
-    "paramiko>=4.0.0; sys_platform == 'win32'",
-    "tornado>=6.1; sys_platform == 'win32'",
+    "paramiko>=5.1.0; sys_platform == 'win32'",
+    "tornado>=6.6.2; sys_platform == 'win32'",
 ]
 asyncio = [
-    "yt-dlp[default]>=2026.10.26",
+    "yt-dlp[default]>=2026.12.6",
     "pyzmq>=27.3.0",
-    "simplejpeg>=1.9.0",
+    "simplejpeg>=1.10.1",
     "deffcode>=0.3.0",
     "mss>=10.2.0",
     "Pillow>=13.0.0",
     "pyscreenshot>=3.1",
     "starlette>=1.10.0",
     "jinja2>=3.1.6",
-    "msgspec>=0.20.0",
-    "aiortc>=1.16.0",
-    "uvicorn>=0.54.0",
+    "msgspec>=0.23.0",
+    "aiortc>=1.17.2",
+    "uvicorn>=0.55.0",
     "dxcam>=0.3.0; sys_platform == 'win32'",
     "uvloop>=0.23.0; sys_platform != 'win32'",
     "pexpect>=4.9.0; sys_platform != 'win32'",
-    "paramiko>=4.0.0; sys_platform == 'win32'",
-    "tornado>=6.1; sys_platform == 'win32'",
+    "paramiko>=5.1.0; sys_platform == 'win32'",
+    "tornado>=6.6.2; sys_platform == 'win32'",
 ]
 
 [project.urls]
