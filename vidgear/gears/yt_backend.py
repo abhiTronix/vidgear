@@ -53,18 +53,8 @@ if yt_dlp is not None:
             self.streams_metadata = {}
             self.streams = {}
 
-            # define supported resolution values
-            self.supported_resolutions: dict[str, str] = {
-                "256x144": "144p",
-                "426x240": "240p",
-                "640x360": "360p",
-                "854x480": "480p",
-                "1280x720": "720p",
-                "1920x1080": "1080p",
-                "2560x1440": "1440p",
-                "3840x2160": "2160p",
-                "7680x4320": "4320p",
-            }
+            # define supported resolution values (short side of a 16:9 frame)
+            self.supported_resolutions = (144, 240, 360, 480, 720, 1080, 1440, 2160, 4320)
 
             # assign source_url
             self.source_url = source_url
@@ -75,20 +65,23 @@ if yt_dlp is not None:
                 "quiet": True,
                 "prefer_insecure": False,
                 "no_warnings": not logging,
-                "dump_single_json": True,
                 "extract_flat": True,
                 "skip_download": True,
+                # at equal resolution prefer H.264, which every OpenCV/FFmpeg build decodes
+                "format_sort": ["res", "vcodec:h264"],
             }
             # remove any attribute from user dict
             # that can cause API to fail
             stream_params.pop("format", None)
-            stream_params.pop("dump_single_json", None)
             stream_params.pop("extract_flat", None)
 
-            # extract exclusive params
+            # map legacy `std_headers` to per-instance `http_headers` (never mutate yt-dlp's globals)
             std_hdrs = stream_params.pop("std_headers", None)
-            if std_hdrs is not None and isinstance(std_hdrs, dict):
-                yt_dlp.utils.std_headers.update(std_hdrs)
+            if isinstance(std_hdrs, dict):
+                stream_params["http_headers"] = {
+                    **std_hdrs,
+                    **stream_params.get("http_headers", {}),
+                }
 
             # update with user defined options
             self.ydl_opts.update(stream_params)
@@ -139,6 +132,16 @@ if yt_dlp is not None:
             # return data
             return extracted_data
 
+        def __label(self, stream: dict) -> str | None:
+            # match the short side first, then the long side of a 16:9 frame, within 2%
+            # (cropped `1280x718`, ultrawide `1920x800`, vertical `1080x1920`)
+            short, long = sorted((stream.get("width") or 0, stream.get("height") or 0))
+            for side, scale in ((short, 1), (long, 16 / 9)):
+                for res in self.supported_resolutions:
+                    if abs(side - res * scale) <= 0.02 * res * scale:
+                        return "{}p".format(res)
+            return None
+
         def __extract_streams(self):
             # extract streams
             streams = {}
@@ -158,14 +161,13 @@ if yt_dlp is not None:
                     and stream_protocol != "http_dash_segments"
                 ):
                     # check if stream resolution is supported
-                    if stream_dim in self.supported_resolutions:
-                        stream_res = self.supported_resolutions[stream_dim]
-                        if (
-                            not stream_with_audio  # prefer audioless
-                            or stream_protocol in ["https", "http"]  # prefer http/https
-                            or stream_res not in streams  # check if already not in dict
-                        ):
-                            streams[stream_res] = stream_url
+                    stream_res = self.__label(stream)
+                    if stream_res and (
+                        not stream_with_audio  # prefer audioless
+                        or stream_protocol in ["https", "http"]  # prefer http/https
+                        or stream_res not in streams  # check if already not in dict
+                    ):
+                        streams[stream_res] = stream_url
                     # otherwise make a copy
                     if (
                         not stream_with_audio  # prefer audioless
