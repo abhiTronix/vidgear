@@ -445,7 +445,11 @@ class PiGear:
 
         # separately handle colorspace value to int conversion
         if colorspace is not None:
-            self.color_space = capPropId(colorspace.strip())
+            colorspace = colorspace.strip()
+            # only `COLOR_*` constants are colorspaces
+            self.color_space = (
+                capPropId(colorspace) if colorspace.startswith("COLOR_") else None
+            )
             if self.__logging and self.color_space is not None:
                 logger.debug(
                     "Enabling `{}` colorspace for this video stream!".format(
