@@ -67,7 +67,7 @@ Its valid input can be one of the following:
     output_params = {"-gst_pipeline_mode": True}
     # Define writer
     writer = WriteGear(
-    output="appsrc ! videoconvert ! avenc_mpeg4 bitrate=100000 ! mp4mux ! filesink location=foo.mp4", compression_mode=False) 
+    output="appsrc ! videoconvert ! video/x-raw,format=I420 ! x264enc bitrate=1000 ! mp4mux ! filesink location=foo.mp4", compression_mode=False, **output_params)
     ```
 
 &nbsp;
@@ -116,16 +116,21 @@ Non-Compression Mode only gives access to a limited number of Parameters through
 
 #### A. OpenCV Parameters
 
-WriteGear provides access to all available [**OpenCV's VideoWriter API**](https://docs.opencv.org/master/dd/d9e/classcv_1_1VideoWriter.html#ad59c61d8881ba2b2da22cff5487465b5) parameters in Non-Compression Mode.
+WriteGear provides access to these [**OpenCV's VideoWriter API**](https://docs.opencv.org/master/dd/d9e/classcv_1_1VideoWriter.html#ad59c61d8881ba2b2da22cff5487465b5) parameters in Non-Compression Mode.
 
 | Parameters | Description |
 |:-----------:|-------------|
-|`-fourcc`| _4-character code of codec used to encode frames_ |
+|`-fourcc`| _4-character code of codec used to encode frames (case-sensitive, for e.g. `MJPG`, `mp4v`, `avc1`)_ |
 |`-fps`| _controls the framerate of output video, float accepted (Default value: 25)_ |
 |`-backend`| (optional) _In case of multiple backends, this parameter allows us to specify VideoWriter API's backends to use. Its valid values are `CAP_FFMPEG` or `CAP_GSTREAMER`(if enabled)_  |
 |`-color`| (optional, bool) _If `True`, the encoder will expect and encode color frames, otherwise grayscale frames (Default: auto-detected from the first frame's channels; non-bool values are ignored)_ |
+|`VIDEOWRITER_PROP_*`| (optional, int) _Any [VideoWriter property](https://docs.opencv.org/4.x/d4/d15/group__videoio__flags__base.html) by its name, such as `VIDEOWRITER_PROP_QUALITY`, `VIDEOWRITER_PROP_HW_ACCELERATION` or the OpenCV 5.1+ encoder controls `VIDEOWRITER_PROP_BITRATE`, `VIDEOWRITER_PROP_CRF`, `VIDEOWRITER_PROP_PRESET` and `VIDEOWRITER_PROP_GOP_SIZE`. For e.g. `{"-backend": "CAP_FFMPEG", "-fourcc": "mp4v", "VIDEOWRITER_PROP_BITRATE": 1000000}`_ |
 
 !!! warning "`-height` and `-width` parameter are no longer supported and are automatically derived from the input frames."
+
+!!! warning "`VIDEOWRITER_PROP_*` properties are backend and codec specific"
+
+    They are passed to the VideoWriter when it opens, and applied again with `set()` afterwards _(some, such as `VIDEOWRITER_PROP_QUALITY`, only take effect this way)_. If the selected backend/codec rejects any of them, WriteGear logs a warning, discards all of them, and opens the writer without them. Select the `-backend` explicitly when using them.
 
 #### B. Exclusive Parameters
 
