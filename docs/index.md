@@ -130,7 +130,7 @@ It is something I am doing with my own free time. But so much more needs to be d
 
 Here is a Bibtex entry you can use to cite this project in a publication:
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23656015.svg)](https://doi.org/10.5281/zenodo.23656015)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24453033.svg)](https://doi.org/10.5281/zenodo.24453033)
 
 ```BibTeX
 @software{vidgear,
@@ -147,13 +147,13 @@ Here is a Bibtex entry you can use to cite this project in a publication:
                   Mickaël Schoentgen and
                   Renaud Bouckenooghe and
                   Ibtsam Ahmad},
-  title        = {abhiTronix/vidgear: VidGear Stable v0.3.6},
-  month        = oct,
+  title        = {abhiTronix/vidgear: VidGear Stable v0.3.8},
+  month        = nov,
   year         = 2026,
   publisher    = {Zenodo},
-  version      = {vidgear-0.3.6},
-  doi          = {10.5281/zenodo.23656015},
-  url          = {https://doi.org/10.5281/zenodo.23656015},
+  version      = {vidgear-0.3.8},
+  doi          = {10.5281/zenodo.24453033},
+  url          = {https://doi.org/10.5281/zenodo.24453033},
 }
 ```
 
