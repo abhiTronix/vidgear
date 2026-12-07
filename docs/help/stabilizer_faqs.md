@@ -154,17 +154,7 @@ The same instance can then be reused for a new video stream without reinitializa
 
 ## Which OpenCV versions are supported by the Stabilizer?
 
-**Answer:** The Stabilizer module supports:
-
-* **OpenCV 3.x**
-* **OpenCV 4.x and later**
-
-Internally, the implementation automatically selects:
-
-* `cv2.estimateRigidTransform` for OpenCV 3
-* `cv2.estimateAffinePartial2D` for OpenCV 4+
-
-No manual configuration is required.
+**Answer:** The Stabilizer module supports **OpenCV 4.5.2 and later**, including **OpenCV 5.x**. It uses `cv2.estimateAffinePartial2D` internally, so no manual configuration is required.
 
 &thinsp;
 

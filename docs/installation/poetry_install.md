@@ -42,7 +42,7 @@ When installing VidGear with Poetry, you need to manually install the following 
 
 * #### :simple-opencv: OpenCV
 
-    Must require OpenCV(3.0+) python binaries installed for all core functions. You can easily install it directly via `poetry`:
+    Must require OpenCV(4.5.2+) python binaries installed for all core functions _(both OpenCV 4.x and 5.x are supported)_. You can easily install it directly via `poetry`:
 
     ??? tip "OpenCV installation from source"
 
