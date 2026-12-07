@@ -338,18 +338,6 @@ class TimeoutHTTPAdapter(HTTPAdapter):
         return super().send(request, **kwargs)
 
 
-def check_CV_version() -> int:
-    """
-    Check installed OpenCV version.
-
-    **Returns:** OpenCV's version first bit
-    """
-    if parse(cv2.__version__) >= parse("4"):
-        return 4
-    else:
-        return 3
-
-
 def check_open_port(address: str, port: int = 22) -> bool:
     """
     Checks whether specified port open at given IP address.
@@ -969,7 +957,7 @@ def delete_ext_safe(
             logging and logger.debug("Deleted file: `{}`".format(file))
 
 
-def capPropId(property: str, logging: bool = True) -> int:
+def capPropId(property: str, logging: bool = True) -> int | None:
     """
     Retrieves the OpenCV property's Integer(Actual) value from string.
 
@@ -977,14 +965,12 @@ def capPropId(property: str, logging: bool = True) -> int:
         property (string): inputs OpenCV property as string.
         logging (bool): enables logging for its operations
 
-    **Returns:** Resultant integer value.
+    **Returns:** Resultant integer value, or `None` if it isn't a valid OpenCV integer constant.
     """
-    integer_value = 0
-    try:
-        integer_value = getattr(cv2, property)
-    except Exception as e:
-        logging and logger.exception(str(e))
-        logger.critical("`{}` is not a valid OpenCV property!".format(property))
+    integer_value = getattr(cv2, str(property), None)
+    # only plain integer constants are valid (rejects classes, functions, `__version__` etc.)
+    if type(integer_value) is not int:
+        logging and logger.critical("`{}` is not a valid OpenCV property!".format(property))
         return None
     return integer_value
 

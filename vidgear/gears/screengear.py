@@ -210,7 +210,11 @@ class ScreenGear:
         # assigns special parameter to global variable and clear
         # separately handle colorspace value to int conversion
         if colorspace:
-            self.color_space = capPropId(colorspace.strip())
+            colorspace = colorspace.strip()
+            # only `COLOR_*` constants are colorspaces
+            self.color_space = (
+                capPropId(colorspace) if colorspace.startswith("COLOR_") else None
+            )
             self.__logging and self.color_space is not None and logger.debug(
                 "Enabling `{}` colorspace for this video stream!".format(
                     colorspace.strip()
