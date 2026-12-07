@@ -150,9 +150,11 @@ class WriteGear:
             # and Whether WriteGear has the write rights
             # to specified file/directory or not
             abs_path = os.path.abspath(output)
-            # URLs and devices are classified later
-            is_url_or_device = "://" in output or (
-                platform.system() == "Linux" and pathlib.Path(output).is_char_device()
+            # URLs, devices and GStreamer pipelines are classified later
+            is_url_or_device = (
+                "://" in output
+                or (platform.system() == "Linux" and pathlib.Path(output).is_char_device())
+                or (not self.__compression and output_params.get("-gst_pipeline_mode") is True)
             )
             if not is_url_or_device and check_WriteAccess(
                 os.path.dirname(abs_path),
@@ -774,6 +776,7 @@ class WriteGear:
         FPS = 0
         BACKEND = ""
         FOURCC = 0
+        PARAMS = []  # open-time `VIDEOWRITER_PROP_*` properties
         # OpenCV silently skips frames whose channels don't match `isColor`
         COLOR = self.__inputchannels != 1
 
@@ -791,15 +794,16 @@ class WriteGear:
         try:
             for key, value in self.__output_parameters.items():
                 if key == "-fourcc":
-                    FOURCC = cv2.VideoWriter_fourcc(*(value.upper()))
+                    FOURCC = cv2.VideoWriter_fourcc(*value)
                 elif key == "-fps":
                     FPS = float(value)
                 elif key == "-backend":
                     BACKEND = capPropId(value.upper())
                 elif key == "-color" and isinstance(value, bool):
                     COLOR = value
-                else:
-                    pass
+                elif key.startswith("VIDEOWRITER_PROP_"):
+                    property = capPropId(key)
+                    property is not None and PARAMS.extend((property, int(value)))
         except Exception as e:
             # log and raise error if something is wrong
             self.__logging and logger.exception(str(e))
@@ -809,30 +813,25 @@ class WriteGear:
 
         # log values for debugging
         self.__logging and logger.debug(
-            "FILE_PATH: {}, FOURCC = {}, FPS = {}, WIDTH = {}, HEIGHT = {}, BACKEND = {}".format(
-                self.__out_file, FOURCC, FPS, WIDTH, HEIGHT, BACKEND
+            "FILE_PATH: {}, FOURCC = {}, FPS = {}, WIDTH = {}, HEIGHT = {}, BACKEND = {}, PARAMS = {}".format(
+                self.__out_file, FOURCC, FPS, WIDTH, HEIGHT, BACKEND, PARAMS
             )
         )
-        # start different OpenCV VideoCapture processes
-        # for with and without Backend.
-        if BACKEND:
-            self.__process = cv2.VideoWriter(
-                self.__out_file,
-                apiPreference=BACKEND,
-                fourcc=FOURCC,
-                fps=FPS,
-                frameSize=(WIDTH, HEIGHT),
-                isColor=COLOR,
+        # start OpenCV VideoWriter process (`cv2.CAP_ANY` if no/invalid backend)
+        args = (self.__out_file, BACKEND or cv2.CAP_ANY, FOURCC, FPS, (WIDTH, HEIGHT))
+        params = [cv2.VIDEOWRITER_PROP_IS_COLOR, int(COLOR)]
+        self.__process = cv2.VideoWriter(*args, params + PARAMS)
+        if PARAMS and not self.__process.isOpened():
+            # a backend/encoder that doesn't support one of these refuses to open at all
+            logger.warning(
+                "`VIDEOWRITER_PROP_*` properties are not supported by this backend/codec. Discarding!"
             )
+            self.__process = cv2.VideoWriter(*args, params)
         else:
-            self.__process = cv2.VideoWriter(
-                self.__out_file,
-                fourcc=FOURCC,
-                fps=FPS,
-                frameSize=(WIDTH, HEIGHT),
-                isColor=COLOR,
-            )
-        # check if OpenCV VideoCapture is opened successfully
+            # some (e.g. `VIDEOWRITER_PROP_QUALITY`) are only applied by `set()` after opening
+            for property, value in zip(PARAMS[::2], PARAMS[1::2], strict=True):
+                self.__process.set(property, value)
+        # check if OpenCV VideoWriter is opened successfully
         if not self.__process.isOpened():
             raise RuntimeError("[WriteGear:ERROR] :: Failed to initialize OpenCV Writer!")
 
