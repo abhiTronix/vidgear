@@ -120,3 +120,23 @@ def test_WriteGear_compression(f_name, output_params, result):
             pytest.fail(str(e))
         else:
             pytest.xfail(str(e))
+
+
+def test_writer_properties(tmp_path):
+    """
+    Testing open-time `VIDEOWRITER_PROP_*` properties, and that a backend rejecting one still writes.
+    """
+    stream = cv2.VideoCapture(return_testvideo_path())
+    frames = [stream.read()[1] for _ in range(10)]
+    stream.release()
+    cases = {
+        "default.avi": {"-backend": "CAP_OPENCV_MJPEG"},
+        "low.avi": {"-backend": "CAP_OPENCV_MJPEG", "VIDEOWRITER_PROP_QUALITY": 5},
+        "rejected.avi": {"-backend": "CAP_FFMPEG", "VIDEOWRITER_PROP_NSTRIPES": 2},
+    }
+    for name, output_params in cases.items():
+        with WriteGear(output=str(tmp_path / name), compression_mode=False, **output_params) as writer:
+            for frame in frames:
+                writer.write(frame)
+        assert len(decode_frames(tmp_path / name)) == len(frames)
+    assert (tmp_path / "low.avi").stat().st_size < (tmp_path / "default.avi").stat().st_size
