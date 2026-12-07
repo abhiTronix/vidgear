@@ -26,10 +26,6 @@ limitations under the License.
 
 &nbsp;
 
-::: vidgear.gears.helper.check_CV_version
-
-&nbsp;
-
 ::: vidgear.gears.helper.check_gstreamer_support
 
 &nbsp;

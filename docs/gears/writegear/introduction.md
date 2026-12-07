@@ -35,7 +35,7 @@ WriteGear also supports streaming with traditional protocols such as [RTSP/RTP](
 
 Best of all, WriteGear grants users the complete freedom to play with any FFmpeg parameter with its exclusive ==Custom Commands function== _(see this [doc](compression/advanced/cciw/))_ without relying on any third-party API.
 
-In addition to this, WriteGear also provides flexible access to [**OpenCV's VideoWriter API**](https://docs.opencv.org/3.4/d8/dfe/classcv_1_1VideoCapture.html) tools for video-frames encoding without compression.
+In addition to this, WriteGear also provides flexible access to [**OpenCV's VideoWriter API**](https://docs.opencv.org/4.x/dd/d9e/classcv_1_1VideoWriter.html) tools for video-frames encoding without compression.
 
 &thinsp; 
 

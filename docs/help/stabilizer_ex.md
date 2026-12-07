@@ -188,7 +188,7 @@ stab = Stabilizer(smoothing_radius=30, crop_n_zoom=True, border_size=5, logging=
 
 # change with your webcam soundcard, plus add additional required FFmpeg parameters for your writer
 output_params = {
-    "-input_framerate": stream.get(cv2.CAP_PROP_FPS),
+    "-input_framerate": stream.get(cv2.CAP_PROP_FPS) if stream.get(cv2.CAP_PROP_FPS) > 0 else 30, # unknown FPS is `-1` on OpenCV 5.x
     "-thread_queue_size": "512",
     "-ac": "2",
     "-ar": "48000",
@@ -266,7 +266,7 @@ stab = Stabilizer(smoothing_radius=30, crop_n_zoom=True, border_size=5, logging=
 output_params = {
     "-i": unstabilized_videofile,
     "-c:a": "aac",
-    "-input_framerate": stream.get(cv2.CAP_PROP_FPS),
+    "-input_framerate": stream.get(cv2.CAP_PROP_FPS) if stream.get(cv2.CAP_PROP_FPS) > 0 else 30, # unknown FPS is `-1` on OpenCV 5.x
 }
 
 

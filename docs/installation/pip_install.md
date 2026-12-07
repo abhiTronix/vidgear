@@ -96,7 +96,7 @@ When installing VidGear with [pip](https://pip.pypa.io/en/stable/installing/), y
 
 * #### :simple-opencv: OpenCV
 
-    Must require OpenCV(3.0+) python binaries installed for all core functions. You easily install it directly via [pip](https://pypi.org/project/opencv-python/):
+    Must require OpenCV(4.5.2+) python binaries installed for all core functions _(both OpenCV 4.x and 5.x are supported)_. You easily install it directly via [pip](https://pypi.org/project/opencv-python/):
 
     ??? tip "OpenCV installation from source"
 
