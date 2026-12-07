@@ -29,7 +29,6 @@ import numpy as np
 
 # import helper packages
 from ..helper import (
-    check_CV_version,
     logcurr_vidgear_ver,
     logger_handler,
     retrieve_best_interpolation,
@@ -109,8 +108,6 @@ class _StabilizerBase:
 
         # adaptive histogram equalization (shared by all modes)
         self._clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-        # OpenCV major version
-        self._cv2_version = check_CV_version()
         # best available interpolation for resize
         self._interpolation = retrieve_best_interpolation(
             ["INTER_LINEAR_EXACT", "INTER_LINEAR", "INTER_AREA"]
@@ -164,15 +161,9 @@ class _StabilizerBase:
             valid_previous_keypoints = previous_keypoints[status == 1]
 
             # affine estimate between previous_2_current key-points
-            if self._cv2_version == 3:
-                # backward compatibility with OpenCV3
-                transformation = cv2.estimateRigidTransform(
-                    valid_previous_keypoints, valid_curr_kps, False
-                )
-            else:
-                transformation = cv2.estimateAffinePartial2D(
-                    valid_previous_keypoints, valid_curr_kps
-                )[0]
+            transformation = cv2.estimateAffinePartial2D(
+                valid_previous_keypoints, valid_curr_kps
+            )[0]
         except cv2.error:
             logger.warning("Video-Frame is too dark to generate any transformations!")
 

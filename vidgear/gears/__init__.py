@@ -139,7 +139,7 @@ def import_core_dependency(
 import_core_dependency(
     "cv2",
     pkg_name="opencv-python",
-    version="3",
+    version="4.5.2",
 )
 import_core_dependency("numpy")
 import_core_dependency("colorlog")
