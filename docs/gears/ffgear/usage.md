@@ -270,7 +270,7 @@ FFGear internally implements the [`yt_dlp`][yt_dlp] backend for seamlessly pipel
 
     ???+ warning "AV1 Dependency in FFmpeg"
 
-        Most of the time, YouTube defaults to the AV1 video format. Therefore, you need an FFmpeg build that includes `libdav1d` for software AV1 decoding, which requires it to be compiled using the flag: `--enable-libdav1d`.
+        At equal resolution, VidGear prefers H.264 streams _(this can be changed with yt-dlp's `format_sort` parameter in `STREAM_PARAMS`)_, but YouTube offers some resolutions only in the AV1 video format. Therefore, you need an FFmpeg build that includes `libdav1d` for software AV1 decoding, which requires it to be compiled using the flag: `--enable-libdav1d`.
 
         **Check if you already have it:** Run this command in your terminal or command prompt:
         
@@ -1121,7 +1121,7 @@ In this example we stream **BGR24** video frames from looping video using FFGear
 
 ## Using FFGear with OpenCV VideoWriter API
 
-FFGear integrates seamlessly with OpenCV's [`VideoWriter()`](https://docs.opencv.org/3.4/dd/d9e/classcv_1_1VideoWriter.html#ad59c61d8881ba2b2da22cff5487465b5) class to encode video frames into a multimedia file. However, it lacks fine-grained control over output quality, bitrate, compression, and other advanced parameters—features that are readily available with **WriteGear API's Compression Mode**.
+FFGear integrates seamlessly with OpenCV's [`VideoWriter()`](https://docs.opencv.org/4.x/dd/d9e/classcv_1_1VideoWriter.html#ad59c61d8881ba2b2da22cff5487465b5) class to encode video frames into a multimedia file. However, it lacks fine-grained control over output quality, bitrate, compression, and other advanced parameters—features that are readily available with **WriteGear API's Compression Mode**.
 
 !!! tip "You can use FFGear API's `stream.metadata` property object that dumps source Video's metadata information _(as JSON string)_ to retrieve source framerate and resolution."
 
@@ -1129,7 +1129,7 @@ FFGear integrates seamlessly with OpenCV's [`VideoWriter()`](https://docs.opencv
 
 === "BGR frames"
 
-    By default, OpenCV expects `BGR` format frames in its `cv2.write()` method.
+    By default, OpenCV expects `BGR` format frames in its `cv2.VideoWriter.write()` method.
 
     ```python linenums="1" hl_lines="9 12-14 17 32 49"
     # import the necessary packages
@@ -1185,7 +1185,7 @@ FFGear integrates seamlessly with OpenCV's [`VideoWriter()`](https://docs.opencv
 
 === "RGB frames"
 
-    Since OpenCV expects `BGR` format frames in its `cv2.write()` method, therefore we need to convert `RGB` frames into `BGR` before encoding as follows:
+    Since OpenCV expects `BGR` format frames in its `cv2.VideoWriter.write()` method, therefore we need to convert `RGB` frames into `BGR` before encoding as follows:
 
     ```python linenums="1" hl_lines="9 12-14 17 32 35 52"
     # import the necessary packages
@@ -1244,7 +1244,7 @@ FFGear integrates seamlessly with OpenCV's [`VideoWriter()`](https://docs.opencv
 
 === "GRAYSCALE frames"
 
-    OpenCV also directly consumes `GRAYSCALE` frames in its `cv2.write()` method.
+    OpenCV also directly consumes `GRAYSCALE` frames in its `cv2.VideoWriter.write()` method.
 
     !!! note "When writing a grayscale video, don't forget to add that flag (`isColor=False`) to the `VideoWriter`."
 

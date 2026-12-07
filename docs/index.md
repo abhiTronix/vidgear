@@ -47,7 +47,7 @@ VidGear focuses on simplicity, and thereby lets programmers and software develop
 
 - [x] Once you have VidGear installed, Checkout its **[Function-Specific Gears](gears/)**.
 
-- [x] Also, if you're already familiar with [**OpenCV**][opencv] library, then see **[Switching from OpenCV Library](switch_from_cv.md)**.
+- [x] Also, if you're already familiar with [**OpenCV**][opencv] library _(VidGear supports OpenCV 4.5.2+, including 5.x)_, then see **[Switching from OpenCV Library](switch_from_cv.md)**.
 
 !!! alert "If you're just getting started with OpenCV-Python programming, then refer this [FAQ ➶](help/general_faqs/#im-new-to-python-programming-or-its-usage-in-opencv-library-how-to-use-vidgear-in-my-projects)"
 
