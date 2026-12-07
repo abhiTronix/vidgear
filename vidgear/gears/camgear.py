@@ -31,7 +31,6 @@ from numpy.typing import NDArray
 # import helper packages
 from .helper import (
     capPropId,
-    check_CV_version,
     get_supported_resolution,
     import_dependency_safe,
     logcurr_vidgear_ver,
@@ -46,6 +45,19 @@ logger.addHandler(logger_handler())
 logger.setLevel(log.DEBUG)
 
 yt_dlp = import_dependency_safe("yt_dlp", error="silent")
+
+# VideoCapture properties that only work when given at open time (`set()` returns False afterwards)
+_OPEN_ONLY_PROPS = (
+    "CAP_PROP_HW_ACCELERATION",
+    "CAP_PROP_HW_DEVICE",
+    "CAP_PROP_HW_ACCELERATION_USE_OPENCL",
+    "CAP_PROP_OPEN_TIMEOUT_MSEC",
+    "CAP_PROP_READ_TIMEOUT_MSEC",
+    "CAP_PROP_N_THREADS",
+    "CAP_PROP_VIDEO_STREAM",
+    "CAP_PROP_AUDIO_STREAM",
+    "CAP_PROP_IMAGE_SEQ_START",
+)
 
 
 # Type variable `T` representing class `CamGear`.
@@ -153,11 +165,13 @@ class CamGear:
                                 stream_resolution,
                             )
                         )
-                except Exception:
+                except Exception as e:
                     # raise error if something went wrong
                     raise ValueError(
-                        "[CamGear:ERROR] :: Stream Mode is enabled but Input URL is invalid!"
-                    )
+                        "[CamGear:ERROR] :: Stream Mode is enabled but Input URL is invalid: {}".format(
+                            e
+                        )
+                    ) from e
             else:
                 # raise import errors
                 import_dependency_safe("yt_dlp")
@@ -174,7 +188,7 @@ class CamGear:
             # set values
             self.__thread_timeout = float(self.__thread_timeout)
         else:
-            # defaults to 5mins timeout
+            # defaults to no timeout (blocks until a frame is available)
             self.__thread_timeout = None
 
         self.__queue = None
@@ -201,36 +215,61 @@ class CamGear:
         # stream variable initialization
         self.stream = None
 
-        if backend and isinstance(backend, int):
-            # add backend if specified and initialize the camera stream
-            if check_CV_version() == 3:
-                # Different OpenCV 3.4.x statement
-                self.stream = cv2.VideoCapture(source + backend)
-            else:
-                # Two parameters are available since OpenCV 4+ (master branch)
+        options = {str(k).strip(): v for k, v in options.items()}
+        # open-time only properties must go to the VideoCapture constructor
+        open_params = []
+        for key in [k for k in options if k in _OPEN_ONLY_PROPS]:
+            property, value = capPropId(key), options.pop(key)
+            try:
+                property is not None and open_params.extend((property, int(value)))
+            except (TypeError, ValueError):
+                logger.warning(
+                    "`{}` with value `{}` is invalid. Discarding!".format(key, value)
+                )
+
+        # select backend (`cv2.CAP_ANY` if invalid)
+        backend = backend if type(backend) is int else cv2.CAP_ANY
+        backend and logger.info("Setting backend `{}` for this source.".format(backend))
+        if open_params:
+            self.stream = cv2.VideoCapture(source, backend, open_params)
+            if not self.stream.isOpened():
+                # a backend that doesn't support one of these refuses to open at all (e.g. MSMF)
+                logger.warning(
+                    "Open-time properties are not supported by this source/backend. Discarding!"
+                )
                 self.stream = cv2.VideoCapture(source, backend)
-            logger.info("Setting backend `{}` for this source.".format(backend))
         else:
-            # initialize the camera stream
-            self.stream = cv2.VideoCapture(source)
+            self.stream = cv2.VideoCapture(source, backend)
 
         # initializing colorspace variable
         self.color_space = None
 
         # apply attributes to source if specified
-        options = {str(k).strip(): v for k, v in options.items()}
         for key, value in options.items():
-            property = capPropId(key)
-            property is not None and self.stream.set(property, value)
+            property = capPropId(key) if key.startswith("CAP_PROP_") else None
+            try:
+                applied = property is not None and self.stream.set(property, value)
+            except (TypeError, cv2.error):
+                applied = False
+            applied or logger.warning(
+                "`{}` with value `{}` is not supported by this source/backend. Discarding!".format(
+                    key, value
+                )
+            )
 
         # handle colorspace value
         if colorspace is not None:
-            self.color_space = capPropId(colorspace.strip())
-            self.__logging and self.color_space is not None and logger.debug(
-                "Enabling `{}` colorspace for this video stream!".format(
-                    colorspace.strip()
+            colorspace = colorspace.strip()
+            if colorspace.startswith("COLOR_"):
+                self.color_space = capPropId(colorspace)
+            if self.color_space is None:
+                logger.warning(
+                    "`{}` is not a valid colorspace. Discarding!".format(colorspace)
                 )
-            )
+            else:
+                self.__logging and logger.debug(
+                    "Enabling `{}` colorspace for this video stream!".format(colorspace)
+                )
 
         # initialize and assign frame-rate variable
         self.framerate = 0.0
@@ -247,8 +286,7 @@ class CamGear:
         # check if valid stream
         if grabbed:
             # render colorspace if defined
-            if self.color_space is not None:
-                self.frame = cv2.cvtColor(self.frame, self.color_space)
+            self.frame = self.__apply_colorspace(self.frame)
 
             # initialize and append to queue
             self.__threaded_queue_mode and self.__queue.put(self.frame)
@@ -265,6 +303,33 @@ class CamGear:
 
         # initialize stream read flag event
         self.__stream_read = Event()
+
+    def __apply_colorspace(self, frame: NDArray) -> NDArray:
+        """
+        Converts frame to the assigned colorspace, and discards that colorspace if it is invalid for this frame.
+        """
+        if self.color_space is None:
+            return frame
+        try:
+            return cv2.cvtColor(frame, self.color_space)
+        except Exception as e:
+            # Catch if any error occurred
+            self.color_space = None
+            self.__logging and logger.exception(str(e))
+            logger.warning("Assigned colorspace value is invalid. Discarding!")
+            return frame
+
+    def __enter__(self) -> Self:
+        """
+        Launches the internal *Threaded Frames Extractor* daemon on entering the `with` block.
+        """
+        return self.start()
+
+    def __exit__(self, *_) -> None:
+        """
+        Safely terminates the API on leaving the `with` block.
+        """
+        self.stop()
 
     def start(self) -> Self:
         """
@@ -288,56 +353,48 @@ class CamGear:
         # until the thread is terminated
         # or frames runs out
         # if the thread indicator variable is set, stop the thread
-        while not self.__terminate.is_set():
-            # stream not read yet
-            self.__stream_read.clear()
+        try:
+            while not self.__terminate.is_set():
+                # stream not read yet
+                self.__stream_read.clear()
 
-            # otherwise, read the next frame from the stream
-            (grabbed, frame) = self.stream.read()
+                # otherwise, read the next frame from the stream
+                (grabbed, frame) = self.stream.read()
 
-            # stream read completed
+                # stream read completed
+                self.__stream_read.set()
+
+                # check for valid frame if received
+                if not grabbed:
+                    # no frames received, then safely exit
+                    if self.__threaded_queue_mode:
+                        if self.__queue.empty():
+                            break
+                        else:
+                            continue
+                    else:
+                        break
+
+                # apply colorspace to frames if valid
+                self.frame = self.__apply_colorspace(frame)
+
+                # append to queue
+                self.__threaded_queue_mode and self.__queue.put(self.frame)
+        except Exception as e:
+            # an error from OpenCV must not leave `read()` blocked forever
+            logger.exception(str(e))
+            logger.critical("Failed to read frames from the source. Terminating!")
+        finally:
+            # signal queue we're done
+            self.__threaded_queue_mode and self.__queue.put(None)
+            self.__threaded_queue_mode = False
+
+            # indicate immediate termination
+            self.__terminate.set()
             self.__stream_read.set()
 
-            # check for valid frame if received
-            if not grabbed:
-                # no frames received, then safely exit
-                if self.__threaded_queue_mode:
-                    if self.__queue.empty():
-                        break
-                    else:
-                        continue
-                else:
-                    break
-
-            # apply colorspace to frames if valid
-            if self.color_space is not None:
-                # apply colorspace to frames
-                color_frame = None
-                try:
-                    color_frame = cv2.cvtColor(frame, self.color_space)
-                except Exception as e:
-                    # Catch if any error occurred
-                    color_frame = None
-                    self.color_space = None
-                    self.__logging and logger.exception(str(e))
-                    logger.warning("Assigned colorspace value is invalid. Discarding!")
-                self.frame = color_frame if color_frame is not None else frame
-            else:
-                self.frame = frame
-
-            # append to queue
-            self.__threaded_queue_mode and self.__queue.put(self.frame)
-
-        # signal queue we're done
-        self.__threaded_queue_mode and self.__queue.put(None)
-        self.__threaded_queue_mode = False
-
-        # indicate immediate termination
-        self.__terminate.set()
-        self.__stream_read.set()
-
-        # release resources
-        self.stream.release()
+            # release resources
+            self.stream.release()
 
     def read(self) -> NDArray | None:
         """
@@ -380,3 +437,6 @@ class CamGear:
                         continue
                     self.__queue.task_done()
             self.__thread.join()
+        else:
+            # thread never started, so nothing else releases the source
+            self.stream.release()
