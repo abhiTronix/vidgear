@@ -54,10 +54,22 @@ These tweak parameters can be used to transform input Camera-Source properties _
 	- [X] `STREAM_PARAMS` _(dict)_: This dictionary attribute can be used in CamGear's Stream Mode (`stream_mode=True`) for specifying parameters for its internal `yt_dlp` backend class. Its usage is as follows:
 
 		!!! info "All `STREAM_PARAMS` Supported Parameters"
-			- All yt_dlp parameter can be found [here ➶](https://github.com/yt-dlp/yt-dlp/blob/bd1c7923274962e3027acf63111ccb0d766b9725/yt_dlp/__init__.py#L594-L749)
+			- All yt_dlp parameter can be found [here ➶](https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/YoutubeDL.py) _(or with `help(yt_dlp.YoutubeDL)`)_
 
 		```python
 		options = {"STREAM_PARAMS": {"nocheckcertificate": True}} # disables verifying SSL certificates in yt_dlp
+		```
+
+		For example, the default `format_sort` _(`["res", "vcodec:h264"]`, i.e. prefer H.264 at equal resolution)_ can be overridden to choose the codec/fps of a stream, and `js_runtimes` can enable [Node.js](https://nodejs.org) for full YouTube support when [Deno](https://deno.com) _(yt-dlp's default)_ isn't installed:
+
+		```python
+		options = {
+		    "STREAM_RESOLUTION": "1080p",
+		    "STREAM_PARAMS": {
+		        "format_sort": ["res", "vcodec:vp9", "fps"],  # prefer VP9, then higher FPS
+		        "js_runtimes": {"node": {}},  # use Node.js instead of Deno
+		    },
+		}
 		```
 
 	- [X] `THREADED_QUEUE_MODE` _(boolean)_: This attribute can be used to override Threaded-Queue-Mode mode to manually disable it:
@@ -140,5 +152,53 @@ These tweak parameters can be used to transform input Camera-Source properties _
 | CAP_PROP_CHANNEL 	| Video input or Channel Number (only for those cameras that support) 	|
 | CAP_PROP_AUTO_WB 	| enable/ disable auto white-balance 	|
 | CAP_PROP_WB_TEMPERATURE 	| white-balance color temperature 	|
+| CAP_PROP_ORIENTATION_AUTO 	| if true - rotates output frames of CvCapture considering video file's metadata (FFmpeg/AVFoundation backends only). 	|
+| CAP_PROP_BITRATE 	| (read-only) Video bitrate in kbits/s. 	|
+| CAP_PROP_CODEC_PIXEL_FORMAT 	| (read-only) codec's pixel format. 4-character code. 	|
+
+!!! info "Properties that the source/backend rejects are discarded with a warning. On OpenCV 5.x, `stream.get()` returns `-1` for properties the backend doesn't support."
+
+&nbsp; 
+
+
+### Open-time Properties
+
+!!! note "These properties require OpenCV 4.5.2 or newer _(OpenCV 4.x and 5.x)_."
+
+The following properties can only be applied while opening the source, so CamGear passes them to OpenCV's VideoCapture at open time:
+
+|Values|Description|
+|:--------------------------------------:	|:--------------------------------------------------------------------------------------------------------------------	|
+| CAP_PROP_HW_ACCELERATION 	| Hardware acceleration type (`cv2.VIDEO_ACCELERATION_*`), such as `cv2.VIDEO_ACCELERATION_ANY`. 	|
+| CAP_PROP_HW_DEVICE 	| Hardware device index _(to use with `CAP_PROP_HW_ACCELERATION`)_. 	|
+| CAP_PROP_HW_ACCELERATION_USE_OPENCL 	| If non-zero, create a new OpenCL context and bind it to the current thread. 	|
+| CAP_PROP_OPEN_TIMEOUT_MSEC 	| Timeout in milliseconds for opening a video capture. 	|
+| CAP_PROP_READ_TIMEOUT_MSEC 	| Timeout in milliseconds for reading from a video capture. 	|
+| CAP_PROP_N_THREADS 	| Number of decoding threads. 	|
+| CAP_PROP_VIDEO_STREAM 	| Index of the video stream to read. 	|
+| CAP_PROP_AUDIO_STREAM 	| Index of the audio stream to read. 	|
+| CAP_PROP_IMAGE_SEQ_START 	| Starting index of an image sequence. 	|
+
+!!! warning "Open-time properties are backend-specific"
+
+	- Always select the [`backend`](../params/#backend) explicitly, since the default `cv2.CAP_ANY` silently skips any backend that rejects these properties and opens the source with the next one.
+	- If the selected backend rejects them _(e.g. Media Foundation rejects the timeouts and `CAP_PROP_N_THREADS`, FFmpeg rejects `CAP_PROP_VIDEO_STREAM`, GStreamer rejects `CAP_PROP_N_THREADS` and `CAP_PROP_VIDEO_STREAM`)_, CamGear logs a warning, discards all open-time properties, and opens the source without them.
+	- Hardware decoding is not always faster than software decoding, so measure it on your system. With GStreamer, hardware decoding is selected by the pipeline's decoder elements instead.
+
+```python
+# import required libraries
+from vidgear.gears import CamGear
+import cv2
+
+# hardware-accelerated decoding with timeouts
+options = {
+    "CAP_PROP_HW_ACCELERATION": cv2.VIDEO_ACCELERATION_ANY,
+    "CAP_PROP_OPEN_TIMEOUT_MSEC": 5000,
+    "CAP_PROP_READ_TIMEOUT_MSEC": 5000,
+}
+
+# open-time properties need an explicit backend
+stream = CamGear(source="rtsp://192.168.31.163:554/", backend=cv2.CAP_FFMPEG, **options).start()
+```
 
 &nbsp; 

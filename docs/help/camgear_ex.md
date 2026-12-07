@@ -241,3 +241,239 @@ if __name__ == "__main__":
 ```
 
 &thinsp;
+
+
+## Using CamGear with Deep Learning models in OpenCV
+
+CamGear can feed frames to OpenCV's deep-learning and computer-vision APIs directly. The following examples work with both OpenCV 4.x and 5.x, and use models from the [OpenCV Zoo ➶](https://github.com/opencv/opencv_zoo).
+
+!!! warning "Removed in OpenCV 5.x"
+
+    OpenCV 5.x wheels no longer provide Haar/LBP cascades (`cv2.CascadeClassifier`), `cv2.HOGDescriptor`, the `cv2.ml` module, and the Caffe, Darknet and TensorFlow importers of `cv2.dnn`. Use ONNX models with `cv2.dnn.readNetFromONNX`, or the model-based APIs below, instead.
+
+??? tip "Downloading the models"
+
+    Download the models from `https://github.com/opencv/opencv_zoo/raw/main/models/<model>`, where `<model>` is:
+
+    - `face_detection_yunet/face_detection_yunet_2023mar.onnx` _(Face detection)_
+    - `object_detection_yolox/object_detection_yolox_2022nov.onnx` _(Object detection)_
+    - `object_tracking_vittrack/object_tracking_vittrack_2023sep.onnx` _(Object tracking)_
+
+=== "Face detection (YuNet)"
+
+    !!! info "`cv2.FaceDetectorYN` requires OpenCV 4.5.4 or newer."
+
+    ```python
+    # import required libraries
+    from vidgear.gears import CamGear
+    import cv2
+
+    # open any valid video stream(for e.g `myvideo.mp4` file)
+    stream = CamGear(source="myvideo.mp4").start()
+    detector = None
+
+    # loop over
+    while True:
+
+        # read frames from stream
+        frame = stream.read()
+
+        # check for frame if Nonetype
+        if frame is None:
+            break
+
+        if detector is None:
+            # input size must match the frame size (width, height)
+            detector = cv2.FaceDetectorYN.create(
+                "face_detection_yunet_2023mar.onnx", "", (frame.shape[1], frame.shape[0]), 0.8
+            )
+
+        # `faces` is None when nothing is found
+        _, faces = detector.detect(frame)
+        for x, y, w, h in [] if faces is None else faces[:, :4].astype(int):
+            cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
+
+        # Show output window
+        cv2.imshow("Faces", frame)
+
+        # check for 'q' key if pressed
+        if cv2.waitKey(1) & 0xFF == ord("q"):
+            break
+
+    # close output window
+    cv2.destroyAllWindows()
+
+    # safely close video stream
+    stream.stop()
+    ```
+
+=== "Object detection (YOLOX)"
+
+    ```python
+    # import required libraries
+    from vidgear.gears import CamGear
+    import numpy as np
+    import cv2
+
+    SIZE = 640
+    net = cv2.dnn.readNetFromONNX("object_detection_yolox_2022nov.onnx")
+
+    # grid offsets and strides for decoding YOLOX outputs
+    grids, strides = [], []
+    for s in (8, 16, 32):
+        xv, yv = np.meshgrid(np.arange(SIZE // s), np.arange(SIZE // s))
+        grids.append(np.stack((xv, yv), 2).reshape(-1, 2))
+        strides.append(np.full((grids[-1].shape[0], 1), s))
+    grids, strides = np.concatenate(grids), np.concatenate(strides)
+
+
+    def detect(frame, conf=0.5, nms=0.5):
+        # letterbox to SIZE x SIZE (YOLOX expects BGR, 0-255, no scaling)
+        r = min(SIZE / frame.shape[0], SIZE / frame.shape[1])
+        resized = cv2.resize(frame, (int(frame.shape[1] * r), int(frame.shape[0] * r)))
+        padded = np.full((SIZE, SIZE, 3), 114, np.uint8)
+        padded[: resized.shape[0], : resized.shape[1]] = resized
+        net.setInput(cv2.dnn.blobFromImage(padded))
+        out = np.asarray(net.forward()).reshape(-1, 85).astype(np.float32)
+        out[:, :2] = (out[:, :2] + grids) * strides
+        out[:, 2:4] = np.exp(out[:, 2:4]) * strides
+        scores = out[:, 4:5] * out[:, 5:]
+        boxes = np.column_stack(
+            (out[:, 0] - out[:, 2] / 2, out[:, 1] - out[:, 3] / 2, out[:, 2], out[:, 3])
+        ) / r
+        keep = cv2.dnn.NMSBoxes(boxes.tolist(), scores.max(1).tolist(), conf, nms)
+        return [
+            (boxes[i].astype(int), int(scores[i].argmax()), float(scores[i].max()))
+            for i in np.asarray(keep).flatten().astype(int)
+        ]
+
+
+    # open any valid video stream(for e.g `myvideo.mp4` file)
+    stream = CamGear(source="myvideo.mp4").start()
+
+    # loop over
+    while True:
+
+        # read frames from stream
+        frame = stream.read()
+
+        # check for frame if Nonetype
+        if frame is None:
+            break
+
+        # `class_id` is a COCO class index
+        for (x, y, w, h), class_id, score in detect(frame):
+            cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
+            cv2.putText(
+                frame, "{}: {:.2f}".format(class_id, score), (x, y - 5),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2,
+            )
+
+        # Show output window
+        cv2.imshow("Objects", frame)
+
+        # check for 'q' key if pressed
+        if cv2.waitKey(1) & 0xFF == ord("q"):
+            break
+
+    # close output window
+    cv2.destroyAllWindows()
+
+    # safely close video stream
+    stream.stop()
+    ```
+
+=== "Object tracking (VitTrack)"
+
+    !!! info "`cv2.TrackerVit` requires OpenCV 4.9 or newer."
+
+    ```python
+    # import required libraries
+    from vidgear.gears import CamGear
+    import cv2
+
+    params = cv2.TrackerVit_Params()
+    params.net = "object_tracking_vittrack_2023sep.onnx"
+    tracker = cv2.TrackerVit.create(params)
+
+    # open any valid video stream(for e.g `myvideo.mp4` file)
+    stream = CamGear(source="myvideo.mp4").start()
+
+    # initialize tracker with (x, y, w, h) box on the first frame, or use cv2.selectROI
+    tracker.init(stream.read(), (540, 260, 200, 200))
+
+    # loop over
+    while True:
+
+        # read frames from stream
+        frame = stream.read()
+
+        # check for frame if Nonetype
+        if frame is None:
+            break
+
+        located, (x, y, w, h) = tracker.update(frame)
+        if located:
+            cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
+
+        # Show output window
+        cv2.imshow("Tracking", frame)
+
+        # check for 'q' key if pressed
+        if cv2.waitKey(1) & 0xFF == ord("q"):
+            break
+
+    # close output window
+    cv2.destroyAllWindows()
+
+    # safely close video stream
+    stream.stop()
+    ```
+
+=== "Motion detection (MOG2)"
+
+    !!! info "This example uses background subtraction, and needs no model file."
+
+    ```python
+    # import required libraries
+    from vidgear.gears import CamGear
+    import numpy as np
+    import cv2
+
+    # open any valid video stream(for e.g `myvideo.mp4` file)
+    stream = CamGear(source="myvideo.mp4").start()
+    subtractor = cv2.createBackgroundSubtractorMOG2(history=100, varThreshold=25, detectShadows=False)
+    kernel = np.ones((5, 5), np.uint8)
+
+    # loop over
+    while True:
+
+        # read frames from stream
+        frame = stream.read()
+
+        # check for frame if Nonetype
+        if frame is None:
+            break
+
+        mask = cv2.morphologyEx(subtractor.apply(frame), cv2.MORPH_OPEN, kernel)
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        for contour in contours:
+            if cv2.contourArea(contour) > 1500:
+                x, y, w, h = cv2.boundingRect(contour)
+                cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 0, 255), 2)
+
+        # Show output window
+        cv2.imshow("Motion", frame)
+
+        # check for 'q' key if pressed
+        if cv2.waitKey(1) & 0xFF == ord("q"):
+            break
+
+    # close output window
+    cv2.destroyAllWindows()
+
+    # safely close video stream
+    stream.stop()
+    ```
+
+&thinsp;

@@ -45,6 +45,8 @@ limitations under the License.
 
 **Answer:** CamGear's `framerate` global variable can be used to retrieve framerate of the input video stream.  See [this example ➶](../gears/writegear/compression/usage/#using-compression-mode-with-controlled-framerate).
 
+!!! note "`framerate` is `0.0` when the source doesn't report its framerate. Prefer it over `stream.stream.get(cv2.CAP_PROP_FPS)`, which returns `-1` for unsupported properties on OpenCV 5.x."
+
 &thinsp;
 
 ## How to compile OpenCV with GStreamer support?
@@ -102,7 +104,13 @@ limitations under the License.
 
 ## Can I use GPU to decode the video source?
 
-**Answer:** See [this issue comment ➶](https://github.com/abhiTronix/vidgear/issues/69#issuecomment-551112764).
+**Answer:** Yes, with OpenCV 4.5.2+, by passing the `CAP_PROP_HW_ACCELERATION` _(and optionally `CAP_PROP_HW_DEVICE`)_ open-time properties along with an explicit `backend`. See [Open-time Properties ➶](../gears/camgear/advanced/source_params/#open-time-properties). For full control over hardware decoding, use [FFGear API ➶](../gears/ffgear/) instead.
+
+&thinsp;
+
+## Why CamGear fails on HTTPS streams with `certificate verify failed` error?
+
+**Answer:** The FFmpeg bundled with some OpenCV wheels can't find your system's CA certificates. Point it to them with the `SSL_CERT_FILE` environment variable _(for e.g. `export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt` on Debian/Ubuntu)_ before running your script.
 
 &thinsp;
 
