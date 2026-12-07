@@ -20,6 +20,52 @@ limitations under the License.
 
 # Release Notes
 
+## v0.3.9 (In-progress)
+
+???+ tip "New Features"
+    - [x] ⚡️ **CamGear: Open-time properties:**
+        * `CAP_PROP_HW_ACCELERATION`, `CAP_PROP_HW_DEVICE`, `CAP_PROP_HW_ACCELERATION_USE_OPENCL`, `CAP_PROP_OPEN_TIMEOUT_MSEC`, `CAP_PROP_READ_TIMEOUT_MSEC`, `CAP_PROP_N_THREADS`, `CAP_PROP_VIDEO_STREAM`, `CAP_PROP_AUDIO_STREAM` and `CAP_PROP_IMAGE_SEQ_START` in `options` are now passed to `cv2.VideoCapture` at open time, enabling hardware-accelerated decoding and timeouts.
+        * If the selected backend rejects them _(e.g. MSMF, GStreamer)_, CamGear warns and reopens the source without them.
+    - [x] 🚩 **CamGear:** Added `with CamGear(...) as stream:` context manager support.
+    - [x] 🚩 **YT_backend:**
+        * Prefers H.264 streams at equal resolution via yt-dlp's `format_sort` _(overridable in `STREAM_PARAMS`)_, which every OpenCV/FFmpeg build decodes.
+        * `STREAM_RESOLUTION` labels now match the short side _(or the long side for non-16:9 videos)_ within 2%, so cropped _(`1280x718`)_, ultrawide and vertical videos get labels.
+
+??? success "Updates/Improvements"
+    - [x] **CamGear:**
+        * Unsupported, invalid or non-`CAP_PROP_*` options and invalid colorspaces are discarded with a warning instead of silently.
+        * Colorspace conversion failures are discarded with a warning in both `__init__` and the reading thread.
+        * Stream Mode errors now include the underlying yt-dlp error.
+    - [x] **YT_backend:** `std_headers` mapped to per-instance `http_headers` instead of mutating yt-dlp's global headers; removed no-op `dump_single_json`.
+    - [x] **Helper:** `capPropId` returns `None` for non-integer `cv2` attributes _(e.g. `VideoCapture`)_.
+    - [x] **PiGear/ScreenGear:** Colorspaces must be `COLOR_*` names.
+    - [x] **Stabilizer:** Always uses `cv2.estimateAffinePartial2D`.
+    - [x] **Tests:**
+        * Rewrote CamGear Stream Mode tests to check frames and resolutions, with `pytest.raises` for invalid URLs and playlists; added mocked yt-dlp resolution-label and header tests.
+        * Network playback test now serves the test video locally with FFmpeg.
+        * Added CamGear tests for open-time properties, invalid options/colorspaces, context manager, `stop()` without `start()`, and GStreamer pipelines _(when OpenCV is built with GStreamer)_; added `capPropId` tests.
+        * GStreamer support test now checks against OpenCV's build information.
+    - [x] **Docs:**
+        * Documented open-time properties, hardware-accelerated decoding, `format_sort`/`js_runtimes` in `STREAM_PARAMS`, YouTube codec/JavaScript runtime requirements, and approximate resolution labels.
+        * Added Deep Learning examples with CamGear _(YuNet face detection, YOLOX object detection, VitTrack tracking, MOG2 motion detection)_ that work with OpenCV 4.x and 5.x, and notes on APIs removed in OpenCV 5.x.
+        * Added CamGear FAQs for GPU decoding and `certificate verify failed` errors; noted `-1` from `get()` on OpenCV 5.x.
+        * Updated OpenCV requirement to 4.5.2+ in installation docs and README, fixed OpenCV `3.4` links, mislabelled VideoWriter links and `cv2.write()` references.
+
+??? danger "Breaking Updates/Changes"
+    - [ ] 💥 **OpenCV:** Dropped OpenCV 3.x support; VidGear now requires OpenCV 4.5.2 or newer _(4.x and 5.x)_.
+    - [ ] 💥 **Helper:** Removed `check_CV_version`.
+
+??? bug "Bug-fixes"
+    - [x] **CamGear:**
+        * Fixed open-time properties being silently dropped by `set()`.
+        * Fixed `read()` blocking forever when the reading thread failed _(e.g. resolution change on a running MSMF camera)_; the source is now always released.
+        * Fixed `stop()` without `start()` leaking the source.
+        * Fixed invalid colorspaces for the frames raising from `__init__`.
+    - [x] **YT_backend:**
+        * Fixed `720p` and other labels reverting to `best` for videos that aren't exactly 16:9.
+        * Fixed AV1 streams being selected by default, which OpenCV 5.0 wheels can't decode on Linux.
+        * Fixed `std_headers` leaking into every other `YoutubeDL` instance.
+
 ## v0.3.8 (2026-11-23)
 
 ???+ tip "New Features"
