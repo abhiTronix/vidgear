@@ -86,6 +86,7 @@ jobs:
         run: |
           echo "Using Ruff = $(python -m ruff --version)"
           python -m ruff check vidgear
+          python -m ruff format --check vidgear
       - name: Run pytest tests
         run: |
           PYTHONBINARYPATH=$(which python)
