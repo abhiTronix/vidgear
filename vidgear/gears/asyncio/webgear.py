@@ -113,7 +113,7 @@ class WebGear:
         streaming_mode: str = "mjpeg",
         # deprecated
         enablePiCamera: bool | None = None,
-        **options: dict
+        **options: dict,
     ):
         """
         This constructor method initializes the object state and attributes of the WebGear class.
@@ -160,9 +160,7 @@ class WebGear:
 
         # raise error(s) for critical Class imports
         import_dependency_safe("starlette" if starlette is None else "")
-        import_dependency_safe(
-            "simplejpeg" if simplejpeg is None else "", min_version="1.9.0"
-        )
+        import_dependency_safe("simplejpeg" if simplejpeg is None else "", min_version="1.9.0")
 
         # initialize global params
         self.__skip_generate_webdata = False  # generate webgear data by default
@@ -225,9 +223,7 @@ class WebGear:
                     # set encoding colorspace
                     self.__jpeg_compression_colorspace = value.strip().upper()
                 else:
-                    logger.warning(
-                        "Skipped invalid `jpeg_compression_colorspace` value!"
-                    )
+                    logger.warning("Skipped invalid `jpeg_compression_colorspace` value!")
                 del options["jpeg_compression_colorspace"]  # clean
 
             if "jpeg_compression_quality" in options:
@@ -254,9 +250,7 @@ class WebGear:
                 if isinstance(value, bool):
                     self.__jpeg_compression_fastupsample = value
                 else:
-                    logger.warning(
-                        "Skipped invalid `jpeg_compression_fastupsample` value!"
-                    )
+                    logger.warning("Skipped invalid `jpeg_compression_fastupsample` value!")
                 del options["jpeg_compression_fastupsample"]  # clean
 
             if "frame_size_reduction" in options:
@@ -272,9 +266,7 @@ class WebGear:
                 if value and isinstance(value, str) and value.strip().isalnum():
                     custom_video_endpoint = value.strip()
                     logging and logger.critical(
-                        "Using custom video endpoint path: `/{}`".format(
-                            custom_video_endpoint
-                        )
+                        "Using custom video endpoint path: `/{}`".format(custom_video_endpoint)
                     )
                 else:
                     logger.warning("Skipped invalid `custom_video_endpoint` value!")
@@ -283,14 +275,14 @@ class WebGear:
             if "custom_data_location" in options:
                 value = options["custom_data_location"]
                 if value and isinstance(value, str):
-                    assert os.access(
-                        value, os.W_OK
-                    ), "[WebGear:ERROR] :: Permission Denied!, cannot write WebGear data-files to '{}' directory!".format(
-                        value
+                    assert os.access(value, os.W_OK), (
+                        "[WebGear:ERROR] :: Permission Denied!, cannot write WebGear data-files to '{}' directory!".format(
+                            value
+                        )
                     )
-                    assert os.path.isdir(
-                        os.path.abspath(value)
-                    ), "[WebGear:ERROR] :: `custom_data_location` value must be the path to a directory and not to a file!"
+                    assert os.path.isdir(os.path.abspath(value)), (
+                        "[WebGear:ERROR] :: `custom_data_location` value must be the path to a directory and not to a file!"
+                    )
                     custom_data_location = os.path.abspath(value)
                 else:
                     logger.warning("Skipped invalid `custom_data_location` value!")
@@ -316,9 +308,7 @@ class WebGear:
                 value = options["h264_options"]
                 if isinstance(value, dict):
                     # user-defined FFmpeg output parameters override defaults
-                    self.__h264_params.update(
-                        {str(k).strip(): v for k, v in value.items()}
-                    )
+                    self.__h264_params.update({str(k).strip(): v for k, v in value.items()})
                 else:
                     logger.warning("Skipped invalid `h264_options` value!")
                 del options["h264_options"]  # clean
@@ -372,14 +362,10 @@ class WebGear:
 
             # log it
             self.__logging and logger.debug(
-                "`{}` is the default location for saving WebGear data-files.".format(
-                    data_path
-                )
+                "`{}` is the default location for saving WebGear data-files.".format(data_path)
             )
             # define Jinja2 templates handler
-            self.__templates = Jinja2Templates(
-                directory="{}/templates".format(data_path)
-            )
+            self.__templates = Jinja2Templates(directory="{}/templates".format(data_path))
             # define routing tables
             self.routes = [
                 Route("/", endpoint=self.__homepage),
@@ -399,16 +385,12 @@ class WebGear:
             self.routes = [Route(self.__video_endpoint, endpoint=self.__video)]
             # log exceptions
             self.__logging and logger.warning(
-                "Only `{}` route is available for this instance.".format(
-                    self.__video_endpoint
-                )
+                "Only `{}` route is available for this instance.".format(self.__video_endpoint)
             )
         # add low-latency H.264 WebSocket route (MJPEG route stays as fallback)
         if self.__streaming_mode == "h264":
             self.routes.append(
-                WebSocketRoute(
-                    "/ws{}".format(self.__video_endpoint), endpoint=self.__ws_video
-                )
+                WebSocketRoute("/ws{}".format(self.__video_endpoint), endpoint=self.__ws_video)
             )
             self.__logging and logger.debug(
                 "Enabling low-latency H.264 streaming at `/ws{}` with FFmpeg parameters: `{}`.".format(
@@ -441,7 +423,7 @@ class WebGear:
                 framerate=framerate,
                 logging=logging,
                 time_delay=time_delay,
-                **options
+                **options,
             )
             # define default frame generator in configuration
             self.config = {"generator": self.__producer}
@@ -458,11 +440,7 @@ class WebGear:
                         self.__jpeg_compression_colorspace,
                         self.__jpeg_compression_quality,
                         "enabled" if self.__jpeg_compression_fastdct else "disabled",
-                        (
-                            "enabled"
-                            if self.__jpeg_compression_fastupsample
-                            else "disabled"
-                        ),
+                        ("enabled" if self.__jpeg_compression_fastupsample else "disabled"),
                     )
                 )
 
@@ -531,11 +509,7 @@ class WebGear:
 
             # display blank if NoneType
             if frame is None:
-                frame = (
-                    self.blank_frame
-                    if self.blank_frame is None
-                    else self.blank_frame[:]
-                )
+                frame = self.blank_frame if self.blank_frame is None else self.blank_frame[:]
                 if not self.__enable_inf:
                     self.__isrunning = False
             else:
@@ -582,9 +556,7 @@ class WebGear:
                 )
 
             # yield frame in byte format
-            yield (
-                b"--frame\r\nContent-Type:image/jpeg\r\n\r\n" + encodedImage + b"\r\n"
-            )
+            yield (b"--frame\r\nContent-Type:image/jpeg\r\n\r\n" + encodedImage + b"\r\n")
             # sleep for sometime.
             await asyncio.sleep(0)
 
@@ -665,9 +637,7 @@ class WebGear:
                     process.stdin.close()
 
         # `read1` returns whatever is available instead of waiting for full chunk
-        reader = SimpleNamespace(
-            read=lambda n: asyncio.to_thread(process.stdout.read1, n)
-        )
+        reader = SimpleNamespace(read=lambda n: asyncio.to_thread(process.stdout.read1, n))
 
         feeding = asyncio.create_task(feeder(frame))
         try:
@@ -702,9 +672,7 @@ class WebGear:
             )
             if not self.__skip_generate_webdata
             else JSONResponse(
-                {
-                    "detail": "MESSAGE : WebGear Data-Files Auto-Generation WorkFlow is disabled!"
-                },
+                {"detail": "MESSAGE : WebGear Data-Files Auto-Generation WorkFlow is disabled!"},
                 status_code=404,
             )
         )

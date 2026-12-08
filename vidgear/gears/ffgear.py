@@ -109,9 +109,7 @@ class FFGear:
                             and FFGear queue tweaks.
         """
         # raise error for critical import
-        import_dependency_safe(
-            "deffcode" if deffcode is None else "", min_version="0.3.0"
-        )
+        import_dependency_safe("deffcode" if deffcode is None else "", min_version="0.3.0")
 
         self.__logging = logging if isinstance(logging, bool) else False
         logcurr_vidgear_ver(logging=self.__logging)
@@ -127,15 +125,11 @@ class FFGear:
             if yt_dlp is not None:
                 yt_stream_params = options.pop("STREAM_PARAMS", {})
                 if isinstance(yt_stream_params, dict):
-                    yt_stream_params = {
-                        str(k).strip(): v for k, v in yt_stream_params.items()
-                    }
+                    yt_stream_params = {str(k).strip(): v for k, v in yt_stream_params.items()}
                 else:
                     yt_stream_params = {}
                 try:
-                    logger.info(
-                        "Verifying Streaming URL using yt-dlp backend. Please wait..."
-                    )
+                    logger.info("Verifying Streaming URL using yt-dlp backend. Please wait...")
                     ytbackend = YT_backend(
                         source_url=source, logging=self.__logging, **yt_stream_params
                     )
@@ -153,9 +147,7 @@ class FFGear:
                             stream_resolution = "best"
                         else:
                             self.__logging and logger.debug(
-                                "Using `{}` resolution for streaming.".format(
-                                    stream_resolution
-                                )
+                                "Using `{}` resolution for streaming.".format(stream_resolution)
                             )
                         source = ytbackend.streams[stream_resolution]
                         self.__logging and logger.debug(
@@ -193,9 +185,7 @@ class FFGear:
         # Parse queue size (similar to WriteGear parameter parsing)
         q_size = options.pop("QUEUE_SIZE", 96)
         q_size = q_size if isinstance(q_size, int) else 96
-        self.__queue = (
-            queue.Queue(maxsize=q_size) if self.__threaded_queue_mode else None
-        )
+        self.__queue = queue.Queue(maxsize=q_size) if self.__threaded_queue_mode else None
 
         if self.__threaded_queue_mode:
             self.__logging and logger.debug(
@@ -227,9 +217,7 @@ class FFGear:
                 **options,  # Pass remaining FFmpeg params (-hwaccel, -vcodec, etc.)
             ).formulate()
         except Exception as e:
-            raise RuntimeError(
-                f"[FFGear:ERROR] :: Failed to initialize FFdecoder pipeline: {e!s}"
-            )
+            raise RuntimeError(f"[FFGear:ERROR] :: Failed to initialize FFdecoder pipeline: {e!s}")
 
         # FFdecoder metadata as dict (retained after `stop()`)
         self.metadata = json.loads(self.stream.metadata)
@@ -241,9 +229,7 @@ class FFGear:
         # Keyed on the decoded pixel format, which filters may set (`frame_format="null"`)
         pixfmt = self.metadata.get("output_frames_pixfmt")
         self.__cv_patch_code = (
-            _CV_PATCH_CODES.get(pixfmt)
-            if options.get("-enforce_cv_patch", False)
-            else None
+            _CV_PATCH_CODES.get(pixfmt) if options.get("-enforce_cv_patch", False) else None
         )
         if self.__cv_patch_code is not None:
             self.__logging and logger.debug(

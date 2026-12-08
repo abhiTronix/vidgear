@@ -102,9 +102,7 @@ def logger_handler():
             os.path.dirname(file_path), os.W_OK
         ):
             file_path = (
-                os.path.join(file_path, "vidgear.log")
-                if os.path.isdir(file_path)
-                else file_path
+                os.path.join(file_path, "vidgear.log") if os.path.isdir(file_path) else file_path
             )
             handler = log.FileHandler(file_path, mode="a")
             formatter = log.Formatter(
@@ -156,9 +154,9 @@ def get_module_version(module: types.ModuleType | None = None) -> str | None:
     **Returns:** The version of specified module as string.
     """
     # check if module type is valid
-    assert module is not None and isinstance(
-        module, types.ModuleType
-    ), "[Vidgear:ERROR] :: Invalid module!"
+    assert module is not None and isinstance(module, types.ModuleType), (
+        "[Vidgear:ERROR] :: Invalid module!"
+    )
 
     # get version from attribute
     version = getattr(module, "__version__", None)
@@ -169,9 +167,7 @@ def get_module_version(module: types.ModuleType | None = None) -> str | None:
     # raise if still failed
     if version is None:
         raise ImportError(
-            "[Vidgear:ERROR] ::  Can't determine version for module: `{}`!".format(
-                module.__name__
-            )
+            "[Vidgear:ERROR] ::  Can't determine version for module: `{}`!".format(module.__name__)
         )
     return str(version)
 
@@ -354,9 +350,7 @@ def check_open_port(address: str, port: int = 22) -> bool:
         return sock.connect_ex((address, port)) == 0
 
 
-def check_WriteAccess(
-    path: str, is_windows: bool = False, logging: bool = False
-) -> bool:
+def check_WriteAccess(path: str, is_windows: bool = False, logging: bool = False) -> bool:
     """
     Checks whether given path directory has Write-Access.
 
@@ -371,9 +365,7 @@ def check_WriteAccess(
     dirpath = Path(path)
     try:
         if not (dirpath.exists() and dirpath.is_dir()):
-            logger.warning(
-                "Specified directory `{}` doesn't exists or valid.".format(path)
-            )
+            logger.warning("Specified directory `{}` doesn't exists or valid.".format(path))
             return False
         else:
             path = dirpath.resolve()
@@ -401,9 +393,7 @@ def check_WriteAccess(
         except Exception as e:
             if isinstance(e, PermissionError):
                 logger.error(
-                    "You don't have adequate access rights to use `{}` directory!".format(
-                        path
-                    )
+                    "You don't have adequate access rights to use `{}` directory!".format(path)
                 )
             logging and logger.exception(str(e))
         finally:
@@ -422,9 +412,7 @@ def check_gstreamer_support(logging: bool = False) -> bool:
     """
     raw = cv2.getBuildInformation()
     gst = [
-        x.strip()
-        for x in raw.split("\n")
-        if x and re.search(r"GStreamer[,-:]+\s*(?:YES|NO)", x)
+        x.strip() for x in raw.split("\n") if x and re.search(r"GStreamer[,-:]+\s*(?:YES|NO)", x)
     ]
     if gst and "YES" in gst[0]:
         version = re.search(r"(\d+\.)?(\d+\.)?(\*|\d+)", gst[0])
@@ -474,9 +462,7 @@ def get_supported_resolution(value: str, logging: bool = False) -> str:
             )
     else:
         logger.warning(
-            "Specified stream-resolution `{}` is Invalid. Reverting to `best`!".format(
-                value
-            )
+            "Specified stream-resolution `{}` is Invalid. Reverting to `best`!".format(value)
         )
     return stream_resolution
 
@@ -501,11 +487,7 @@ def dimensions_to_resolutions(value: list[str]) -> list[str]:
         "3840x2160": "2160p",
         "7680x4320": "4320p",
     }
-    return (
-        list(map(supported_resolutions.get, value, value))
-        if isinstance(value, list)
-        else []
-    )
+    return list(map(supported_resolutions.get, value, value)) if isinstance(value, list) else []
 
 
 @cache
@@ -578,16 +560,12 @@ def get_supported_pixfmts(path: str) -> dict[str, int]:
     srtindex = [i for i, s in enumerate(splitted) if b"-----" in s]
     # extract pixel formats
     supported_pxfmts = [
-        x.decode("utf-8").strip()
-        for x in splitted[srtindex[0] + 1 :]
-        if x.decode("utf-8").strip()
+        x.decode("utf-8").strip() for x in splitted[srtindex[0] + 1 :] if x.decode("utf-8").strip()
     ]
     # compile regex (FLAGS NAME NB_COMPONENTS BITS_PER_PIXEL)
     finder = re.compile(r"[A-Z]*[\.]+[A-Z]*\s([a-z0-9_-]*)\s+[0-4]\s+([0-9]+)")
     # return output findings
-    return {
-        name: int(bpp) for name, bpp in finder.findall("\n".join(supported_pxfmts))
-    }
+    return {name: int(bpp) for name, bpp in finder.findall("\n".join(supported_pxfmts))}
 
 
 @cache
@@ -595,9 +573,7 @@ def has_muxer_option(ffmpeg: str, muxer: str, option: str) -> bool:
     """
     Checks FFmpeg has given muxer with given option _(`Unknown format` is printed otherwise)_.
     """
-    return option.encode() in check_output(
-        [ffmpeg, "-hide_banner", "-h", "muxer={}".format(muxer)]
-    )
+    return option.encode() in check_output([ffmpeg, "-hide_banner", "-h", "muxer={}".format(muxer)])
 
 
 def is_number(value) -> bool:
@@ -639,9 +615,7 @@ def is_valid_url(path: str, url: str | None = None, logging: bool = False) -> bo
     supported_protocols = splitted[splitted.index("Output:") + 1 : len(splitted) - 1]
     # RTSP is a demuxer somehow
     # support both RTSP and RTSPS(over SSL)
-    supported_protocols += (
-        ["rtsp", "rtsps"] if "rtsp" in get_supported_demuxers(path) else []
-    )
+    supported_protocols += ["rtsp", "rtsps"] if "rtsp" in get_supported_demuxers(path) else []
     # Test and return result whether scheme is supported
     if extracted_scheme_url and extracted_scheme_url in supported_protocols:
         logging and logger.debug(
@@ -649,15 +623,11 @@ def is_valid_url(path: str, url: str | None = None, logging: bool = False) -> bo
         )
         return True
     else:
-        logger.warning(
-            "URL scheme `{}` isn't supported by FFmpeg!".format(extracted_scheme_url)
-        )
+        logger.warning("URL scheme `{}` isn't supported by FFmpeg!".format(extracted_scheme_url))
         return False
 
 
-def validate_video(
-    path: str, video_path: str | None = None, logging: bool = False
-) -> dict | None:
+def validate_video(path: str, video_path: str | None = None, logging: bool = False) -> dict | None:
     """
     Validates video by retrieving resolution/size and framerate from file.
 
@@ -681,11 +651,7 @@ def validate_video(
     logging and logger.debug(metadata)
     # first real video stream (cover art / attached pictures are skipped)
     video = next(
-        (
-            x
-            for x in metadata.splitlines()
-            if "Video:" in x and "attached pic" not in x
-        ),
+        (x for x in metadata.splitlines() if "Video:" in x and "attached pic" not in x),
         "",
     )
     resolution = re.search(r"\b([1-9]\d+)x([1-9]\d+)\b", video)
@@ -710,9 +676,7 @@ def validate_video(
     }
 
 
-def create_blank_frame(
-    frame: NDArray = None, text: str = "", logging: bool = False
-) -> NDArray:
+def create_blank_frame(frame: NDArray = None, text: str = "", logging: bool = False) -> NDArray:
     """
     Create blank frames of given frame size with text.
 
@@ -740,9 +704,7 @@ def create_blank_frame(
         textX = (width - textsize[0]) // 2
         textY = (height + textsize[1]) // 2
         # put text
-        cv2.putText(
-            blank_frame, text, (textX, textY), font, fontScale, (125, 125, 125), 6
-        )
+        cv2.putText(blank_frame, text, (textX, textY), font, fontScale, (125, 125, 125), 6)
 
     # return frame
     return blank_frame
@@ -764,10 +726,7 @@ def extract_time(value: str) -> int:
         stripped_data = value.strip()
         t_duration = re.findall(r"\d{2}:\d{2}:\d{2}(?:\.\d{2})?", stripped_data)
         return (
-            sum(
-                float(x) * 60**i
-                for i, x in enumerate(reversed(t_duration[0].split(":")))
-            )
+            sum(float(x) * 60**i for i, x in enumerate(reversed(t_duration[0].split(":"))))
             if t_duration
             else 0
         )
@@ -788,16 +747,12 @@ def validate_audio(path: str, source: str | list | None = None) -> str:
         return ""
 
     # create ffmpeg command
-    cmd = [path, "-hide_banner"] + (
-        source if isinstance(source, list) else ["-i", source]
-    )
+    cmd = [path, "-hide_banner"] + (source if isinstance(source, list) else ["-i", source])
     # extract metadata
     metadata = check_output(cmd, force_retrieve_stderr=True)
     # extract bitrate
     audio_bitrate_meta = [
-        line.strip()
-        for line in metadata.decode("utf-8").split("\n")
-        if "Audio:" in line
+        line.strip() for line in metadata.decode("utf-8").split("\n") if "Audio:" in line
     ]
     audio_bitrate = ""
     if audio_bitrate_meta:
@@ -824,9 +779,7 @@ def validate_audio(path: str, source: str | list | None = None) -> str:
         sample_rate_value = int(audio_sample_rate.split(" ")[0])
         channels_value = 1 if "mono" in audio_sample_rate_metadata[0] else 2
         bit_depth_value = None
-        match = re.search(
-            r"(u|s|f)([0-9]+)(le|be)", audio_sample_rate_metadata[0]
-        )
+        match = re.search(r"(u|s|f)([0-9]+)(le|be)", audio_sample_rate_metadata[0])
         if match:
             bit_depth_value = int(match.group(2))
         else:
@@ -844,14 +797,7 @@ def validate_audio(path: str, source: str | list | None = None) -> str:
                     if digits:
                         bit_depth_value = int(digits.group(1))
         return (
-            (
-                str(
-                    get_audio_bitrate(
-                        sample_rate_value, channels_value, bit_depth_value
-                    )
-                )
-                + "k"
-            )
+            (str(get_audio_bitrate(sample_rate_value, channels_value, bit_depth_value)) + "k")
             if bit_depth_value
             else ""
         )
@@ -919,9 +865,7 @@ def mkdir_safe(dir_path: str, logging: bool = False) -> None:
             raise
 
 
-def delete_ext_safe(
-    dir_path: str, extensions: list | None = None, logging: bool = False
-) -> None:
+def delete_ext_safe(dir_path: str, extensions: list | None = None, logging: bool = False) -> None:
     """
     Safely deletes files with given extensions at given path.
 
@@ -947,11 +891,7 @@ def delete_ext_safe(
                 if f.startswith(ext[0]) and f.endswith(ext[1])
             ]
         else:
-            files_ext = [
-                os.path.join(dir_path, f)
-                for f in os.listdir(dir_path)
-                if f.endswith(ext)
-            ]
+            files_ext = [os.path.join(dir_path, f) for f in os.listdir(dir_path) if f.endswith(ext)]
         for file in files_ext:
             delete_file_safe(file)
             logging and logger.debug("Deleted file: `{}`".format(file))
@@ -1018,9 +958,7 @@ def reducer(
         )
 
     if not (isinstance(interpolation, int)):
-        raise ValueError(
-            "[Helper:ERROR] :: Given interpolation is invalid, Kindly refer docs."
-        )
+        raise ValueError("[Helper:ERROR] :: Given interpolation is invalid, Kindly refer docs.")
 
     # grab the frame size
     height, width = frame.shape[:2]
@@ -1127,9 +1065,7 @@ def get_valid_ffmpeg_path(
             final_path = os.path.join(final_path, "ffmpeg.exe")
         else:
             # else return False
-            logging and logger.debug(
-                "No valid FFmpeg executables found at Custom FFmpeg path!"
-            )
+            logging and logger.debug("No valid FFmpeg executables found at Custom FFmpeg path!")
             return False
     else:
         # otherwise perform test for Unix
@@ -1143,9 +1079,7 @@ def get_valid_ffmpeg_path(
                 final_path = os.path.join(custom_ffmpeg, "ffmpeg")
             else:
                 # else return False
-                logging and logger.debug(
-                    "No valid FFmpeg executables found at Custom FFmpeg path!"
-                )
+                logging and logger.debug("No valid FFmpeg executables found at Custom FFmpeg path!")
                 return False
         else:
             # otherwise assign ffmpeg binaries from system
@@ -1157,9 +1091,7 @@ def get_valid_ffmpeg_path(
     return final_path if validate_ffmpeg(final_path, logging=logging) else False
 
 
-def download_ffmpeg_binaries(
-    path: str, os_windows: bool = False, os_bit: str = ""
-) -> str:
+def download_ffmpeg_binaries(path: str, os_windows: bool = False, os_bit: str = "") -> str:
     """
     Generates FFmpeg Static Binaries for windows(if not available).
 
@@ -1177,9 +1109,7 @@ def download_ffmpeg_binaries(
             os_bit
         )
 
-        file_name = os.path.join(
-            os.path.abspath(path), "ffmpeg-static-{}-gpl.zip".format(os_bit)
-        )
+        file_name = os.path.join(os.path.abspath(path), "ffmpeg-static-{}-gpl.zip".format(os_bit))
         file_path = os.path.join(
             os.path.abspath(path),
             "ffmpeg-static-{}-gpl/bin/ffmpeg.exe".format(os_bit),
@@ -1194,8 +1124,7 @@ def download_ffmpeg_binaries(
 
             # check if given path has write access
             assert os.access(path, os.W_OK), (
-                "[Helper:ERROR] :: Permission Denied, Cannot write binaries to directory = "
-                + path
+                "[Helper:ERROR] :: Permission Denied, Cannot write binaries to directory = " + path
             )
             # remove leftovers if exists
             os.path.isfile(file_name) and delete_file_safe(file_name)
@@ -1222,9 +1151,9 @@ def download_ffmpeg_binaries(
                         if "content-length" in response.headers
                         else len(response.content)
                     )
-                    assert (
-                        total_length is not None
-                    ), "[Helper:ERROR] :: Failed to retrieve files, check your Internet connectivity!"
+                    assert total_length is not None, (
+                        "[Helper:ERROR] :: Failed to retrieve files, check your Internet connectivity!"
+                    )
                     bar = tqdm(total=int(total_length), unit="B", unit_scale=True)
                     for data in response.iter_content(chunk_size=4096):
                         f.write(data)
@@ -1432,9 +1361,7 @@ def run_ffmpeg(
     return sp.CompletedProcess(cmd, proc.returncode, None, "\n".join(tail))
 
 
-def generate_auth_certificates(
-    path: str, overwrite: bool = False, logging: bool = False
-) -> tuple:
+def generate_auth_certificates(path: str, overwrite: bool = False, logging: bool = False) -> tuple:
     """
     Auto-Generates, and Auto-validates CURVE ZMQ key-pairs for NetGear API's Secure Mode.
 
@@ -1469,12 +1396,8 @@ def generate_auth_certificates(
             mkdir_safe(dirs, logging=logging)
 
         # generate new keys
-        _server_public_file, _server_secret_file = zmq.auth.create_certificates(
-            keys_dir, "server"
-        )
-        _client_public_file, _client_secret_file = zmq.auth.create_certificates(
-            keys_dir, "client"
-        )
+        _server_public_file, _server_secret_file = zmq.auth.create_certificates(keys_dir, "server")
+        _client_public_file, _client_secret_file = zmq.auth.create_certificates(keys_dir, "client")
 
         # move keys to their appropriate directory respectively
         for key_file in os.listdir(keys_dir):
@@ -1506,23 +1429,15 @@ def generate_auth_certificates(
             mkdir_safe(secret_keys_dir, logging=logging)
 
         # generate new keys
-        _server_public_file, _server_secret_file = zmq.auth.create_certificates(
-            keys_dir, "server"
-        )
-        _client_public_file, _client_secret_file = zmq.auth.create_certificates(
-            keys_dir, "client"
-        )
+        _server_public_file, _server_secret_file = zmq.auth.create_certificates(keys_dir, "server")
+        _client_public_file, _client_secret_file = zmq.auth.create_certificates(keys_dir, "client")
 
         # move keys to their appropriate directory respectively
         for key_file in os.listdir(keys_dir):
             if key_file.endswith(".key") and not (status_public_keys):
-                shutil.move(
-                    os.path.join(keys_dir, key_file), os.path.join(public_keys_dir, ".")
-                )
+                shutil.move(os.path.join(keys_dir, key_file), os.path.join(public_keys_dir, "."))
             elif key_file.endswith(".key_secret") and not (status_private_keys):
-                shutil.move(
-                    os.path.join(keys_dir, key_file), os.path.join(secret_keys_dir, ".")
-                )
+                shutil.move(os.path.join(keys_dir, key_file), os.path.join(secret_keys_dir, "."))
             else:
                 # clean redundant keys if present
                 redundant_key = os.path.join(keys_dir, key_file)
@@ -1570,9 +1485,7 @@ def load_curve_keys(
         path, overwrite=overwrite, logging=logging
     )
     logging and logger.debug(
-        "`{}` is the location for storing ZMQ authentication certificates/keys.".format(
-            keys_dir
-        )
+        "`{}` is the location for storing ZMQ authentication certificates/keys.".format(keys_dir)
     )
     public, secret = zmq.auth.load_certificate(
         os.path.join(

@@ -87,7 +87,7 @@ class WriteGear:
         compression_mode: bool = True,
         custom_ffmpeg: str = "",
         logging: bool = False,
-        **output_params: dict
+        **output_params: dict,
     ):
         """
         This constructor method initializes the object state and attributes of the WriteGear class.
@@ -113,9 +113,7 @@ class WriteGear:
 
         # assign parameter values to class variables
         # enables compression if enabled
-        self.__compression = (
-            compression_mode if isinstance(compression_mode, bool) else False
-        )
+        self.__compression = compression_mode if isinstance(compression_mode, bool) else False
         # specifies if machine in-use is running Windows OS or not
         self.__os_windows = os.name == "nt"
 
@@ -127,9 +125,7 @@ class WriteGear:
         self.__inputdtype = None  # handles input frames dtype
         self.__process = None  # handles Encoding class/process
         self.__ffmpeg = ""  # handles valid FFmpeg binaries location
-        self.__initiate_process = (
-            True  # handles initiate one-time process for generating pipeline
-        )
+        self.__initiate_process = True  # handles initiate one-time process for generating pipeline
         self.__ffmpeg_window_disabler_patch = (
             False  # handles disabling window for ffmpeg subprocess on Windows
         )
@@ -173,11 +169,7 @@ class WriteGear:
                 self.__out_file = abs_path
             elif not is_url_or_device:
                 # log note otherwise
-                logger.info(
-                    "`{}` isn't a valid system path or directory. Skipped!".format(
-                        output
-                    )
-                )
+                logger.info("`{}` isn't a valid system path or directory. Skipped!".format(output))
 
         # cleans and reformat output parameters
         self.__output_parameters = {
@@ -185,9 +177,7 @@ class WriteGear:
             for k, v in output_params.items()
         }
         # log it if specified
-        self.__logging and logger.debug(
-            "Output Parameters: `{}`".format(self.__output_parameters)
-        )
+        self.__logging and logger.debug("Output Parameters: `{}`".format(self.__output_parameters))
 
         # handles FFmpeg binaries validity
         # in Compression mode
@@ -199,9 +189,7 @@ class WriteGear:
 
             # handles where to save the downloaded FFmpeg Static Binaries
             # on Windows(if specified)
-            __ffmpeg_download_path = self.__output_parameters.pop(
-                "-ffmpeg_download_path", ""
-            )
+            __ffmpeg_download_path = self.__output_parameters.pop("-ffmpeg_download_path", "")
             # check if value is valid
             if not isinstance(__ffmpeg_download_path, (str)):
                 # reset improper values
@@ -209,9 +197,7 @@ class WriteGear:
 
             # handle user-defined output resolution (must be a tuple or list)
             # in Compression Mode only.
-            self.__output_dimensions = self.__output_parameters.pop(
-                "-output_dimensions", None
-            )
+            self.__output_dimensions = self.__output_parameters.pop("-output_dimensions", None)
             # check if value is valid
             if not isinstance(self.__output_dimensions, (list, tuple)):
                 # reset improper values
@@ -219,9 +205,7 @@ class WriteGear:
 
             # handle user defined input framerate of encoding pipeline
             # in Compression Mode only.
-            self.__inputframerate = self.__output_parameters.pop(
-                "-input_framerate", 0.0
-            )
+            self.__inputframerate = self.__output_parameters.pop("-input_framerate", 0.0)
             # check if value is valid
             if not isinstance(self.__inputframerate, (float, int)):
                 # reset improper values
@@ -271,9 +255,7 @@ class WriteGear:
                     "Optional `-disable_ffmpeg_window` flag is only available on Windows OS with `logging=False`. Discarding!"
                 )
             else:
-                self.__ffmpeg_window_disabler_patch = (
-                    ffmpeg_window_disabler_patch is True
-                )
+                self.__ffmpeg_window_disabler_patch = ffmpeg_window_disabler_patch is True
 
             # validate the FFmpeg path/binaries and returns valid executable FFmpeg
             # location/path (also auto-downloads static binaries on Windows OS)
@@ -310,25 +292,18 @@ class WriteGear:
                         "[WriteGear:ERROR] :: GStreamer Pipeline Mode requires OpenCV built with GStreamer support!"
                     )
                 gstpipeline_mode = True
-                self.__logging and logger.debug(
-                    "GStreamer Pipeline Mode successfully activated!"
-                )
+                self.__logging and logger.debug("GStreamer Pipeline Mode successfully activated!")
             elif gst_value is not False:
                 # log improper values
                 logger.warning(
-                    "Invalid `-gst_pipeline_mode` value: `{}`. Discarding!".format(
-                        gst_value
-                    )
+                    "Invalid `-gst_pipeline_mode` value: `{}`. Discarding!".format(gst_value)
                 )
 
         # handle output differently in Compression/Non-compression Modes
         if self.__compression and self.__ffmpeg:
             # check if output falls in exclusive cases
             if self.__out_file is None:
-                if (
-                    platform.system() == "Linux"
-                    and pathlib.Path(output).is_char_device()
-                ):
+                if platform.system() == "Linux" and pathlib.Path(output).is_char_device():
                     # check whether output is a Linux video device path (such as `/dev/video0`)
                     self.__logging and logger.debug(
                         "Path:`{}` is a valid Linux Video Device path.".format(output)
@@ -359,9 +334,7 @@ class WriteGear:
             if self.__out_file is None and not gstpipeline_mode:
                 raise ValueError(
                     "[WriteGear:ERROR] :: output value:`{}` is not supported in Non-Compression Mode."
-                    " It must be a path in an existing writable directory.".format(
-                        output
-                    )
+                    " It must be a path in an existing writable directory.".format(output)
                 )
 
             # check if GStreamer Pipeline Mode is enabled
@@ -376,9 +349,7 @@ class WriteGear:
                 )
 
             # log if Compression is disabled
-            logger.critical(
-                "Compression Mode is disabled, Activating OpenCV built-in Writer!"
-            )
+            logger.critical("Compression Mode is disabled, Activating OpenCV built-in Writer!")
 
     def write(self, frame: NDArray, rgb_mode: bool = False) -> None:
         """
@@ -422,9 +393,7 @@ class WriteGear:
 
         # validate frame size
         if height != self.__inputheight or width != self.__inputwidth:
-            raise ValueError(
-                "[WriteGear:ERROR] :: All video-frames must have same size!"
-            )
+            raise ValueError("[WriteGear:ERROR] :: All video-frames must have same size!")
         # validate number of channels in frame
         if channels != self.__inputchannels:
             raise ValueError(
@@ -432,9 +401,7 @@ class WriteGear:
             )
         # validate frame datatype
         if dtype != self.__inputdtype:
-            raise ValueError(
-                "[WriteGear:ERROR] :: All video-frames must have same datatype!"
-            )
+            raise ValueError("[WriteGear:ERROR] :: All video-frames must have same datatype!")
 
         # checks if compression mode is enabled
         if self.__compression:
@@ -521,9 +488,7 @@ class WriteGear:
                         "[WriteGear:ERROR] :: Frames with channels outside range 1-to-4 are not supported!"
                     )
                 # Add endianness suffix (w.r.t byte-order)
-                input_parameters["-pix_fmt"] = pix_fmt + (
-                    "be" if dtype.byteorder == ">" else "le"
-                )
+                input_parameters["-pix_fmt"] = pix_fmt + ("be" if dtype.byteorder == ">" else "le")
             else:
                 # handle pix_fmt for frames with exactly 8-bit depth(`uint8`)
                 if channels == 1:
@@ -641,31 +606,32 @@ class WriteGear:
             if auto_map:
                 output_parameters += ["-map", "{}:v:0".format(pipe_index)]
                 for i in range(inputs):
-                    i != pipe_index and output_parameters.extend(
-                        ["-map", "{}:a?".format(i)]
-                    )
+                    i != pipe_index and output_parameters.extend(["-map", "{}:a?".format(i)])
             # copied audio can't be padded, and `-shortest` would then cut the video
-            if "copy" not in [
-                output_params.get(k) for k in ["-acodec", "-c:a", "-codec:a"]
-            ]:
+            if "copy" not in [output_params.get(k) for k in ["-acodec", "-c:a", "-codec:a"]]:
                 # pad shorter audio with silence, so `-shortest` keeps every frame
-                if auto_map and not any(
-                    k in output_parameters for k in ["-af", "-filter:a"]
-                ):
+                if auto_map and not any(k in output_parameters for k in ["-af", "-filter:a"]):
                     output_parameters += ["-af", "apad"]
                 # end with piped video, since extra inputs may be infinite
-                "-shortest" in output_parameters or output_parameters.append(
-                    "-shortest"
-                )
+                "-shortest" in output_parameters or output_parameters.append("-shortest")
 
         # format FFmpeg command
-        cmd = (
-            [self.__ffmpeg, "-y", *self.__ffmpeg_preheaders, "-f", "rawvideo", "-vcodec", "rawvideo", *input_parameters, "-i", "-", *output_parameters, self.__out_file]
-        )
+        cmd = [
+            self.__ffmpeg,
+            "-y",
+            *self.__ffmpeg_preheaders,
+            "-f",
+            "rawvideo",
+            "-vcodec",
+            "rawvideo",
+            *input_parameters,
+            "-i",
+            "-",
+            *output_parameters,
+            self.__out_file,
+        ]
         # Launch the process with FFmpeg command
-        self.__logging and logger.debug(
-            "Executing FFmpeg command: `{}`".format(" ".join(cmd))
-        )
+        self.__logging and logger.debug("Executing FFmpeg command: `{}`".format(" ".join(cmd)))
         # capture stderr tail (mirrored to console in logging mode)
         self.__stderr = deque(maxlen=50)
         self.__process = sp.Popen(
@@ -743,17 +709,13 @@ class WriteGear:
         cmd = [self.__ffmpeg, *command]
 
         # log command in logging mode
-        self.__logging and logger.debug(
-            "Executing FFmpeg command: `{}`".format(" ".join(cmd))
-        )
+        self.__logging and logger.debug("Executing FFmpeg command: `{}`".format(" ".join(cmd)))
         try:
             result = run_ffmpeg(
                 cmd,
                 timeout=timeout,
                 echo=self.__logging,
-                creationflags=(
-                    sp.DETACHED_PROCESS if self.__ffmpeg_window_disabler_patch else 0
-                ),
+                creationflags=(sp.DETACHED_PROCESS if self.__ffmpeg_window_disabler_patch else 0),
             )
         except OSError as e:
             # re-raise error
@@ -861,9 +823,7 @@ class WriteGear:
                 self.__process.wait(timeout)
             except sp.TimeoutExpired:
                 logger.warning(
-                    "FFmpeg didn't exit within {}s. Stopping it forcefully!".format(
-                        timeout
-                    )
+                    "FFmpeg didn't exit within {}s. Stopping it forcefully!".format(timeout)
                 )
                 _stop_process(self.__process)
             self.__stderr_reader.join(1.0)

@@ -88,9 +88,7 @@ def _clip(name, *args):
     path = os.path.join(get_testing_dir(), "temp_write", name)
     if not os.path.isfile(path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        subprocess.run(
-            [return_static_ffmpeg(), "-y", *args, path], check=True, capture_output=True
-        )
+        subprocess.run([return_static_ffmpeg(), "-y", *args, path], check=True, capture_output=True)
     return path
 
 
@@ -318,9 +316,7 @@ def test_yuv420p_cv_patch_roundtrip():
         frame = stream.read()
         if frame is None:
             pytest.skip("yuv420p not supported by this FFmpeg build")
-        assert frame.shape == actual_shape, (
-            f"Expected BGR shape {actual_shape}, got {frame.shape}"
-        )
+        assert frame.shape == actual_shape, f"Expected BGR shape {actual_shape}, got {frame.shape}"
     except Exception as e:
         pytest.fail(str(e))
     finally:
@@ -531,9 +527,7 @@ def test_ffmpeg_params_passthrough(ffparams, check_shape):
         frame = stream.read()
         assert frame is not None and isinstance(frame, np.ndarray)
         if check_shape is not None:
-            assert frame.shape == check_shape, (
-                f"Expected shape {check_shape}, got {frame.shape}"
-            )
+            assert frame.shape == check_shape, f"Expected shape {check_shape}, got {frame.shape}"
         logger.debug("ffparams=%s → shape=%s", ffparams, frame.shape)
     except Exception as e:
         pytest.fail(str(e))
@@ -695,12 +689,12 @@ def test_stop_is_idempotent():
 
 
 _camera_test_data = [
-    ("/dev/video0", "v4l2", platform.system() == "Linux"),   # manual source + demuxer
-    (0, None, platform.system() == "Linux"),                  # +ve index, no demuxer
-    ("-1", "auto", platform.system() == "Linux"),             # -ve index, "auto" demuxer
-    ("5", "auto", False),                                     # out-of-range index
-    ("invalid", "auto", False),                               # invalid source
-    ("/dev/video0", "invalid", False),                        # invalid demuxer
+    ("/dev/video0", "v4l2", platform.system() == "Linux"),  # manual source + demuxer
+    (0, None, platform.system() == "Linux"),  # +ve index, no demuxer
+    ("-1", "auto", platform.system() == "Linux"),  # -ve index, "auto" demuxer
+    ("5", "auto", False),  # out-of-range index
+    ("invalid", "auto", False),  # invalid source
+    ("/dev/video0", "invalid", False),  # invalid demuxer
 ]
 
 

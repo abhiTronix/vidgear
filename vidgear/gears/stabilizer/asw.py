@@ -20,6 +20,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ===============================================
 """
+
 # import the necessary packages
 from collections import deque
 
@@ -111,10 +112,7 @@ class ASWStabilizer(_StabilizerBase):
         # Latch `buildup_complete` the first time the queue is observed at
         # capacity (the upcoming append will be the first to drop an old
         # frame). Once latched, stays True: every subsequent frame emits.
-        if (
-            not self.__buildup_complete
-            and len(self.__frame_queue) == self.__frame_queue.maxlen
-        ):
+        if not self.__buildup_complete and len(self.__frame_queue) == self.__frame_queue.maxlen:
             self.__buildup_complete = True
 
         # buffer the new frame and compute its prev->cur transform
@@ -136,9 +134,7 @@ class ASWStabilizer(_StabilizerBase):
         # `len(deque) - 1 - (smoothing_radius - 2)`.
         output_transform_idx = len(self.__transforms) - self.__smoothing_radius + 1
 
-        return self.__apply_transformations(
-            frame_transforms_smoothed, output_transform_idx
-        )
+        return self.__apply_transformations(frame_transforms_smoothed, output_transform_idx)
 
     def flush(self):
         """
@@ -156,9 +152,7 @@ class ASWStabilizer(_StabilizerBase):
                 len(self.__transforms) - len(self.__frame_queue) + 1,
                 len(self.__transforms) - 1,
             )
-            yield self.__apply_transformations(
-                self.__smooth_transforms(), max(transform_idx, 0)
-            )
+            yield self.__apply_transformations(self.__smooth_transforms(), max(transform_idx, 0))
 
     def __smooth_transforms(self):
         """
@@ -184,9 +178,7 @@ class ASWStabilizer(_StabilizerBase):
         """
         frame_gray = self._to_gray(self.__frame_queue[-1])
         self.__transforms.append(
-            self._estimate_motion(
-                self.__previous_gray, self.__previous_keypoints, frame_gray
-            )
+            self._estimate_motion(self.__previous_gray, self.__previous_keypoints, frame_gray)
         )
 
         # refresh GFTT keypoints for next iteration

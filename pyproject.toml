@@ -154,8 +154,6 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"vidgear/tests/*" = ["B011", "E402", "F401"]
-"vidgear/__init__.py" = ["F401"]
 "vidgear/gears/__init__.py" = ["E402"]
 
 [tool.ruff.lint.isort]

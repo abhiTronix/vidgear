@@ -44,9 +44,7 @@ if yt_dlp is not None:
             stream_params (dict): provides ability to alter yt-dlp backend params.
         """
 
-        def __init__(
-            self, source_url: str, logging: bool = False, **stream_params: dict
-        ):
+        def __init__(self, source_url: str, logging: bool = False, **stream_params: dict):
             # initialize global params
             self.__logging = logging
             self.is_livestream = False
@@ -93,8 +91,7 @@ if yt_dlp is not None:
             if (
                 self.meta_data is not None  # meta-data is valid
                 and "entries" not in self.meta_data  # playlists are not supported
-                and len(self.meta_data.get("formats", {}))
-                > 0  # video formats must exist
+                and len(self.meta_data.get("formats", {})) > 0  # video formats must exist
             ):
                 self.is_livestream = self.meta_data.get("is_live", False)
                 self.streams_metadata = self.meta_data.get("formats", {})
@@ -172,8 +169,7 @@ if yt_dlp is not None:
                     if (
                         not stream_with_audio  # prefer audioless
                         or stream_protocol in ["https", "http"]  # prefer http/https
-                        or stream_dim
-                        not in streams_copy  # check if already not in dict
+                        or stream_dim not in streams_copy  # check if already not in dict
                     ):
                         streams_copy[stream_dim] = stream_url
             # use copy to decide best or worst

@@ -206,6 +206,7 @@ async def test_netgear_async_custom_server_generator_frame_types():
     """
     Non-ndarray frames are rejected
     """
+
     async def bad():
         yield "not a frame"
 

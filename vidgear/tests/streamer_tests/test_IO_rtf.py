@@ -27,7 +27,9 @@ import pytest
 from vidgear.gears import StreamGear
 
 
-@pytest.mark.parametrize("sizes", [[(48, 64, 5)], [(48, 64, 1), (48, 64, 3)], [(48, 64, 3), (58, 64, 3)]])
+@pytest.mark.parametrize(
+    "sizes", [[(48, 64, 5)], [(48, 64, 1), (48, 64, 3)], [(48, 64, 3), (58, 64, 3)]]
+)
 def test_failed_frames(sizes, tmp_path):
     """
     IO Test - made to fail with invalid channels, or frames of different channels/size
@@ -45,7 +47,10 @@ def test_failed_dtype(dtype, tmp_path):
     """
     IO Test - non `uint8` frames are rejected instead of being written as garbage
     """
-    with StreamGear(str(tmp_path / "output.mpd")) as streamer, pytest.raises(ValueError, match="uint8"):
+    with (
+        StreamGear(str(tmp_path / "output.mpd")) as streamer,
+        pytest.raises(ValueError, match="uint8"),
+    ):
         streamer.stream(np.zeros((48, 64, 3), dtype))
 
 
@@ -78,7 +83,7 @@ def test_invalid_params_rtf(format, tmp_path):
     streamer = StreamGear(
         output=str(tmp_path / "output{}".format(".mpd" if format == "dash" else ".m3u8")),
         format=format,
-        **{"-vcodec": "unknown", "-livestream": "invalid"}
+        **{"-vcodec": "unknown", "-livestream": "invalid"},
     )
     with pytest.raises(ValueError, match="returncode"):
         for _ in range(500):

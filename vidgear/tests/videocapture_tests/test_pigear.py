@@ -112,7 +112,7 @@ def test_pigear_parameters(
             framerate=framerate,
             logging=True,
             time_delay=time_delay,
-            **options
+            **options,
         ).start()
         # playback
         i = 0

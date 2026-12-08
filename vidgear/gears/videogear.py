@@ -39,6 +39,7 @@ logger.setLevel(log.DEBUG)
 
 # Type variable `T` representing class `VideoGear`.
 
+
 class VideoGear:
     """
     VideoGear API provides a special internal wrapper around VidGear's exclusive Video Stabilizer class.
@@ -144,9 +145,7 @@ class VideoGear:
             stabilizer_mode = options.pop("STABILIZER_MODE", StabilizerMode.ASW)
             if not isinstance(stabilizer_mode, StabilizerMode):
                 stabilizer_mode = StabilizerMode.ASW
-            self.__logging and logger.debug(
-                f"Setting Stabilizer Mode: {stabilizer_mode.name}"
-            )
+            self.__logging and logger.debug(f"Setting Stabilizer Mode: {stabilizer_mode.name}")
 
             s_radius = options.pop("SMOOTHING_RADIUS", 25)
             if not isinstance(s_radius, int):
@@ -226,9 +225,7 @@ class VideoGear:
             ),
         }
 
-        self.__logging and logger.debug(
-            "Selecting `{}` backend for VideoGear.".format(api.value)
-        )
+        self.__logging and logger.debug("Selecting `{}` backend for VideoGear.".format(api.value))
         self.stream = gear_builders[api]()
 
         # initialize framerate variable

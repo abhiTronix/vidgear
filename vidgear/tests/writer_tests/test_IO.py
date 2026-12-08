@@ -102,9 +102,7 @@ def test_paths(tmp_path, compression_mode, path, valid):
             WriteGear(output=path, compression_mode=compression_mode, logging=True)
 
 
-@pytest.mark.parametrize(
-    "v_codec, ext", [("unknown", "mp4"), ("mpeg4", "mp4"), ("copy", "nut")]
-)
+@pytest.mark.parametrize("v_codec, ext", [("unknown", "mp4"), ("mpeg4", "mp4"), ("copy", "nut")])
 def test_invalid_encoder(tmp_path, v_codec, ext):
     """
     Unknown encoders must raise, valid ones (and `copy`) must be used as is

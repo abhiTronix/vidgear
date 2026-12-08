@@ -55,9 +55,7 @@ def test_factory_explicit_asw():
 
 def test_factory_kalman():
     """`StabilizerMode.KALMAN` returns KalmanStabilizer and forwards kwargs."""
-    s = Stabilizer(
-        mode=StabilizerMode.KALMAN, process_noise=1e-3, measurement_noise=0.5
-    )
+    s = Stabilizer(mode=StabilizerMode.KALMAN, process_noise=1e-3, measurement_noise=0.5)
     assert isinstance(s, KalmanStabilizer)
 
 
@@ -73,9 +71,7 @@ def test_asw_stabilizes_frames():
     rng = np.random.default_rng(0)
     out = []
     for _ in range(12):
-        r = s.stabilize(
-            rng.integers(0, 255, (120, 160, 3), dtype=np.uint8)
-        )
+        r = s.stabilize(rng.integers(0, 255, (120, 160, 3), dtype=np.uint8))
         if r is not None:
             out.append(r)
     assert len(out) > 0
@@ -89,9 +85,7 @@ def test_asw_border_padding_shape():
     rng = np.random.default_rng(1)
     got_frame = False
     for _ in range(12):
-        r = s.stabilize(
-            rng.integers(0, 255, (120, 160, 3), dtype=np.uint8)
-        )
+        r = s.stabilize(rng.integers(0, 255, (120, 160, 3), dtype=np.uint8))
         if r is not None:
             assert r.shape == (140, 180, 3)
             got_frame = True
@@ -144,9 +138,7 @@ def test_asw_crop_n_zoom_preserves_shape():
     rng = np.random.default_rng(2)
     got_frame = False
     for _ in range(12):
-        r = s.stabilize(
-            rng.integers(0, 255, (120, 160, 3), dtype=np.uint8)
-        )
+        r = s.stabilize(rng.integers(0, 255, (120, 160, 3), dtype=np.uint8))
         if r is not None:
             assert r.shape == (120, 160, 3)
             got_frame = True
@@ -157,9 +149,7 @@ def test_asw_crop_n_zoom_preserves_shape():
 def _jittered_frames(n, seed=5):
     """Textured scene shifted by random per-frame jitter (simulated shaky cam)."""
     rng = np.random.default_rng(seed)
-    scene = cv2.GaussianBlur(
-        rng.integers(0, 255, (240, 320, 3), dtype=np.uint8), (5, 5), 0
-    )
+    scene = cv2.GaussianBlur(rng.integers(0, 255, (240, 320, 3), dtype=np.uint8), (5, 5), 0)
     for _ in range(n):
         tx, ty = rng.uniform(-6, 6, 2)
         yield cv2.warpAffine(
@@ -251,10 +241,7 @@ def test_gray_frames(mode):
     """Single-channel (gray) frames are stabilized and stay single-channel."""
     s = Stabilizer(mode=mode, border_size=4)
     rng = np.random.default_rng(6)
-    out = [
-        s.stabilize(rng.integers(0, 255, (120, 160), dtype=np.uint8))
-        for _ in range(30)
-    ]
+    out = [s.stabilize(rng.integers(0, 255, (120, 160), dtype=np.uint8)) for _ in range(30)]
     out = [f for f in out if f is not None]
     assert out and all(f.shape == (128, 168) for f in out)
     s.clean()

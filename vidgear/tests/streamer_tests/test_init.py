@@ -79,7 +79,13 @@ def test_clear_prev_assets(tmp_path):
     """
     Testing `-clear_prev_assets` removes StreamGear's own assets only, even for a new manifest name
     """
-    stale = ["init-stream2.m4s", "chunk-stream0-00001.m4s", "chunk-stream1-001.ts", "stream_0.m3u8", "init_0.mp4"]
+    stale = [
+        "init-stream2.m4s",
+        "chunk-stream0-00001.m4s",
+        "chunk-stream1-001.ts",
+        "stream_0.m3u8",
+        "init_0.mp4",
+    ]
     user = ["other.mpd", "notes.txt", "video.mp4"]
     for name in stale + user:
         (tmp_path / name).touch()

@@ -66,11 +66,7 @@ def _is_bitrate(value) -> bool:
     """
     Checks value is a bitrate string such as `"850k"` or `"2.5M"`.
     """
-    return (
-        isinstance(value, str)
-        and value.endswith(("k", "M"))
-        and to_float(value[:-1]) > 0
-    )
+    return isinstance(value, str) and value.endswith(("k", "M")) and to_float(value[:-1]) > 0
 
 
 class StreamGear:
@@ -94,7 +90,7 @@ class StreamGear:
         format: str = "dash",
         custom_ffmpeg: str = "",
         logging: bool = False,
-        **stream_params: dict
+        **stream_params: dict,
     ):
         """
         This constructor method initializes the object state and attributes of the StreamGear class.
@@ -217,9 +213,7 @@ class StreamGear:
         if isinstance(audio, str) and audio:
             if os.path.isfile(audio):
                 self.__audio = os.path.abspath(audio)
-            elif "://" in audio and is_valid_url(
-                self.__ffmpeg, url=audio, logging=self.__logging
-            ):
+            elif "://" in audio and is_valid_url(self.__ffmpeg, url=audio, logging=self.__logging):
                 self.__audio = audio
             else:
                 raise ValueError(
@@ -300,9 +294,7 @@ class StreamGear:
             self.__logging and logger.info("No `-video_source` value provided.")
 
         # handle user-defined framerate
-        self.__inputframerate = max(
-            to_float(self.__params.pop("-input_framerate", 0.0)), 0.0
-        )
+        self.__inputframerate = max(to_float(self.__params.pop("-input_framerate", 0.0)), 0.0)
 
         # handle old assets
         clear_assets = self.__params.pop("-clear_prev_assets", False)
@@ -463,9 +455,7 @@ class StreamGear:
             self.__inputheight = height
             self.__inputwidth = width
             self.__inputchannels = channels
-            self.__sourceframerate = (
-                25.0 if not (self.__inputframerate) else self.__inputframerate
-            )
+            self.__sourceframerate = 25.0 if not (self.__inputframerate) else self.__inputframerate
             self.__logging and logger.debug(
                 "InputFrame => Height:{} Width:{} Channels:{}".format(
                     self.__inputheight, self.__inputwidth, self.__inputchannels
@@ -476,9 +466,7 @@ class StreamGear:
             raise ValueError("[StreamGear:ERROR] :: All frames must have same size!")
         # validate number of channels
         if channels != self.__inputchannels:
-            raise ValueError(
-                "[StreamGear:ERROR] :: All frames must have same number of channels!"
-            )
+            raise ValueError("[StreamGear:ERROR] :: All frames must have same number of channels!")
         # initiate FFmpeg process on first run
         if self.__initiate_stream:
             # launch pre-processing
@@ -486,9 +474,7 @@ class StreamGear:
 
         # write the frame to pipeline
         try:
-            self.__process.stdin.write(
-                frame.data if frame.flags.c_contiguous else frame.tobytes()
-            )
+            self.__process.stdin.write(frame.data if frame.flags.c_contiguous else frame.tobytes())
         except OSError as e:
             # let the reader drain FFmpeg's last words
             self.__stderr_reader.join(1.0)
@@ -601,8 +587,7 @@ class StreamGear:
                     "-acodec",
                     (
                         "copy"
-                        if self.__source_audio_codec == "aac"
-                        and "-streams" not in self.__params
+                        if self.__source_audio_codec == "aac" and "-streams" not in self.__params
                         else "aac"
                     ),
                 )
@@ -610,13 +595,9 @@ class StreamGear:
         # discard audio bitrate with stream copy, else clamp it to sane AAC values
         a_bitrate = output_parameters.pop("a_bitrate", "")
         if output_parameters.get("-acodec", "copy") != "copy" and a_bitrate:
-            kbps = to_float(a_bitrate[:-1]) * {"k": 1, "m": 1e3, "g": 1e6}.get(
-                a_bitrate[-1], 0
-            )
+            kbps = to_float(a_bitrate[:-1]) * {"k": 1, "m": 1e3, "g": 1e6}.get(a_bitrate[-1], 0)
             # raw PCM/Opus rates (e.g. `1536k`) aren't sensible AAC targets
-            output_parameters["a_bitrate"] = (
-                a_bitrate if 0 < kbps <= 320 else "128k"
-            )
+            output_parameters["a_bitrate"] = a_bitrate if 0 < kbps <= 320 else "128k"
         "-acodec" not in output_parameters and self.__logging and logger.info(
             "No valid audio source available. Disabling audio while generating streams."
         )
@@ -677,17 +658,11 @@ class StreamGear:
             # reset to default if invalid
             bpp = 0.1000
         # log it
-        self.__logging and logger.debug(
-            "Setting bit-per-pixels: {} for this stream.".format(bpp)
-        )
+        self.__logging and logger.debug("Setting bit-per-pixels: {} for this stream.".format(bpp))
 
         # handle gop (2 seconds by default)
         gop = self.__params.pop("-gop", None)
-        gop = (
-            int(gop)
-            if is_number(gop) and gop >= 1
-            else max(round(2 * self.__sourceframerate), 1)
-        )
+        gop = int(gop) if is_number(gop) and gop >= 1 else max(round(2 * self.__sourceframerate), 1)
         # log it
         self.__logging and logger.debug("Setting GOP: {} for this stream.".format(gop))
 
@@ -698,9 +673,7 @@ class StreamGear:
         resolution = self.__params.pop("-s:v:0", "")
         video_bitrate = self.__params.pop("-b:v:0", "")
         if output_params["-vcodec"] != "copy":
-            dimensions = (
-                resolution.lower().split("x") if isinstance(resolution, str) else []
-            )
+            dimensions = resolution.lower().split("x") if isinstance(resolution, str) else []
             if not (len(dimensions) == 2 and all(x.isnumeric() for x in dimensions)):
                 dimensions = [self.__inputwidth, self.__inputheight]
             output_params["-s:v:0"] = "{}x{}".format(*dimensions)
@@ -721,9 +694,7 @@ class StreamGear:
         audio_bitrate = self.__params.pop("-b:a:0", "")
         a_bitrate = output_params.pop("a_bitrate", "")
         if "-acodec" in output_params and (a_bitrate or _is_bitrate(audio_bitrate)):
-            output_params["-b:a:0"] = (
-                audio_bitrate if _is_bitrate(audio_bitrate) else a_bitrate
-            )
+            output_params["-b:a:0"] = audio_bitrate if _is_bitrate(audio_bitrate) else a_bitrate
 
         # handle user-defined streams
         streams = self.__params.pop("-streams", {})
@@ -746,10 +717,7 @@ class StreamGear:
                 output_params["-sc_threshold"] = 0
             if "-keyint_min" not in self.__params:
                 output_params["-keyint_min"] = gop
-        if (
-            output_params["-vcodec"] in ["libx264", "libvpx-vp9"]
-            and "-g" not in self.__params
-        ):
+        if output_params["-vcodec"] in ["libx264", "libvpx-vp9"] and "-g" not in self.__params:
             output_params["-g"] = gop
         if output_params["-vcodec"] == "libx265":
             # merge user's `-x265-params` with the GOP, since only the last one would win
@@ -802,13 +770,9 @@ class StreamGear:
             # keep track of streams
             stream_count = 1
             # calculate source aspect-ratio (display aspect, for anamorphic sources)
-            source_aspect_ratio = self.__source_dar or (
-                self.__inputwidth / self.__inputheight
-            )
+            source_aspect_ratio = self.__source_dar or (self.__inputwidth / self.__inputheight)
             # log the process
-            self.__logging and logger.debug(
-                "Processing {} streams.".format(len(streams))
-            )
+            self.__logging and logger.debug("Processing {} streams.".format(len(streams)))
             # iterate over given streams
             for idx, stream in enumerate(streams):
                 # log stream processing
@@ -833,9 +797,7 @@ class StreamGear:
                 if not (len(dimensions) == 2 and all(x.isnumeric() for x in dimensions)):
                     # otherwise log error and skip stream
                     logger.error(
-                        "Missing `-resolution` value. Invalid stream `{}` Skipped!".format(
-                            stream
-                        )
+                        "Missing `-resolution` value. Invalid stream `{}` Skipped!".format(stream)
                     )
                     continue
                 # encoders need even dimensions
@@ -853,9 +815,7 @@ class StreamGear:
                         )
                     )
                 # assign stream resolution to intermediate dict
-                intermediate_dict["-s:v:{}".format(stream_count)] = "{}x{}".format(
-                    width, height
-                )
+                intermediate_dict["-s:v:{}".format(stream_count)] = "{}x{}".format(width, height)
 
                 # verify given stream framerate (can't exceed source framerate)
                 fps = to_float(stream.pop("-framerate", 0.0))
@@ -867,9 +827,7 @@ class StreamGear:
                     )
                     fps = self.__sourceframerate
                 elif fps > 0 and fps < self.__sourceframerate:
-                    intermediate_dict["-r:v:{}".format(stream_count)] = "{:g}".format(
-                        fps
-                    )
+                    intermediate_dict["-r:v:{}".format(stream_count)] = "{:g}".format(fps)
 
                 # verify given stream video-bitrate
                 video_bitrate = stream.pop("-video_bitrate", "")
@@ -902,9 +860,7 @@ class StreamGear:
                 # increment to next stream
                 stream_count += 1
                 # log stream processing
-                self.__logging and logger.debug(
-                    "Processed #{} stream successfully.".format(idx)
-                )
+                self.__logging and logger.debug("Processed #{} stream successfully.".format(idx))
             # store stream count
             output_params["stream_count"] = stream_count
             # log streams processing
@@ -937,9 +893,10 @@ class StreamGear:
         """
         # validate `hls_segment_type`
         default_hls_segment_type = self.__params.pop("-hls_segment_type", "mpegts")
-        if isinstance(
-            default_hls_segment_type, str
-        ) and default_hls_segment_type.strip() in ["fmp4", "mpegts"]:
+        if isinstance(default_hls_segment_type, str) and default_hls_segment_type.strip() in [
+            "fmp4",
+            "mpegts",
+        ]:
             output_params["-hls_segment_type"] = default_hls_segment_type.strip()
         else:
             # otherwise reset to default
@@ -971,9 +928,7 @@ class StreamGear:
             else:
                 # otherwise reset to default
                 logger.warning("Invalid `-hls_flags` value skipped!")
-                output_params["-hls_flags"] = (
-                    "delete_segments+independent_segments+temp_file"
-                )
+                output_params["-hls_flags"] = "delete_segments+independent_segments+temp_file"
         else:
             # enforce "contain all the segments"
             output_params["-hls_list_size"] = 0
@@ -990,9 +945,7 @@ class StreamGear:
         # Here filename will be based on `stream_count` dict parameter that
         # would be used to check whether stream is multi-variant(>1) or single(0-1)
         segment_template = (
-            "{}-stream%v-%03d.{}"
-            if output_params["stream_count"] > 1
-            else "{}-stream-%03d.{}"
+            "{}-stream%v-%03d.{}" if output_params["stream_count"] > 1 else "{}-stream-%03d.{}"
         )
         # NOTE: `/` joins, since segment paths may be URLs
         output_params["-hls_segment_filename"] = segment_template.format(
@@ -1072,9 +1025,7 @@ class StreamGear:
             output_params (dict): Output FFmpeg parameters
         """
         # handle audio source if present
-        "-core_asource" in output_params and output_params.move_to_end(
-            "-core_asource", last=False
-        )
+        "-core_asource" in output_params and output_params.move_to_end("-core_asource", last=False)
         # handle `-i` parameter
         "-i" in output_params and output_params.move_to_end("-i", last=False)
         # copy streams count
@@ -1122,11 +1073,7 @@ class StreamGear:
             ffmpeg_cmd = (
                 [self.__ffmpeg, "-y"]
                 # read files at native speed when live-streaming them
-                + (
-                    ["-re"]
-                    if self.__livestreaming and os.path.isfile(self.__video_source)
-                    else []
-                )
+                + (["-re"] if self.__livestreaming and os.path.isfile(self.__video_source) else [])
                 + hide_banner
                 + ["-i", self.__video_source]
                 + input_commands
@@ -1134,18 +1081,27 @@ class StreamGear:
                 + stream_commands
             )
         else:
-            ffmpeg_cmd = (
-                [self.__ffmpeg, "-y", *hide_banner, "-f", "rawvideo", "-vcodec", "rawvideo", *input_commands, "-i", "-", *output_commands, *stream_commands]
-            )
+            ffmpeg_cmd = [
+                self.__ffmpeg,
+                "-y",
+                *hide_banner,
+                "-f",
+                "rawvideo",
+                "-vcodec",
+                "rawvideo",
+                *input_commands,
+                "-i",
+                "-",
+                *output_commands,
+                *stream_commands,
+            ]
         # format outputs
         ffmpeg_cmd.extend(hls_commands if hls_commands else [self.__out_file])
         # Launch the FFmpeg pipeline with built command
         self.__logging and logger.debug(
             "Executing FFmpeg command: `{}`".format(" ".join(ffmpeg_cmd))
         )
-        self.__logging and logger.critical(
-            "Transcoding streaming chunks. Please wait..."
-        )
+        self.__logging and logger.critical("Transcoding streaming chunks. Please wait...")
         if self.__video_source:
             # run single-source transcoding to completion
             pbar = None
@@ -1179,12 +1135,8 @@ class StreamGear:
                 logger.warning("Transcoding cancelled by user!")
             elif result.returncode != 0:
                 # log and raise error if return_code is non-zero
-                logger.error(
-                    "StreamGear failed to initiate stream for this video source!"
-                )
-                raise sp.CalledProcessError(
-                    result.returncode, ffmpeg_cmd, stderr=result.stderr
-                )
+                logger.error("StreamGear failed to initiate stream for this video source!")
+                raise sp.CalledProcessError(result.returncode, ffmpeg_cmd, stderr=result.stderr)
             else:
                 # log if successful
                 self.__logging and logger.critical(
@@ -1195,9 +1147,7 @@ class StreamGear:
         else:
             # pipe frames, capture stderr tail (mirrored to console in logging mode)
             self.__stderr = deque(maxlen=50)
-            self.__process = sp.Popen(
-                ffmpeg_cmd, stdin=sp.PIPE, stdout=sp.DEVNULL, stderr=sp.PIPE
-            )
+            self.__process = sp.Popen(ffmpeg_cmd, stdin=sp.PIPE, stdout=sp.DEVNULL, stderr=sp.PIPE)
             self.__stderr_reader = Thread(
                 target=_pump_stderr,
                 args=(self.__process.stderr, self.__stderr, self.__logging),
@@ -1263,16 +1213,12 @@ class StreamGear:
         except OSError:
             pass  # FFmpeg already died, `stream()` has reported it
         # forced termination if specified.
-        self.__forced_termination and self.__process.poll() is None and (
-            self.__process.terminate()
-        )
+        self.__forced_termination and self.__process.poll() is None and (self.__process.terminate())
         # wait if process is still processing
         try:
             self.__process.wait(timeout)
         except sp.TimeoutExpired:
-            logger.warning(
-                "FFmpeg didn't exit within {}s. Stopping it forcefully!".format(timeout)
-            )
+            logger.warning("FFmpeg didn't exit within {}s. Stopping it forcefully!".format(timeout))
             _stop_process(self.__process)
         self.__stderr_reader.join(1.0)
         self.returncode = self.__process.returncode
