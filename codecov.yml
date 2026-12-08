@@ -13,7 +13,7 @@
 # limitations under the License.
 
 codecov:
-  require_ci_to_pass: yes
+  require_ci_to_pass: true
   branch: testing
 
 coverage:
@@ -30,8 +30,8 @@ ignore:
   - "vidgear/tests"
   - "dir/**/*"
   - "scripts"
-  - "vidgear/gears/__init__.py" #trivial
-  - "vidgear/gears/pigear.py" #HW limits
+  - "vidgear/gears/__init__.py" # trivial
+  - "vidgear/gears/pigear.py" # HW limits
   - "setup.py"
   - "**/*.md"
   - "**/*.html"
