@@ -72,9 +72,7 @@ def return_testvideo_path(fmt="av"):
         "ao": "BigBuckBunny_4sec_AO.aac",
     }
     req_fmt = fmt if (fmt in supported_fmts) else "av"
-    path = os.path.join(
-        get_testing_dir(), "Downloads", "Test_videos", supported_fmts[req_fmt]
-    )
+    path = os.path.join(get_testing_dir(), "Downloads", "Test_videos", supported_fmts[req_fmt])
     return os.path.abspath(path)
 
 
@@ -85,9 +83,7 @@ def probe_video(path):
     from deffcode import Sourcer
 
     return (
-        Sourcer(str(path), custom_ffmpeg=return_static_ffmpeg())
-        .probe_stream()
-        .retrieve_metadata()
+        Sourcer(str(path), custom_ffmpeg=return_static_ffmpeg()).probe_stream().retrieve_metadata()
     )
 
 

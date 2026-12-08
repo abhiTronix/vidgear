@@ -62,6 +62,7 @@ _OPEN_ONLY_PROPS = (
 
 # Type variable `T` representing class `CamGear`.
 
+
 class CamGear:
     """
     CamGear supports a diverse range of video streams which can handle/control video stream almost any IP/USB Cameras, multimedia video file format (upto 4k tested),
@@ -82,7 +83,7 @@ class CamGear:
         colorspace: str | None = None,
         logging: bool = False,
         time_delay: int = 0,
-        **options: dict
+        **options: dict,
     ):
         """
         This constructor method initializes the object state and attributes of the CamGear class.
@@ -118,16 +119,12 @@ class CamGear:
                 # extract user-defined params
                 yt_stream_params = options.pop("STREAM_PARAMS", {})
                 if isinstance(yt_stream_params, dict):
-                    yt_stream_params = {
-                        str(k).strip(): v for k, v in yt_stream_params.items()
-                    }
+                    yt_stream_params = {str(k).strip(): v for k, v in yt_stream_params.items()}
                 else:
                     yt_stream_params = {}
                 try:
                     # Validate source for Yt_dlp backend
-                    logger.info(
-                        "Verifying Streaming URL using yt-dlp backend. Please wait..."
-                    )
+                    logger.info("Verifying Streaming URL using yt-dlp backend. Please wait...")
                     # initialize YT_backend
                     ytbackend = YT_backend(
                         source_url=source, logging=self.__logging, **yt_stream_params
@@ -151,9 +148,7 @@ class CamGear:
                             stream_resolution = "best"
                         else:
                             self.__logging and logger.debug(
-                                "Using `{}` resolution for streaming.".format(
-                                    stream_resolution
-                                )
+                                "Using `{}` resolution for streaming.".format(stream_resolution)
                             )
                         # extract stream URL as source using stream-resolution
                         source = ytbackend.streams[stream_resolution]
@@ -223,9 +218,7 @@ class CamGear:
             try:
                 property is not None and open_params.extend((property, int(value)))
             except (TypeError, ValueError):
-                logger.warning(
-                    "`{}` with value `{}` is invalid. Discarding!".format(key, value)
-                )
+                logger.warning("`{}` with value `{}` is invalid. Discarding!".format(key, value))
 
         # select backend (`cv2.CAP_ANY` if invalid)
         backend = backend if type(backend) is int else cv2.CAP_ANY
@@ -263,9 +256,7 @@ class CamGear:
             if colorspace.startswith("COLOR_"):
                 self.color_space = capPropId(colorspace)
             if self.color_space is None:
-                logger.warning(
-                    "`{}` is not a valid colorspace. Discarding!".format(colorspace)
-                )
+                logger.warning("`{}` is not a valid colorspace. Discarding!".format(colorspace))
             else:
                 self.__logging and logger.debug(
                     "Enabling `{}` colorspace for this video stream!".format(colorspace)

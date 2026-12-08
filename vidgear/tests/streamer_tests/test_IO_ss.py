@@ -44,7 +44,10 @@ def test_failedextension(output, tmp_path):
         {"-video_source": "unknown://invalid.com/input.mp4"},
         {"-video_source": return_testvideo_path(fmt="ao")},  # no video stream
         {"-video_source": return_testvideo_path(), "-audio": "/no/such/audio.aac"},
-        {"-video_source": return_testvideo_path(), "-audio": return_testvideo_path(fmt="vo")},  # no audio
+        {
+            "-video_source": return_testvideo_path(),
+            "-audio": return_testvideo_path(fmt="vo"),
+        },  # no audio
         {"-audio": ["-f", "lavfi", "-i", "invalid_source"]},
         {"-audio": 1234},
     ],
@@ -80,7 +83,9 @@ def test_method_call_ss(tmp_path):
     """
     Method calling Test - Made to fail by calling method in the wrong context.
     """
-    streamer = StreamGear(output=str(tmp_path / "output.mpd"), **{"-video_source": return_testvideo_path()})
+    streamer = StreamGear(
+        output=str(tmp_path / "output.mpd"), **{"-video_source": return_testvideo_path()}
+    )
     with pytest.raises(RuntimeError):
         streamer.stream("garbage.garbage")
     streamer.close()
@@ -94,7 +99,7 @@ def test_invalid_params_ss(format, tmp_path):
     streamer = StreamGear(
         output=str(tmp_path / "output{}".format(".mpd" if format == "dash" else ".m3u8")),
         format=format,
-        **{"-video_source": return_testvideo_path(), "-vcodec": "unknown"}
+        **{"-video_source": return_testvideo_path(), "-vcodec": "unknown"},
     )
     with pytest.raises(subprocess.CalledProcessError):
         streamer.transcode_source()

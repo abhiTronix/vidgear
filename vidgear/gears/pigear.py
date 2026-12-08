@@ -57,7 +57,6 @@ logger.addHandler(logger_handler())
 logger.setLevel(log.DEBUG)
 
 
-
 class PiGear:
     """
     PiGear implements a seamless and robust wrapper around the [picamera2](https://github.com/raspberrypi/picamera2) python library, simplifying integration with minimal code changes and ensuring a
@@ -94,7 +93,7 @@ class PiGear:
         colorspace: str | None = None,
         logging: bool = False,
         time_delay: int = 0,
-        **options: dict
+        **options: dict,
     ):
         """
         This constructor method initializes the object state and attributes of the PiGear class.
@@ -128,21 +127,19 @@ class PiGear:
             # raise error if none
             import_dependency_safe("picamera")
 
-        assert (
-            isinstance(framerate, (int, float)) and framerate > 0.0
-        ), "[PiGear:ERROR] :: Input framerate value `{}` is a Invalid! Kindly read docs.".format(
-            framerate
+        assert isinstance(framerate, (int, float)) and framerate > 0.0, (
+            "[PiGear:ERROR] :: Input framerate value `{}` is a Invalid! Kindly read docs.".format(
+                framerate
+            )
         )
-        assert (
-            isinstance(resolution, (tuple, list)) and len(resolution) == 2
-        ), "[PiGear:ERROR] :: Input resolution value `{}` is a Invalid! Kindly read docs.".format(
-            resolution
+        assert isinstance(resolution, (tuple, list)) and len(resolution) == 2, (
+            "[PiGear:ERROR] :: Input resolution value `{}` is a Invalid! Kindly read docs.".format(
+                resolution
+            )
         )
         if not (isinstance(camera_num, int) and camera_num >= 0):
             camera_num = 0
-            logger.warning(
-                "Input camera_num value `{}` is invalid, Defaulting to index 0!"
-            )
+            logger.warning("Input camera_num value `{}` is invalid, Defaulting to index 0!")
 
         # reformat dict
         options = {str(k).strip(): v for k, v in options.items()}
@@ -166,9 +163,7 @@ class PiGear:
 
         if picamera2:
             # handle logging
-            not (self.__logging) and not os.getenv(
-                "LIBCAMERA_LOG_LEVELS", False
-            ) and logger.info(
+            not (self.__logging) and not os.getenv("LIBCAMERA_LOG_LEVELS", False) and logger.info(
                 "Kindly set `LIBCAMERA_LOG_LEVELS=2` environment variable to disable common libcamera API messages."
             )
             # collect metadata
@@ -246,9 +241,7 @@ class PiGear:
 
                 # filter parameter supported with non-USB cameras only
                 if self.__camera_is_usb:
-                    unsupported_config_keys = set(options.keys()).intersection(
-                        set(non_usb_options)
-                    )
+                    unsupported_config_keys = set(options.keys()).intersection(set(non_usb_options))
                     unsupported_config_keys and logger.warning(
                         "Setting parameters: `{}` for USB camera is NOT supported with Picamera2 API!".format(
                             "`, `".join(unsupported_config_keys)
@@ -258,18 +251,14 @@ class PiGear:
                     valid_config_options += non_usb_options
 
                 # log all invalid keys
-                invalid_config_keys = set(options.keys()) - set(
-                    valid_config_options
-                )
+                invalid_config_keys = set(options.keys()) - set(valid_config_options)
                 invalid_config_keys and logger.warning(
                     "Discarding invalid options NOT supported by Picamera2 API for current Camera Sensor: `{}`".format(
                         "`, `".join(invalid_config_keys)
                     )
                 )
                 # delete all unsupported options
-                options = {
-                    x: y for x, y in options.items() if x in valid_config_options
-                }
+                options = {x: y for x, y in options.items() if x in valid_config_options}
 
                 # setting size, already defined
                 options.update({"size": tuple(resolution)})
@@ -280,9 +269,7 @@ class PiGear:
                     not self.__camera_is_usb and options.update({"format": "RGB888"})
                 elif self.__camera_is_usb:
                     # check the supported formats, if USB camera
-                    avail_formats = [
-                        mode["format"] for mode in self.__camera.sensor_modes
-                    ]
+                    avail_formats = [mode["format"] for mode in self.__camera.sensor_modes]
                     # handle unsupported formats
                     if options["format"] not in avail_formats:
                         logger.warning(
@@ -294,9 +281,7 @@ class PiGear:
                     else:
                         # `colorspace` parameter must define with  `format` optional parameter
                         # unless format is MPEG (tested)
-                        (
-                            colorspace is not None or options["format"] == "MPEG"
-                        ) and logger.warning(
+                        (colorspace is not None or options["format"] == "MPEG") and logger.warning(
                             "Custom Output frames `format={}` detected. It is advised to define `colorspace` parameter or handle this format manually in your code!".format(
                                 options["format"]
                             )
@@ -367,9 +352,7 @@ class PiGear:
                     valid_controls.pop("FrameDuration", None)
                     valid_controls.pop("FrameDurationLimits", None)
                     # log all invalid keys
-                    invalid_control_keys = set(controls.keys()) - set(
-                        valid_controls.keys()
-                    )
+                    invalid_control_keys = set(controls.keys()) - set(valid_controls.keys())
                     invalid_control_keys and logger.warning(
                         "Discarding control properties NOT supported by current Camera Sensor: `{}`. Only supported are: (`{}`)".format(
                             "`, `".join(invalid_control_keys),
@@ -377,21 +360,15 @@ class PiGear:
                         )
                     )
                     # delete all unsupported control keys
-                    controls = {
-                        x: y for x, y in controls.items() if x in valid_controls
-                    }
+                    controls = {x: y for x, y in controls.items() if x in valid_controls}
                 else:
                     logger.warning("`controls` value is of invalid type, Discarding!")
                     controls = {}
 
                 # handle buffer_count, if specified
                 buffer_count = options.pop("buffer_count", 4)
-                if (
-                    not isinstance(buffer_count, int) or buffer_count < 1
-                ):  # must be greater than 1
-                    logger.warning(
-                        "`buffer_count` value is of invalid type, Discarding!"
-                    )
+                if not isinstance(buffer_count, int) or buffer_count < 1:  # must be greater than 1
+                    logger.warning("`buffer_count` value is of invalid type, Discarding!")
                     # `create_preview_configuration` requests 4 sets of buffers
                     buffer_count = 4
 
@@ -447,14 +424,10 @@ class PiGear:
         if colorspace is not None:
             colorspace = colorspace.strip()
             # only `COLOR_*` constants are colorspaces
-            self.color_space = (
-                capPropId(colorspace) if colorspace.startswith("COLOR_") else None
-            )
+            self.color_space = capPropId(colorspace) if colorspace.startswith("COLOR_") else None
             if self.__logging and self.color_space is not None:
                 logger.debug(
-                    "Enabling `{}` colorspace for this video stream!".format(
-                        colorspace.strip()
-                    )
+                    "Enabling `{}` colorspace for this video stream!".format(colorspace.strip())
                 )
 
         # enable rgb capture array thread and capture stream
@@ -616,10 +589,8 @@ class PiGear:
                 # clear frame
                 self.frame = None
                 # re-raise error for debugging
-                error_msg = (
-                    "[PiGear:ERROR] :: Camera Module API failure occurred: {}".format(
-                        self.__exceptions[1]
-                    )
+                error_msg = "[PiGear:ERROR] :: Camera Module API failure occurred: {}".format(
+                    self.__exceptions[1]
                 )
                 raise RuntimeError(error_msg).with_traceback(self.__exceptions[2])
         # return the frame

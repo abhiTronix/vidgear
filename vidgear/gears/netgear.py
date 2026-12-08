@@ -167,9 +167,7 @@ class NetGear:
         logcurr_vidgear_ver(logging=self.__logging)
 
         # raise error(s) for critical Class imports
-        import_dependency_safe(
-            "zmq" if zmq is None else "", min_version="4.0", pkg_name="pyzmq"
-        )
+        import_dependency_safe("zmq" if zmq is None else "", min_version="4.0", pkg_name="pyzmq")
         import_dependency_safe(
             "simplejpeg" if simplejpeg is None else "", error="log", min_version="1.9.0"
         )
@@ -195,9 +193,7 @@ class NetGear:
         # Handle messaging protocol
         if protocol not in ["tcp", "ipc"]:
             protocol is not None and logger.warning(
-                "Protocol `{}` is not supported. Defaulting to `tcp` protocol!".format(
-                    protocol
-                )
+                "Protocol `{}` is not supported. Defaulting to `tcp` protocol!".format(protocol)
             )
             protocol = "tcp"
 
@@ -294,24 +290,22 @@ class NetGear:
                 self.__bi_mode = value
 
             # handle secure mode
-            elif (
-                key == "secure_mode"
-                and isinstance(value, int)
-                and (value in valid_security_mech)
-            ):
+            elif key == "secure_mode" and isinstance(value, int) and (value in valid_security_mech):
                 self.__secure_mode = value
             elif key == "custom_cert_location" and isinstance(value, str):
                 # verify custom auth certificates path for secure mode
                 custom_cert_location = os.path.abspath(value)
-                assert os.path.isdir(
-                    custom_cert_location
-                ), "[NetGear:ERROR] :: `custom_cert_location` value must be the path to a valid directory!"
+                assert os.path.isdir(custom_cert_location), (
+                    "[NetGear:ERROR] :: `custom_cert_location` value must be the path to a valid directory!"
+                )
                 assert check_WriteAccess(
                     custom_cert_location,
                     is_windows=(os.name == "nt"),
                     logging=self.__logging,
-                ), "[NetGear:ERROR] :: Permission Denied!, cannot write ZMQ authentication certificates to '{}' directory!".format(
-                    value
+                ), (
+                    "[NetGear:ERROR] :: Permission Denied!, cannot write ZMQ authentication certificates to '{}' directory!".format(
+                        value
+                    )
                 )
             elif key == "overwrite_cert" and isinstance(value, bool):
                 # enable/disable auth certificate overwriting in secure mode
@@ -339,16 +333,12 @@ class NetGear:
             elif key == "jpeg_compression" and simplejpeg is not None:
                 if isinstance(value, bool):
                     self.__jpeg_compression = value
-                elif (
-                    isinstance(value, str) and value.strip().upper() in _JPEG_CHANNELS
-                ):
+                elif isinstance(value, str) and value.strip().upper() in _JPEG_CHANNELS:
                     # set encoding colorspace and enable frame-compression
                     self.__jpeg_compression_colorspace = value.strip().upper()
                     self.__jpeg_compression = True
                 else:
-                    logger.warning(
-                        "Skipped invalid `jpeg_compression` value: {}!".format(value)
-                    )
+                    logger.warning("Skipped invalid `jpeg_compression` value: {}!".format(value))
             elif key == "jpeg_compression_quality" and isinstance(value, (int, float)):
                 # set valid jpeg quality
                 if value >= 10 and value <= 100:
@@ -363,9 +353,7 @@ class NetGear:
                 if str(value).strip() in _JPEG_SUBSAMPLINGS:
                     self.__jpeg_compression_colorsubsampling = str(value).strip()
                 else:
-                    logger.warning(
-                        "Skipped invalid `jpeg_compression_colorsubsampling` value!"
-                    )
+                    logger.warning("Skipped invalid `jpeg_compression_colorsubsampling` value!")
 
             # assign maximum retries in synchronous patterns
             elif key == "max_retries" and isinstance(value, int) and pattern < 2:
@@ -431,10 +419,10 @@ class NetGear:
                 # check if SSH server is reachable
                 ssh_address, _, ssh_port = self.__ssh_tunnel_mode.partition(":")
                 ssh_ip = ssh_address.rpartition("@")[2]
-                assert check_open_port(
-                    ssh_ip, port=int(ssh_port or 22)
-                ), "[NetGear:ERROR] :: Host `{}` is not available for SSH Tunneling at port-{}!".format(
-                    ssh_address, ssh_port or 22
+                assert check_open_port(ssh_ip, port=int(ssh_port or 22)), (
+                    "[NetGear:ERROR] :: Host `{}` is not available for SSH Tunneling at port-{}!".format(
+                        ssh_address, ssh_port or 22
+                    )
                 )
 
         # Handle multiple exclusive modes if enabled
@@ -442,9 +430,7 @@ class NetGear:
             raise ValueError(
                 "[NetGear:ERROR] :: Multi-Client and Multi-Server Mode cannot be enabled simultaneously!"
             )
-        elif (self.__multiserver_mode or self.__multiclient_mode) and (
-            self.__ssh_tunnel_mode
-        ):
+        elif (self.__multiserver_mode or self.__multiclient_mode) and (self.__ssh_tunnel_mode):
             raise ValueError(
                 "[NetGear:ERROR] :: SSH Tunneling and {} Mode cannot be enabled simultaneously. Kindly refer docs!".format(
                     "Multi-Server" if self.__multiserver_mode else "Multi-Client"
@@ -459,9 +445,7 @@ class NetGear:
 
         # initialize and assign receive mode to global variable
         self.__receive_mode = receive_mode
-        self.__zmq_type = valid_messaging_patterns[pattern][
-            1 if receive_mode else 0
-        ]
+        self.__zmq_type = valid_messaging_patterns[pattern][1 if receive_mode else 0]
 
         # validate ports for exclusive modes:
         # list of ports where the socket binds/connects to many peers, single port otherwise
@@ -532,9 +516,7 @@ class NetGear:
                 self.__z_auth.configure_curve(
                     domain="*",
                     location=(
-                        auth_publickeys_dir
-                        if self.__secure_mode == 2
-                        else auth.CURVE_ALLOW_ANY
+                        auth_publickeys_dir if self.__secure_mode == 2 else auth.CURVE_ALLOW_ANY
                     ),
                 )
             else:
@@ -775,9 +757,7 @@ class NetGear:
         Receives messages until terminated, the peer(s) signal termination, or the connection times out.
         """
         # silence timeout: reconnect (synchronous patterns) or exit (asynchronous patterns)
-        timeout = (
-            self.__request_timeout * 3 if self.__pattern < 2 else self.__receive_timeout
-        )
+        timeout = self.__request_timeout * 3 if self.__pattern < 2 else self.__receive_timeout
         last_msg = time.monotonic()
 
         while not self.__terminate:
@@ -844,9 +824,7 @@ class NetGear:
                 if self.__bi_mode or self.__multiclient_mode:
                     self.__send_return_data()
                 else:
-                    self.__msg_socket.send_string(
-                        "Data received on device: {} !".format(self.__id)
-                    )
+                    self.__msg_socket.send_string("Data received on device: {} !".format(self.__id))
             elif self.__return_data is not None:
                 logger.warning("`return_data` is disabled for this pattern!")
 
@@ -970,9 +948,7 @@ class NetGear:
 
         if message is not None and isinstance(message, np.ndarray):
             logger.warning(
-                "Skipped unsupported `message` of datatype: {}!".format(
-                    type(message).__name__
-                )
+                "Skipped unsupported `message` of datatype: {}!".format(type(message).__name__)
             )
             message = None
 
@@ -1048,9 +1024,7 @@ class NetGear:
             logger.error("Client(s) failed to respond on repeated attempts.")
             self.__terminate = True
             self.__abandoned = True
-            raise RuntimeError(
-                "[NetGear:ERROR] :: Client(s) seems to be offline, Abandoning!"
-            )
+            raise RuntimeError("[NetGear:ERROR] :: Client(s) seems to be offline, Abandoning!")
         self.__msg_socket = self.__make_socket()
 
     def __send_terminate(self):

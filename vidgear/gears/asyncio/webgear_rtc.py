@@ -118,7 +118,7 @@ if aiortc is not None:
             time_delay: int = 0,
             # deprecated
             enablePiCamera: bool | None = None,
-            **options: Any
+            **options: Any,
         ):
             """
             This constructor method initializes the object state and attributes of the RTC_VideoServer class.
@@ -190,9 +190,7 @@ if aiortc is not None:
                     if isinstance(value, bool):
                         self.__enable_inf = value
                     else:
-                        logger.warning(
-                            "Skipped invalid `enable_infinite_frames` value!"
-                        )
+                        logger.warning("Skipped invalid `enable_infinite_frames` value!")
                     del options["enable_infinite_frames"]  # clean
                 if "custom_stream" in options:
                     value = options["custom_stream"]
@@ -226,7 +224,7 @@ if aiortc is not None:
                     framerate=framerate,
                     logging=logging,
                     time_delay=time_delay,
-                    **options
+                    **options,
                 )
 
             # log it
@@ -240,9 +238,7 @@ if aiortc is not None:
             # pace frames at source framerate if known (VideoGear/custom stream `framerate`)
             fps = getattr(self.__stream, "framerate", 0)
             self.__ptime = (
-                1 / fps
-                if isinstance(fps, (int, float)) and 0 < fps <= 120
-                else VIDEO_PTIME
+                1 / fps if isinstance(fps, (int, float)) and 0 < fps <= 120 else VIDEO_PTIME
             )
 
             # FFGear can output RGB pixel layouts, everything else is BGR
@@ -369,9 +365,7 @@ if aiortc is not None:
 
             # convert to encoders' `yuv420p` once here, as relayed frame is shared by every peer's
             # encoder thread, and concurrent `reformat()` of same frame segfaults PyAV
-            frame = VideoFrame.from_ndarray(f_stream, format=f_format).reformat(
-                format="yuv420p"
-            )
+            frame = VideoFrame.from_ndarray(f_stream, format=f_format).reformat(format="yuv420p")
             frame.pts = pts
             frame.time_base = time_base
 
@@ -449,7 +443,7 @@ class WebGear_RTC:
         time_delay: int = 0,
         # deprecated
         enablePiCamera: bool | None = None,
-        **options: Any
+        **options: Any,
     ):
         """
         This constructor method initializes the object state and attributes of the WebGear_RTC class.
@@ -513,14 +507,14 @@ class WebGear_RTC:
             if "custom_data_location" in options:
                 value = options["custom_data_location"]
                 if isinstance(value, str):
-                    assert os.access(
-                        value, os.W_OK
-                    ), "[WebGear_RTC:ERROR] :: Permission Denied!, cannot write WebGear_RTC data-files to '{}' directory!".format(
-                        value
+                    assert os.access(value, os.W_OK), (
+                        "[WebGear_RTC:ERROR] :: Permission Denied!, cannot write WebGear_RTC data-files to '{}' directory!".format(
+                            value
+                        )
                     )
-                    assert os.path.isdir(
-                        os.path.abspath(value)
-                    ), "[WebGear_RTC:ERROR] :: `custom_data_location` value must be the path to a directory and not to a file!"
+                    assert os.path.isdir(os.path.abspath(value)), (
+                        "[WebGear_RTC:ERROR] :: `custom_data_location` value must be the path to a directory and not to a file!"
+                    )
                     custom_data_location = os.path.abspath(value)
                 else:
                     logger.warning("Skipped invalid `custom_data_location` value!")
@@ -538,9 +532,7 @@ class WebGear_RTC:
                 value = options["enable_live_broadcast"]
                 if isinstance(value, bool):
                     if value:
-                        options["enable_infinite_frames"] = (
-                            True  # enforce infinite frames
-                        )
+                        options["enable_infinite_frames"] = True  # enforce infinite frames
                         self.__logging and logger.debug(
                             "Enabled live broadcasting for Peer connection(s)."
                         )
@@ -556,13 +548,10 @@ class WebGear_RTC:
                     self.__codec = [
                         c
                         for c in capabilities
-                        if c.mimeType.lower()
-                        in ("video/" + value.lower(), "video/rtx")
+                        if c.mimeType.lower() in ("video/" + value.lower(), "video/rtx")
                     ]
                 else:
-                    logger.warning(
-                        "Skipped invalid `codec` value, use `VP8` or `H264`!"
-                    )
+                    logger.warning("Skipped invalid `codec` value, use `VP8` or `H264`!")
                 del options["codec"]  # clean
 
             if "ice_servers" in options:
@@ -597,9 +586,7 @@ class WebGear_RTC:
 
         # log it
         self.__logging and logger.debug(
-            "`{}` is the default location for saving WebGear_RTC data-files.".format(
-                data_path
-            )
+            "`{}` is the default location for saving WebGear_RTC data-files.".format(data_path)
         )
 
         # define Jinja2 templates handler
@@ -640,7 +627,7 @@ class WebGear_RTC:
                 framerate=framerate,
                 logging=logging,
                 time_delay=time_delay,
-                **options
+                **options,
             )
         else:
             raise ValueError(

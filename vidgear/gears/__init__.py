@@ -18,9 +18,9 @@ def get_module_version(module=None):
     **Returns:** version of specified module as string
     """
     # check if module type is valid
-    assert module is not None and isinstance(
-        module, types.ModuleType
-    ), "[VidGear CORE:ERROR] :: Invalid module!"
+    assert module is not None and isinstance(module, types.ModuleType), (
+        "[VidGear CORE:ERROR] :: Invalid module!"
+    )
 
     # get version from attribute
     version = getattr(module, "__version__", None)
@@ -38,9 +38,7 @@ def get_module_version(module=None):
     return str(version)
 
 
-def import_core_dependency(
-    name, pkg_name=None, custom_message=None, version=None, mode="gte"
-):
+def import_core_dependency(name, pkg_name=None, custom_message=None, version=None, mode="gte"):
     """
     ## import_core_dependency
 
@@ -58,9 +56,9 @@ def import_core_dependency(
     **Returns:** `None`
     """
     # check specified parameters
-    assert name and isinstance(
-        name, str
-    ), "[VidGear CORE:ERROR] :: Kindly provide name of the dependency."
+    assert name and isinstance(name, str), (
+        "[VidGear CORE:ERROR] :: Kindly provide name of the dependency."
+    )
 
     # extract name in case of relative import
     sub_class = ""

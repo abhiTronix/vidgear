@@ -58,9 +58,7 @@ def test_download_ffmpeg():
             pytest.fail(str(e))
 
 
-@pytest.mark.parametrize(
-    "framerate, expected", [(30, 30.0), (29.97, 29.97), ("wrong_input", 25.0)]
-)
+@pytest.mark.parametrize("framerate, expected", [(30, 30.0), (29.97, 29.97), ("wrong_input", 25.0)])
 def test_input_framerate(tmp_path, framerate, expected):
     """
     Testing "-input_framerate" parameter (defaults to 25 fps when invalid/omitted)
@@ -77,9 +75,7 @@ def test_input_framerate(tmp_path, framerate, expected):
     assert probe_video(output_path)["source_video_framerate"] == expected
 
 
-@pytest.mark.parametrize(
-    "pixfmts", ["bgr24", "rgba", "invalid", "invalid2", "yuv444p", "bgr48be"]
-)
+@pytest.mark.parametrize("pixfmts", ["bgr24", "rgba", "invalid", "invalid2", "yuv444p", "bgr48be"])
 def test_write(tmp_path, pixfmts):
     """
     Testing `-input_pixfmt` with different pixel formats.
@@ -95,9 +91,7 @@ def test_write(tmp_path, pixfmts):
         decoder = FFdecoder(source, custom_ffmpeg=return_static_ffmpeg()).formulate()
         output_params = {"-input_pixfmt": "yuvj422p"}
     output_path = str(tmp_path / "Output_tw.mp4")
-    writer = WriteGear(
-        output=output_path, custom_ffmpeg=return_static_ffmpeg(), **output_params
-    )
+    writer = WriteGear(output=output_path, custom_ffmpeg=return_static_ffmpeg(), **output_params)
     count = 0
     try:
         for frame in decoder.generateFrame():
@@ -190,9 +184,7 @@ def test_extra_input(tmp_path, output_params):
     Testing extra (audio) inputs keep piped video and every frame, and never hang `close()`
     """
     output_path = str(tmp_path / "Output_ei.mp4")
-    writer = WriteGear(
-        output=output_path, custom_ffmpeg=return_static_ffmpeg(), **output_params
-    )
+    writer = WriteGear(output=output_path, custom_ffmpeg=return_static_ffmpeg(), **output_params)
     # 6s of video, longer than the 5.3s test audio
     for _ in range(150):
         writer.write(np.zeros((240, 320, 3), np.uint8))
@@ -340,9 +332,7 @@ def test_execute_ffmpeg_cmd_result(tmp_path):
     """
     writer = WriteGear(output=str(tmp_path / "Output.mp4"))
     assert writer.execute_ffmpeg_cmd([]) is None
-    result = writer.execute_ffmpeg_cmd(
-        ["-f", "lavfi", "-i", "testsrc=d=1", "-f", "null", "-"]
-    )
+    result = writer.execute_ffmpeg_cmd(["-f", "lavfi", "-i", "testsrc=d=1", "-f", "null", "-"])
     assert result.returncode == 0
     with pytest.raises(subprocess.CalledProcessError) as e:
         writer.execute_ffmpeg_cmd(["-i", "non_existent_file.mp4"], check=True)

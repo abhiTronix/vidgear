@@ -78,9 +78,7 @@ async def test_reducer_asyncio(frame, percentage, interpolation, result):
         logger.debug(reduced_frame.shape)
         assert reduced_frame is not None
         reduced_frame_size = reduced_frame.shape[:2]
-        assert (
-            100 * reduced_frame_size[0] // (100 - percentage) == org_size[0]
-        )  # cross-check width
+        assert 100 * reduced_frame_size[0] // (100 - percentage) == org_size[0]  # cross-check width
         assert (
             100 * reduced_frame_size[1] // (100 - percentage) == org_size[1]
         )  # cross-check height
