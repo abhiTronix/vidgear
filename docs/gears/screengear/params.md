@@ -24,7 +24,9 @@ limitations under the License.
 
 ## **`monitor`**
 
-This parameter enforces [`dxcam`](https://github.com/ra1nty/DXcam) _(if installed)_ and [`mss`](https://github.com/BoboTiG/python-mss) _(otherwise)_ usage, and it is suitable for selecting index of a specific screen/monitor device _(from where you want retrieve frames)_ in multi-monitor setup. For example, its value can be assign to `2`, to fetch frames from a secondary monitor screen.
+This parameter enforces [`dxcam`](https://github.com/ra1nty/DXcam) _(on Windows, if installed)_ and [`mss`](https://github.com/BoboTiG/python-mss) _(otherwise)_ usage, and it is suitable for selecting index of a specific screen/monitor device _(from where you want retrieve frames)_ in multi-monitor setup. For example, its value can be assign to `2`, to fetch frames from a secondary monitor screen.
+
+!!! info "On Windows with `dxcam` installed, `monitor` selects a `dxcam` output instead: `0` is the first output _(not all screens)_. List them with `dxcam.output_info()`."
 
 !!! warning "Implication of using `monitor` parameter"
     Any value on `monitor` parameter other than `None` in ScreenGear API: 
@@ -36,19 +38,19 @@ This parameter enforces [`dxcam`](https://github.com/ra1nty/DXcam) _(if installe
 
 **Data-Type:** Integer, Tuple _(only if `dxcam` backend on Windows)_
 
-**Default Value:** Its default value is `None` _(i.e. disabled by default)_.
+**Default Value:** Its default value is `None` _(i.e. primary monitor: `1` with `mss`, primary output with `dxcam`)_.
 
 **Usage:**
 
 === "With `dxcam` on Windows :fontawesome-brands-windows:"
 
     ??? tip "Using GPU acceleration on Windows :fontawesome-brands-windows:"
-        With  `dxcam` library backend, you can also assign which GPU devices ids to use along with monitor device ids as tuple `(monitor_idx, gpu_idx)`, as follows:
+        With  `dxcam` library backend, you can also assign which GPU devices ids to use along with monitor device ids as tuple `(gpu_idx, monitor_idx)`, i.e. dxcam's `(device_idx, output_idx)`. An integer value selects the monitor _(output)_ on GPU `0`:
 
         ```python
         # open video stream with defined parameters with 
-        # monitor at index `1` and GPU at index `0`.
-        stream = ScreenGear(monitor=(1,0), logging=True).start()
+        # GPU 0, monitor 1
+        stream = ScreenGear(monitor=(0, 1), logging=True).start()
         ```
         
         !!! info "Getting a complete list of monitor devices and GPUs"
@@ -62,6 +64,8 @@ This parameter enforces [`dxcam`](https://github.com/ra1nty/DXcam) _(if installe
             'Device[0] Output[0]: Res:(1920, 1080) Rot:0 Primary:True\nDevice[0] Output[1]: Res:(1920, 1080) Rot:0 Primary:False\n'
             ```
 
+    !!! warning "Large capture areas at high [`dxcam_target_fps`](#options) can use most of a CPU core."
+
     ```python
     # open video stream with defined parameters 
     # with monitor at index `1` selected
@@ -70,9 +74,7 @@ This parameter enforces [`dxcam`](https://github.com/ra1nty/DXcam) _(if installe
 
 === "With `mss` backend "
 
-    !!! tip "With `mss` library backend, You can also assign `monitor` value to `-1` to fetch frames from all connected multiple monitor screens with `mss` backend."
-
-    !!! danger "With `mss` library backend, API will output [`BGRA`](https://en.wikipedia.org/wiki/RGBA_color_model) colorspace frames instead of default `BGR`."
+    !!! tip "With `mss` library backend, `monitor=0` captures all monitors combined _(as one virtual screen)_, whereas `1`, `2`, ... are single monitors."
 
     ```python
     # open video stream with defined parameters 
@@ -84,24 +86,24 @@ This parameter enforces [`dxcam`](https://github.com/ra1nty/DXcam) _(if installe
 
 ## **`backend`**
 
-This parameter enables [`pyscreenshot`](https://github.com/BoboTiG/python-mss) usage and select suitable backend for extracting frames in ScreenGear. The user have the authority of selecting suitable backend which generates best performance as well as the most compatible with their machines. The possible values are: `dxcam` _(Windows only)_, `pil`, `mss`, `scrot`, `maim`, `imagemagick`, `pyqt5`, `pyqt`, `pyside2`, `pyside`, `wx`, `pygdk3`, `mac_screencapture`, `mac_quartz`, `gnome_dbus`, `gnome-screenshot`, `kwin_dbus`. 
+This parameter opts into [`pyscreenshot`](https://github.com/ponty/pyscreenshot) with the given backend, mainly for **Wayland** sessions, which `mss` cannot capture. Useful values are: `grim` _(wlroots compositors such as Sway)_, `freedesktop_dbus` _(XDG desktop portal)_ and `gnome-screenshot`. The full list is given by `pyscreenshot.backends()`.
 
-!!! note "Performance Benchmarking of all backend can be found [here ➶](https://github.com/ra1nty/DXcam#benchmarks) and [here ➶](https://github.com/ponty/pyscreenshot#performance)"
+!!! warning "`pyscreenshot` is an optional install: `pip install pyscreenshot`. Also remember to install the backend tool itself _(e.g. `grim`)_."
 
-!!! warning "Remember to install backend library and all of its dependencies you're planning to use with ScreenGear API."
+!!! danger "These Wayland backends shell out or go through D-Bus for every frame, so expect a few frames per second, not video rate. The portal may also prompt the user."
 
 !!! failure "Any value on [`monitor`](#monitor) parameter will disable the `backend` parameter. You cannot use both parameters at same time."
 
-!!! info "Backend defaults to `dxcam` library on Windows _(if installed)_, and `pyscreenshot` otherwise."
+!!! info "Without `backend`, ScreenGear uses `dxcam` on Windows _(if installed)_, otherwise `mss` on the primary monitor. `pyscreenshot` is used only when `backend` is set."
 
 **Data-Type:** String
 
-**Default Value:** Its default value is `""` _(i.e. default backend)_.
+**Default Value:** Its default value is `None` _(i.e. `pyscreenshot` is not used)_.
 
 **Usage:**
 
 ```python
-ScreenGear(backend="pil") # to enforce `pil` as backend for extracting frames.
+ScreenGear(backend="grim") # to capture with `pyscreenshot`'s `grim` backend on Wayland.
 ```
 
 &nbsp;
@@ -129,7 +131,11 @@ ScreenGear(colorspace="COLOR_BGR2HSV")
 
 ## **`options`** 
 
-This parameter provides the flexibility to manually set the dimensions of capture screen area. 
+This parameter provides the flexibility to manually set the dimensions of capture screen area, and the `dxcam` capture rate. 
+
+!!! warning "All four of `top`, `left`, `width` and `height` are required, otherwise the full screen is captured _(with a warning)_. With [`monitor`](#monitor), `left`/`top` are relative to the selected monitor."
+
+!!! tip "`dxcam_target_fps` _(int, default `60`)_: capture rate for the `dxcam` backend _(Windows only)_."
 
 !!! info "Supported Dimensional Attributes"
 

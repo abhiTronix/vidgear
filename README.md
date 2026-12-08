@@ -443,7 +443,7 @@ stream.stop()
 
 > _ScreenGear is designed exclusively for targeting rapid Screencasting Capabilities, which means it can grab frames from your monitor in real-time, either by defining an area on the computer screen or full-screen, at the expense of inconsiderable latency. ScreenGear also seamlessly support frame capturing from multiple monitors as well as supports multiple backends._
 
-ScreenGear implements a Lightning-Fast API wrapper around [**dxcam**][dxcam], [**pyscreenshot**][pyscreenshot] & [**python-mss**][mss] python libraries and also supports an easy and flexible direct internal parameters manipulation.
+ScreenGear implements a Lightning-Fast API wrapper around [**dxcam**][dxcam] _(default on Windows)_, [**python-mss**][mss] _(default otherwise)_ & [**pyscreenshot**][pyscreenshot] _(optional, for Wayland)_ python libraries and also supports an easy and flexible direct internal parameters manipulation.
 
 **Below is a snapshot of a ScreenGear API in action:**
 

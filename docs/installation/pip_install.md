@@ -270,7 +270,7 @@ When installing VidGear with [pip](https://pip.pypa.io/en/stable/installing/), y
         | CamGear | `yt_dlp` |
         | PiGear | `picamera`, `picamera2` _(see [this](#picamera2) for its installation)_ |
         | VideoGear | *Based on CamGear or PiGear or FFGear backend in use*  |
-        | ScreenGear | `dxcam`, `mss`, `pyscreenshot`, `Pillow` |
+        | ScreenGear | `dxcam` _(Windows)_, `mss`, `pyscreenshot` + `Pillow` _(optional, Wayland)_ |
         | WriteGear | **FFmpeg:** See [this doc ➶](../gears/writegear/compression/advanced/ffmpeg_install/#ffmpeg-installation-instructions)  |
         | StreamGear | **FFmpeg:** See [this doc ➶](../gears/streamgear/ffmpeg_install/#ffmpeg-installation-instructions) |
         | FFGear | **FFmpeg:** See [this doc ➶](../gears/ffgear/advanced/ffmpeg_install/#ffmpeg-installation-instructions) |

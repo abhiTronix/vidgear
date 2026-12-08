@@ -91,6 +91,8 @@ ScreenGear API provides us the flexibility to directly set the dimensions of cap
 	* **`width`:** the width of the complete region from left to the bottom-right corner of the region.
 	* **`height`:** the height of the complete region from top to the bottom-right corner of the region.
 
+!!! warning "All four attributes are required, otherwise the full screen is captured _(with a warning)_. With [`monitor`](params/#monitor), `left`/`top` are relative to the selected monitor."
+
 The complete usage example is as follows:
 
 
@@ -147,13 +149,15 @@ ScreenGear API provides us the flexibility to select any connected display for f
 
 === "With `dxcam` on Windows :fontawesome-brands-windows:"
 
+    !!! info "With `dxcam`, `monitor` selects a `dxcam` output: `0` is the first output _(not all screens)_. List them with `dxcam.output_info()`."
+
     ??? tip "Using GPU acceleration on Windows :fontawesome-brands-windows:"
-        With  `dxcam` library backend, you can also assign which GPU devices ids to use along with monitor device ids as tuple `(monitor_idx, gpu_idx)`, as follows:
+        With  `dxcam` library backend, you can also assign which GPU devices ids to use along with monitor device ids as tuple `(gpu_idx, monitor_idx)`, i.e. dxcam's `(device_idx, output_idx)`. An integer value selects the monitor _(output)_ on GPU `0`:
 
         ```python linenums="1"
         # open video stream with defined parameters with 
-        # monitor at index `1` and GPU at index `0`.
-        stream = ScreenGear(monitor=(1,0), logging=True).start()
+        # GPU 0, monitor 1
+        stream = ScreenGear(monitor=(0, 1), logging=True).start()
         ```
         
         !!! info "Getting a complete list of monitor devices and GPUs"
@@ -205,9 +209,7 @@ ScreenGear API provides us the flexibility to select any connected display for f
 === "With `mss` backend "
 
 
-    !!! tip "With `mss` library backend, You can also assign `monitor` value to `-1` to fetch frames from all connected multiple monitor screens with `mss` backend."
-
-    !!! danger "With `mss` library backend, API will output [`BGRA`](https://en.wikipedia.org/wiki/RGBA_color_model) colorspace frames instead of default `BGR`."
+    !!! tip "With `mss` library backend, `monitor=0` captures all monitors combined _(as one virtual screen)_, whereas `1`, `2`, ... are single monitors."
 
     ```python linenums="1" hl_lines="6"
     # import required libraries
@@ -248,15 +250,17 @@ ScreenGear API provides us the flexibility to select any connected display for f
 
 ## Using ScreenGear with Variable Backend
 
-With ScreenGear API, you can select from many different backends that generates best performance as well as the most compatible with our machine by employing its [`backend`](params/#backend) parameter that supports many different backends:
+ScreenGear's [`backend`](params/#backend) parameter opts into [`pyscreenshot`](https://github.com/ponty/pyscreenshot), mainly for **Wayland** sessions, which the default `mss` backend cannot capture:
 
 ??? tip "Supported `backend` values" 
 
-    **Its possible values are:** `dxcam` _(Windows only)_, `pil`, `mss`, `scrot`, `maim`, `imagemagick`, `pyqt5`, `pyqt`, `pyside2`, `pyside`, `wx`, `pygdk3`, `mac_screencapture`, `mac_quartz`, `gnome_dbus`, `gnome-screenshot`, `kwin_dbus`. 
+    **Useful values are:** `grim` _(wlroots compositors such as Sway)_, `freedesktop_dbus` _(XDG desktop portal)_ and `gnome-screenshot`. The full list is given by `pyscreenshot.backends()`.
 
-    !!! warning "Remember to install backend library and all of its dependencies you're planning to use with ScreenGear API. More information on all these backends _(except `dxcam`)_ can be found [here ➶](https://github.com/ponty/pyscreenshot)"
+    !!! warning "`pyscreenshot` is an optional install _(`pip install pyscreenshot`)_. Also remember to install the backend tool itself _(e.g. `grim`)_."
 
-!!! note "Backend defaults to `dxcam` library on Windows _(if installed)_, and `pyscreenshot` otherwise."
+!!! danger "These Wayland backends shell out or go through D-Bus for every frame, so expect a few frames per second, not video rate."
+
+!!! note "Without `backend`, ScreenGear uses `dxcam` on Windows _(if installed)_, otherwise `mss` on the primary monitor."
 
 !!! failure "Any value on `monitor` parameter will disable the `backend` parameter. You cannot use them simultaneously."
 
@@ -265,9 +269,9 @@ With ScreenGear API, you can select from many different backends that generates 
 from vidgear.gears import ScreenGear
 import cv2
 
-# open video stream with defined parameters and `mss` backend 
-# for extracting frames.
-stream = ScreenGear(backend="mss", logging=True).start()
+# open video stream with defined parameters and pyscreenshot's
+# `grim` backend (Wayland) for extracting frames.
+stream = ScreenGear(backend="grim", logging=True).start()
 
 # loop over
 while True:
