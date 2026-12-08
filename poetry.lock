@@ -946,32 +946,6 @@ cython = ["Cython (==3.1.1)"]
 winrt = ["winrt-Windows.Foundation (>=3.2.1)", "winrt-Windows.Foundation.Collections (>=3.2.1)", "winrt-Windows.Graphics (>=3.2.1)", "winrt-Windows.Graphics.Capture (>=3.2.1)", "winrt-Windows.Graphics.Capture.Interop (>=3.2.1)", "winrt-Windows.Graphics.DirectX (>=3.2.1)", "winrt-Windows.Graphics.DirectX.Direct3D11 (>=3.2.1)", "winrt-Windows.Graphics.DirectX.Direct3D11.Interop (>=3.2.1)", "winrt-runtime (>=3.2.1)"]
 
 [[package]]
-name = "easyprocess"
-version = "1.1"
-description = "Easy to use Python subprocess interface."
-optional = true
-python-versions = "*"
-groups = ["main"]
-markers = "extra == \"core\" or extra == \"asyncio\""
-files = [
-    {file = "EasyProcess-1.1-py3-none-any.whl", hash = "sha256:82eed523a0a5eb12a81fa4eacd9f342caeb3f900eb4b798740e6696ad07e63f9"},
-    {file = "EasyProcess-1.1.tar.gz", hash = "sha256:885898302a57aab948973e8b5d32a4229392b9fb2d986ab1d4ffd590e5ba90ec"},
-]
-
-[[package]]
-name = "entrypoint2"
-version = "1.1"
-description = "easy to use command-line interface for python modules"
-optional = true
-python-versions = "*"
-groups = ["main"]
-markers = "extra == \"core\" or extra == \"asyncio\""
-files = [
-    {file = "entrypoint2-1.1-py2.py3-none-any.whl", hash = "sha256:eeb8c327bdb65cdd1668c023a6b110b7e3d1a046fb05e043861ebd9264b3a257"},
-    {file = "entrypoint2-1.1.tar.gz", hash = "sha256:fc0b7fe7b21acdab47a585ab9407ca7e5c4f96cb6888575db6b0ceb91f0e105a"},
-]
-
-[[package]]
 name = "google-crc32c"
 version = "1.9.0"
 description = "A python wrapper of the C library 'Google CRC32C'"
@@ -1066,23 +1040,6 @@ files = [
     {file = "invoke-3.0.3-py3-none-any.whl", hash = "sha256:f11327165e5cbb89b2ad1d88d3292b5113332c43b8553b494da435d6ec6f5053"},
     {file = "invoke-3.0.3.tar.gz", hash = "sha256:437b6a622223824380bfb4e64f612711a6b648c795f565efc8625af66fb57f0c"},
 ]
-
-[[package]]
-name = "jeepney"
-version = "0.9.0"
-description = "Low-level, pure Python DBus protocol wrapper."
-optional = true
-python-versions = ">=3.7"
-groups = ["main"]
-markers = "platform_system == \"Linux\" and (extra == \"core\" or extra == \"asyncio\")"
-files = [
-    {file = "jeepney-0.9.0-py3-none-any.whl", hash = "sha256:97e5714520c16fc0a45695e5365a2e11b81ea79bba796e26f9f1d178cb182683"},
-    {file = "jeepney-0.9.0.tar.gz", hash = "sha256:cf0e9e845622b81e4a28df94c40345400256ec608d0e55bb8a3feaa9163f5732"},
-]
-
-[package.extras]
-test = ["async-timeout ; python_version < \"3.11\"", "pytest", "pytest-asyncio (>=0.17)", "pytest-trio", "testpath", "trio"]
-trio = ["trio"]
 
 [[package]]
 name = "jinja2"
@@ -1927,25 +1884,6 @@ docs = ["sphinx (!=5.2.0,!=5.2.0.post0,!=7.2.5)", "sphinx_rtd_theme"]
 test = ["pretend", "pytest (>=3.0.1)", "pytest-rerunfailures"]
 
 [[package]]
-name = "pyscreenshot"
-version = "3.1"
-description = "python screenshot"
-optional = true
-python-versions = ">=3.4"
-groups = ["main"]
-markers = "extra == \"core\" or extra == \"asyncio\""
-files = [
-    {file = "pyscreenshot-3.1-py3-none-any.whl", hash = "sha256:73d406d41a0977125bdfd2f6488f0caf1394e84d1d4c1065d5e8b1400b307096"},
-    {file = "pyscreenshot-3.1.tar.gz", hash = "sha256:8c0e93f0aef66a6bfe55a86abfced6bd396ae4b4f6cc1e36f04a28ad2625594d"},
-]
-
-[package.dependencies]
-EasyProcess = "*"
-entrypoint2 = "*"
-jeepney = {version = "*", markers = "python_version > \"3.4\" and platform_system == \"Linux\""}
-mss = {version = "*", markers = "python_version > \"3.4\""}
-
-[[package]]
 name = "pyzmq"
 version = "27.3.0"
 description = "Python bindings for 0MQ"
@@ -2571,10 +2509,10 @@ files = [
 ]
 
 [extras]
-asyncio = ["Pillow", "aiortc", "deffcode", "dxcam", "jinja2", "msgspec", "mss", "paramiko", "pexpect", "pyscreenshot", "pyzmq", "simplejpeg", "starlette", "tornado", "uvicorn", "uvloop", "yt-dlp"]
-core = ["Pillow", "deffcode", "dxcam", "mss", "paramiko", "pexpect", "pyscreenshot", "pyzmq", "simplejpeg", "tornado", "yt-dlp"]
+asyncio = ["Pillow", "aiortc", "deffcode", "dxcam", "jinja2", "msgspec", "mss", "paramiko", "pexpect", "pyzmq", "simplejpeg", "starlette", "tornado", "uvicorn", "uvloop", "yt-dlp"]
+core = ["Pillow", "deffcode", "dxcam", "mss", "paramiko", "pexpect", "pyzmq", "simplejpeg", "tornado", "yt-dlp"]
 
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "6cdcf7896e270e611cb5ddfa0a083c45ea8da926da91122b0d81d89a2816be2f"
+content-hash = "4aeed54482b61dda330dadb8ba171c8eabd9025dbd41d267e8e559f8ffe22b0d"
