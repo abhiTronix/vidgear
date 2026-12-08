@@ -19,12 +19,10 @@ limitations under the License.
 """
 
 # import the necessary packages
-import json
 import logging as log
 import platform
-from collections import OrderedDict
 from threading import Event, Thread
-from typing import Self
+from typing import Any, Self
 
 import cv2
 import numpy as np
@@ -42,6 +40,8 @@ from .helper import (
 mss = import_dependency_safe("from mss import MSS", error="silent")
 if mss is not None:
     from mss.exception import ScreenShotError
+else:
+    ScreenShotError = ()  # `isinstance(e, ())` is always False
 pysct = import_dependency_safe("pyscreenshot", error="silent")
 dxcam = import_dependency_safe("dxcam", error="silent")
 
@@ -50,8 +50,6 @@ logger = log.getLogger("ScreenGear")
 logger.propagate = False
 logger.addHandler(logger_handler())
 logger.setLevel(log.DEBUG)
-
-# Type variable `T` representing class `ScreenGear`.
 
 
 class ScreenGear:
@@ -67,18 +65,18 @@ class ScreenGear:
 
     def __init__(
         self,
-        monitor: int | None = None,
+        monitor: int | tuple[int, int] | None = None,
         backend: str | None = None,
         colorspace: str | None = None,
         logging: bool = False,
-        **options: dict,
+        **options: Any,
     ):
         """
         This constructor method initializes the object state and attributes of the ScreenGear class.
 
         Parameters:
-            monitor (int): enables `mss` backend and sets the index of the monitor screen.
-            backend (str): select suitable backend for extracting frames.
+            monitor (int): sets the index of the monitor screen (`0` = all, defaults to primary).
+            backend (str): opts into `pyscreenshot` with this backend (e.g. for Wayland).
             colorspace (str): selects the colorspace of the input stream.
             logging (bool): enables/disables logging.
             options (dict): provides the flexibility to easily alter backend library parameters. Such as, manually set the dimensions of capture screen area etc.
@@ -89,113 +87,129 @@ class ScreenGear:
         # print current version
         logcurr_vidgear_ver(logging=self.__logging)
 
-        # create instances for the user-defined monitor
-        self.__monitor_instance = None
-        self.__backend = None
-
-        # validate monitor instance
-        assert monitor is None or (monitor and isinstance(monitor, (int, tuple))), (
-            "[ScreenGear:ERROR] :: Invalid `monitor` value detected!"
-        )
+        # validate monitor instance (`0` is valid: all monitors with mss)
+        if not (
+            monitor is None
+            or (isinstance(monitor, int) and not isinstance(monitor, bool))
+            or (
+                isinstance(monitor, tuple)
+                and len(monitor) == 2
+                and all(isinstance(x, int) for x in monitor)
+            )
+        ):
+            raise ValueError("[ScreenGear:ERROR] :: Invalid `monitor` value detected!")
 
         # initialize backend
         if backend and monitor is None:
             self.__backend = backend.lower().strip()
         else:
+            backend and logger.warning("Backends are disabled for Monitor Indexing(monitor>=0)!")
             # enforce `dxcam` for Windows machines if undefined (or monitor is defined)
             self.__backend = "dxcam" if platform.system() == "Windows" and dxcam else None
+        # mss is the default, pyscreenshot is used only for an explicit `backend`
+        if self.__backend is None and monitor is None:
+            monitor = 1  # primary monitor
 
-        # initiate screen dimension handler
-        screen_dims = {}
-        # reformat proper mss dict and assign to screen dimension handler
-        screen_dims = {
+        # capture area as PIL-style `(left, top, right, bottom)` box, shared by all backends
+        dims = {
             k.strip(): v
             for k, v in options.items()
-            if k.strip() in ["top", "left", "width", "height"]
+            if k.strip() in ("top", "left", "width", "height")
         }
-        # check whether user-defined dimensions are provided
-        if screen_dims and len(screen_dims) == 4:
-            key_order = (
-                ("top", "left", "width", "height")
-                if self.__backend != "dxcam"
-                else ("left", "top", "width", "height")
+        bbox = None
+        if len(dims) == 4:
+            bbox = (
+                dims["left"],
+                dims["top"],
+                dims["left"] + dims["width"],
+                dims["top"] + dims["height"],
             )
-            screen_dims = OrderedDict((k, screen_dims[k]) for k in key_order)
             self.__logging and logger.debug(
-                "Setting Capture-Area dimensions: {}".format(json.dumps(screen_dims))
+                "Setting Capture-Area (left, top, right, bottom): {}".format(bbox)
             )
-        else:
-            screen_dims.clear()
+        elif dims:
+            logger.warning(
+                "Ignoring incomplete Capture-Area dimensions {}, all of `top`, `left`, `width`, `height` are required!".format(
+                    list(dims)
+                )
+            )
 
         # handle backends
+        self.__monitor_instance = None
+        self.__capture_area = bbox
         if self.__backend == "dxcam":
-            # get target fps in case of DXcam
-            self.__target_fps = options.pop("dxcam_target_fps", 0)
-            if self.__target_fps and isinstance(self.__target_fps, (int, float)):
-                # set values
-                self.__target_fps = int(self.__target_fps)
-                self.__logging and logger.debug("Setting Target FPS: {}".format(self.__target_fps))
-            else:
-                # defaults to 0fps
-                self.__target_fps = 0
             # check if platform is windows
-            assert platform.system() == "Windows", (
-                "`dxcam` backend is only available for Windows Machines."
-            )
-            # verify monitor values if tuple
-            assert (
-                monitor is None
-                or isinstance(monitor, int)
-                or (
-                    isinstance(monitor, tuple)
-                    and len(monitor) == 2
-                    and all(isinstance(x, int) for x in monitor)
-                )
-            ), "For dxcam` backend, monitor` tuple value must be format `int` or `(int, int)` only."
+            if platform.system() != "Windows":
+                raise RuntimeError("`dxcam` backend is only available for Windows Machines.")
             # raise error(s) for critical Class imports
             import_dependency_safe("dxcam" if dxcam is None else "")
-            if monitor is None:
+            # target fps (dxcam paces with its own timer, `0` disables pacing and busy-spins)
+            self.__target_fps = options.pop("dxcam_target_fps", 60)
+            if not (isinstance(self.__target_fps, (int, float)) and self.__target_fps > 0):
+                self.__target_fps = 60
+            self.__target_fps = int(self.__target_fps)
+            self.__logging and logger.debug("Setting Target FPS: {}".format(self.__target_fps))
+            # `monitor` is output index, or `(device_idx, output_idx)` tuple
+            device_idx, output_idx = (
+                monitor if isinstance(monitor, tuple) else (0, monitor)  # `None` = primary output
+            )
+            # negative indexes would wrap around in dxcam's lists
+            if device_idx < 0 or (output_idx is not None and output_idx < 0):
+                raise ValueError(
+                    "[ScreenGear:ERROR] :: Invalid `monitor` value {}, indexes must be >= 0. See `dxcam.output_info()`.".format(
+                        monitor
+                    )
+                )
+            try:
                 self.__capture_object = dxcam.create(
-                    region=tuple(screen_dims.values()) if screen_dims else None
+                    device_idx=device_idx,
+                    output_idx=output_idx,
+                    region=bbox,
+                    output_color="BGR",
                 )
-            else:
-                self.__capture_object = (
-                    dxcam.create(
-                        device_idx=monitor[0],
-                        output_idx=monitor[1],
-                        region=tuple(screen_dims.values()) if screen_dims else None,
+            except IndexError as e:
+                raise ValueError(
+                    "[ScreenGear:ERROR] :: Invalid `monitor` value {}, no such GPU/monitor. See `dxcam.output_info()`.".format(
+                        monitor
                     )
-                    if isinstance(monitor, tuple)
-                    else dxcam.create(
-                        device_idx=monitor,
-                        region=tuple(screen_dims.values()) if screen_dims else None,
-                    )
-                )
+                ) from e
+        elif monitor is None:
+            # raise error(s) for critical Class imports
+            import_dependency_safe("pyscreenshot" if pysct is None else "")
+            # check if valid backend
+            if self.__backend not in pysct.backends():
+                raise ValueError("Unsupported backend {} provided!".format(backend))
+            # create capture object
+            self.__capture_object = pysct
         else:
-            if monitor is None:
-                # raise error(s) for critical Class imports
-                import_dependency_safe("pyscreenshot" if pysct is None else "")
-                # reset backend if not provided
-                self.__backend = "pil" if self.__backend is None else self.__backend
-                # check if valid backend
-                assert self.__backend in pysct.backends(), (
-                    "Unsupported backend {} provided!".format(backend)
-                )
-                # create capture object
-                self.__capture_object = pysct
-            else:
-                # monitor value must be integer
-                assert monitor and isinstance(monitor, int), (
+            if not isinstance(monitor, int):
+                raise ValueError(
                     "[ScreenGear:ERROR] :: Invalid `monitor` value must be integer with mss backend."
                 )
-                # raise error(s) for critical Class imports
-                import_dependency_safe("from mss import MSS" if mss is None else "", pkg_name="mss")
-                # create capture object
+            # raise error(s) for critical Class imports
+            import_dependency_safe("from mss import MSS" if mss is None else "", pkg_name="mss")
+            # create capture object
+            try:
                 self.__capture_object = mss()
-                self.__backend and logger.warning(
-                    "Backends are disabled for Monitor Indexing(monitor>=0)!"
+            except ScreenShotError as e:
+                raise SystemError(
+                    "[ScreenGear:ERROR] :: Unable to connect to display, Are you running headless? On Wayland, set a pyscreenshot `backend` (e.g. `grim`, `freedesktop_dbus`)."
+                ) from e
+            monitors = self.__capture_object.monitors
+            if not 0 <= monitor < len(monitors):
+                self.__capture_object.close()
+                raise ValueError(
+                    "[ScreenGear:ERROR] :: Invalid `monitor` index {}, valid range is 0 (all screens) to {}.".format(
+                        monitor, len(monitors) - 1
+                    )
                 )
-                self.__monitor_instance = self.__capture_object.monitors[monitor]
+            self.__monitor_instance = monitors[monitor]
+            if bbox:
+                # region is relative to selected monitor
+                x, y = self.__monitor_instance["left"], self.__monitor_instance["top"]
+                self.__capture_area = (bbox[0] + x, bbox[1] + y, bbox[2] + x, bbox[3] + y)
+            else:
+                self.__capture_area = self.__monitor_instance
 
         # log backend
         self.__backend and self.__logging and logger.debug(
@@ -209,70 +223,69 @@ class ScreenGear:
             # only `COLOR_*` constants are colorspaces
             self.color_space = capPropId(colorspace) if colorspace.startswith("COLOR_") else None
             self.__logging and self.color_space is not None and logger.debug(
-                "Enabling `{}` colorspace for this video stream!".format(colorspace.strip())
+                "Enabling `{}` colorspace for this video stream!".format(colorspace)
             )
         else:
             self.color_space = None
 
-        # initialize mss capture instance
-        self.__mss_capture_instance = None
         try:
-            if self.__backend == "dxcam":
-                # extract global frame from instance
-                self.frame = self.__capture_object.grab()
-            else:
-                if self.__monitor_instance is None:
-                    if screen_dims:
-                        self.__mss_capture_instance = tuple(screen_dims.values())
-                    # extract global frame from instance
-                    self.frame = np.asanyarray(
-                        self.__capture_object.grab(
-                            bbox=self.__mss_capture_instance,
-                            childprocess=False,
-                            backend=self.__backend,
-                        )
-                    )
-                else:
-                    if screen_dims:
-                        self.__mss_capture_instance = {
-                            "top": self.__monitor_instance["top"] + screen_dims["top"],
-                            "left": self.__monitor_instance["left"] + screen_dims["left"],
-                            "width": screen_dims["width"],
-                            "height": screen_dims["height"],
-                            "mon": monitor,
-                        }
-                    else:
-                        self.__mss_capture_instance = (
-                            self.__monitor_instance  # otherwise create instance from monitor
-                        )
-                    # extract global frame from instance
-                    self.frame = np.asanyarray(
-                        self.__capture_object.grab(self.__mss_capture_instance)
-                    )
-            # convert to bgr frame if applicable
-            self.frame = (
-                self.frame[:, :, ::-1]
-                if self.__backend == "dxcam" or pysct is not None
-                else self.frame
-            )
+            # extract global frame from instance
+            self.frame = self.__grab(first=True)
             # render colorspace if defined
-            if self.frame is not None and self.color_space is not None:
+            if self.color_space is not None:
                 self.frame = cv2.cvtColor(self.frame, self.color_space)
         except Exception as e:
+            self.__release()
             if isinstance(e, ScreenShotError):
-                # otherwise catch and log errors
-                self.__logging and logger.exception(self.__capture_object.get_error_details())
+                self.__logging and logger.error(e.details)
                 raise ValueError(
                     "[ScreenGear:ERROR] :: ScreenShotError caught, Wrong dimensions passed to python-mss, Kindly Refer Docs!"
-                )
-            else:
-                raise SystemError(
-                    "[ScreenGear:ERROR] :: Unable to grab any instance on this system, Are you running headless?"
-                )
+                ) from e
+            raise SystemError(
+                "[ScreenGear:ERROR] :: Unable to grab any instance on this system, Are you running headless?"
+            ) from e
         # thread initialization
         self.__thread = None
         # initialize termination flag
         self.__terminate = Event()
+
+    def __grab(self, first: bool = False) -> NDArray:
+        """
+        Grabs one BGR frame from the selected backend.
+        """
+        if self.__backend == "dxcam":
+            # `grab()` returns `None` when no new frame was rendered since last call
+            frame = (
+                self.__capture_object.grab(new_frame_only=False)
+                if first
+                else self.__capture_object.get_latest_frame()
+            )
+        elif self.__monitor_instance is not None:
+            frame = cv2.cvtColor(
+                np.asarray(self.__capture_object.grab(self.__capture_area)),
+                cv2.COLOR_BGRA2BGR,
+            )
+        else:
+            # some backends return RGBA images
+            img = self.__capture_object.grab(
+                bbox=self.__capture_area,
+                childprocess=False,
+                backend=self.__backend,
+            ).convert("RGB")
+            frame = cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2BGR)
+        if frame is None or frame.size == 0:
+            raise RuntimeError("[ScreenGear:ERROR] :: Failed to retrieve valid frame!")
+        return frame
+
+    def __release(self) -> None:
+        """
+        Releases backend resources.
+        """
+        if self.__monitor_instance is not None:
+            self.__capture_object.close()
+        elif self.__backend == "dxcam":
+            # `release()` drops dxcam's cached singleton, `del` does not
+            self.__capture_object.release()
 
     def start(self) -> Self:
         """
@@ -280,17 +293,15 @@ class ScreenGear:
 
         **Returns:** A reference to the ScreenGear class object.
         """
-        self.__thread = Thread(target=self.__update, name="ScreenGear", args=())
-        self.__thread.daemon = True
-        self.__thread.start()
+        # dxcam must be capturing before the thread calls `get_latest_frame()`
         if self.__backend == "dxcam":
             self.__capture_object.start(
                 target_fps=self.__target_fps,
                 video_mode=True,
             )
-            self.__logging and self.__target_fps and logger.debug(
-                "Targeting FPS: {}".format(self.__target_fps)
-            )
+        self.__thread = Thread(target=self.__update, name="ScreenGear", args=())
+        self.__thread.daemon = True
+        self.__thread.start()
         return self
 
     def __update(self):
@@ -298,77 +309,38 @@ class ScreenGear:
         A **Threaded Frames Extractor**, that keep iterating frames from `mss` API to a internal monitored deque,
         until the thread is terminated, or frames runs out.
         """
-        # initialize frame variable
-        frame = None
         # keep looping infinitely until the thread is terminated
         while not self.__terminate.is_set():
             try:
-                if self.__backend == "dxcam":
-                    # extract global frame from instance
-                    frame = self.__capture_object.get_latest_frame()
-                else:
-                    if self.__monitor_instance:
-                        frame = np.asanyarray(
-                            self.__capture_object.grab(self.__mss_capture_instance)
-                        )
-                    else:
-                        frame = np.asanyarray(
-                            self.__capture_object.grab(
-                                bbox=self.__mss_capture_instance,
-                                childprocess=False,
-                                backend=self.__backend,
-                            )
-                        )
-                # check if valid frame
-                assert not (frame is None or np.shape(frame) == ()), (
-                    "[ScreenGear:ERROR] :: Failed to retrieve valid frame!"
-                )
-                # convert to bgr frame if applicable
-                frame = (
-                    frame[:, :, ::-1] if self.__backend == "dxcam" or pysct is not None else frame
-                )
+                frame = self.__grab()
             except Exception as e:
-                if isinstance(e, ScreenShotError):
-                    raise RuntimeError(self.__capture_object.get_error_details())
-                else:
-                    logger.exception(str(e))
-                self.__terminate.set()
-                continue
+                if not self.__terminate.is_set():
+                    logger.error(e.details if isinstance(e, ScreenShotError) else e)
+                break
 
             if self.color_space is not None:
                 # apply colorspace to frames
-                color_frame = None
                 try:
-                    color_frame = cv2.cvtColor(frame, self.color_space)
+                    frame = cv2.cvtColor(frame, self.color_space)
                 except Exception as e:
                     # Catch if any error occurred
-                    color_frame = None
                     self.color_space = None
                     self.__logging and logger.exception(str(e))
                     logger.warning("Assigned colorspace value is invalid. Discarding!")
-                self.frame = color_frame if color_frame is not None else frame
-            else:
-                self.frame = frame
+            self.frame = frame
 
         # indicate immediate termination
         self.__terminate.set()
+        # finally release resources
+        self.__release()
 
-        # finally release mss resources
-        if self.__monitor_instance:
-            self.__capture_object.close()
-        if self.__backend == "dxcam":
-            self.__capture_object.stop()
-            del self.__capture_object
-
-    def read(self) -> NDArray:
+    def read(self) -> NDArray | None:
         """
-        Extracts frames synchronously from monitored deque, while maintaining a fixed-length frame buffer in the memory,
-        and blocks the thread if the deque is full.
+        Returns the latest frame, or `None` once the stream is terminated.
 
         **Returns:** A n-dimensional numpy array.
         """
-        # return the frame
-        return self.frame
+        return None if self.__terminate.is_set() else self.frame
 
     def stop(self) -> None:
         """
@@ -378,6 +350,9 @@ class ScreenGear:
 
         # indicate that the thread should be terminate
         self.__terminate.set()
-
         # wait until stream resources are released (producer thread might be still grabbing frame)
-        self.__thread is not None and self.__thread.join()
+        if self.__thread is not None:
+            self.__thread.join()
+        else:
+            # never started
+            self.__release()
