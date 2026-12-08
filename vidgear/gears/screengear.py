@@ -143,7 +143,7 @@ class ScreenGear:
                 raise RuntimeError("`dxcam` backend is only available for Windows Machines.")
             # raise error(s) for critical Class imports
             import_dependency_safe("dxcam" if dxcam is None else "")
-            # target fps (dxcam paces with its own timer, `0` disables pacing and busy-spins)
+            # target fps, paces the capture thread
             self.__target_fps = options.pop("dxcam_target_fps", 60)
             if not (isinstance(self.__target_fps, (int, float)) and self.__target_fps > 0):
                 self.__target_fps = 60
@@ -230,7 +230,7 @@ class ScreenGear:
 
         try:
             # extract global frame from instance
-            self.frame = self.__grab(first=True)
+            self.frame = self.__grab()
             # render colorspace if defined
             if self.color_space is not None:
                 self.frame = cv2.cvtColor(self.frame, self.color_space)
@@ -249,17 +249,13 @@ class ScreenGear:
         # initialize termination flag
         self.__terminate = Event()
 
-    def __grab(self, first: bool = False) -> NDArray:
+    def __grab(self) -> NDArray:
         """
         Grabs one BGR frame from the selected backend.
         """
         if self.__backend == "dxcam":
-            # `grab()` returns `None` when no new frame was rendered since last call
-            frame = (
-                self.__capture_object.grab(new_frame_only=False)
-                if first
-                else self.__capture_object.get_latest_frame()
-            )
+            # reuses last frame on a static screen, where dxcam's `start()` buffer never fills
+            frame = self.__capture_object.grab(new_frame_only=False)
         elif self.__monitor_instance is not None:
             frame = cv2.cvtColor(
                 np.asarray(self.__capture_object.grab(self.__capture_area)),
@@ -293,12 +289,6 @@ class ScreenGear:
 
         **Returns:** A reference to the ScreenGear class object.
         """
-        # dxcam must be capturing before the thread calls `get_latest_frame()`
-        if self.__backend == "dxcam":
-            self.__capture_object.start(
-                target_fps=self.__target_fps,
-                video_mode=True,
-            )
         self.__thread = Thread(target=self.__update, name="ScreenGear", args=())
         self.__thread.daemon = True
         self.__thread.start()
@@ -306,8 +296,8 @@ class ScreenGear:
 
     def __update(self):
         """
-        A **Threaded Frames Extractor**, that keep iterating frames from `mss` API to a internal monitored deque,
-        until the thread is terminated, or frames runs out.
+        A **Threaded Frames Extractor**, that keeps grabbing frames from the selected backend,
+        until the thread is terminated, or grabbing fails.
         """
         # keep looping infinitely until the thread is terminated
         while not self.__terminate.is_set():
@@ -328,6 +318,8 @@ class ScreenGear:
                     self.__logging and logger.exception(str(e))
                     logger.warning("Assigned colorspace value is invalid. Discarding!")
             self.frame = frame
+            # pace dxcam, wakes immediately on `stop()`
+            self.__backend == "dxcam" and self.__terminate.wait(1 / self.__target_fps)
 
         # indicate immediate termination
         self.__terminate.set()
