@@ -33,6 +33,9 @@ limitations under the License.
     - [x] ⚡️ **WriteGear: VideoWriter properties in Non-Compression Mode:**
         * Any `VIDEOWRITER_PROP_*` key in `output_params` _(e.g. `VIDEOWRITER_PROP_QUALITY`, `VIDEOWRITER_PROP_HW_ACCELERATION`, and OpenCV 5.1's `VIDEOWRITER_PROP_BITRATE`, `VIDEOWRITER_PROP_CRF`, `VIDEOWRITER_PROP_PRESET`, `VIDEOWRITER_PROP_GOP_SIZE`)_ is now passed to `cv2.VideoWriter` at open time and applied with `set()` afterwards.
         * If the selected backend/codec rejects them, WriteGear warns and opens the writer without them.
+    - [x] 🚩 **ScreenGear:**
+        * `mss` is now the default backend when `dxcam` isn't used, capturing the primary monitor.
+        * `monitor=0` captures all monitors combined with `mss`.
 
 ??? success "Updates/Improvements"
     - [x] **CamGear:**
@@ -43,7 +46,16 @@ limitations under the License.
     - [x] **Helper:** `capPropId` returns `None` for non-integer `cv2` attributes _(e.g. `VideoCapture`)_.
     - [x] **PiGear/ScreenGear:** Colorspaces must be `COLOR_*` names.
     - [x] **Stabilizer:** Always uses `cv2.estimateAffinePartial2D`.
+    - [x] **ScreenGear:**
+        * All backends now output contiguous 3-channel `BGR` frames _(`dxcam` captures `BGR` directly)_.
+        * `read()` returns `None` once the stream is stopped or the capture thread fails.
+        * `dxcam_target_fps` defaults to `60` _(`0` disabled pacing)_; values `<= 0` are ignored.
+        * Incomplete capture-area dimensions are ignored with a warning; `backend` given with `monitor` warns.
+        * Init errors now keep their cause _(`raise ... from e`)_; on Wayland, the error suggests a pyscreenshot `backend`.
+        * Grab code merged into one private method.
+    - [x] **CI:** Linux tests run under `xvfb-run`, so ScreenGear is tested on all CI platforms; `pyscreenshot` installed explicitly.
     - [x] **Tests:**
+        * Rewrote ScreenGear tests to check frame shape, channels and capture-area size per backend, monitor indexes, errors, `read()` after `stop()` and `dxcam`; re-enabled them on Windows.
         * Rewrote CamGear Stream Mode tests to check frames and resolutions, with `pytest.raises` for invalid URLs and playlists; added mocked yt-dlp resolution-label and header tests.
         * Network playback test now serves the test video locally with FFmpeg.
         * Added CamGear tests for open-time properties, invalid options/colorspaces, context manager, `stop()` without `start()`, and GStreamer pipelines _(when OpenCV is built with GStreamer)_; added `capPropId` tests.
@@ -56,10 +68,17 @@ limitations under the License.
         * Updated OpenCV requirement to 4.5.2+ in installation docs and README, fixed OpenCV `3.4` links, mislabelled VideoWriter links and `cv2.write()` references.
         * Documented `VIDEOWRITER_PROP_*` properties in WriteGear Non-Compression Mode.
         * Fixed WriteGear GStreamer examples: the `output_params` snippet didn't enable GStreamer Pipeline Mode, and `avenc_mpeg4` ignored its `bitrate`, so the examples now use `x264enc bitrate=1000` _(1 Mbps)_ with `I420` frames.
+        * ScreenGear: fixed `(gpu_idx, monitor_idx)` tuple order, `0` _(not `-1`)_ for all monitors, `pyscreenshot` link and backend list _(now Wayland-focused)_; documented `dxcam_target_fps`, default `monitor`, and that `monitor` selects a `dxcam` output on Windows; retitled the dual-GPU `dxcam` FAQ.
 
 ??? danger "Breaking Updates/Changes"
     - [ ] 💥 **OpenCV:** Dropped OpenCV 3.x support; VidGear now requires OpenCV 4.5.2 or newer _(4.x and 5.x)_.
     - [ ] 💥 **Helper:** Removed `check_CV_version`.
+    - [ ] 💥 **ScreenGear:**
+        * `mss` replaces `pyscreenshot` as the default backend; on multi-monitor X11, use `monitor=0` to keep capturing all screens.
+        * `pyscreenshot` removed from the `core` and `asyncio` extras; install it yourself to use `backend`.
+        * `monitor=` frames are now 3-channel `BGR` instead of 4-channel `BGRA`/`ARGB`.
+        * An integer `monitor` with `dxcam` now selects the output _(monitor)_ on GPU `0`, not the GPU; the tuple is `(gpu_idx, monitor_idx)`.
+        * Invalid values raise `ValueError` _(including bad `dxcam` GPU/output indexes)_, and `dxcam` on non-Windows raises `RuntimeError`, instead of `AssertionError`.
 
 ??? bug "Bug-fixes"
     - [x] **CamGear:**
@@ -74,6 +93,14 @@ limitations under the License.
     - [x] **WriteGear:**
         * Fixed `-fourcc` being upper-cased, which made FFmpeg reject case-sensitive codes such as `mp4v` in `.mp4` files.
         * Fixed spurious "isn't a valid system path" warnings for GStreamer pipelines in GStreamer Pipeline Mode.
+    - [x] **ScreenGear:**
+        * Fixed capture area passed as `(top, left, width, height)`/`(left, top, width, height)` instead of `(left, top, right, bottom)` to `pyscreenshot` and `dxcam`, giving wrong size and position.
+        * Fixed `dxcam` capture thread dying on every `start()`, which froze `read()` on the first frame.
+        * Fixed `dxcam` camera not being released, so a new ScreenGear reused the old region.
+        * Fixed `monitor=0` being rejected and out-of-range indexes raising `IndexError`.
+        * Fixed `AttributeError` from `get_error_details()` _(removed in mss 8.0)_ hiding `ScreenShotError`, and `NameError` from `ScreenShotError` without mss installed.
+        * Fixed bare `ScreenGear()` failing on WSLg by forcing pyscreenshot's `pil` backend.
+        * Fixed RGBA images from some `pyscreenshot` backends.
 
 ## v0.3.8 (2026-11-23)
 

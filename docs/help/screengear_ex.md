@@ -193,10 +193,10 @@ The complete usage example is as follows:
         Custom Streaming using ScreenGear
         """
 
-        def __init__(self, backend="mss", logging=False):
+        def __init__(self, logging=False):
 
             # !!! define your own video source here !!!
-            self.source = ScreenGear(backend=backend, logging=logging)
+            self.source = ScreenGear(logging=logging)
 
             # define running flag
             self.running = True
@@ -249,7 +249,7 @@ The complete usage example is as follows:
 
     # assign your Custom Streaming Class with adequate ScreenGear parameters
     # to `custom_stream` attribute in options parameter
-    options = {"custom_stream": Custom_Stream_Class(backend="pil", logging=True)}
+    options = {"custom_stream": Custom_Stream_Class(logging=True)}
 
     # initialize WebGear_RTC app without any source
     web = WebGear_RTC(logging=True, **options)
