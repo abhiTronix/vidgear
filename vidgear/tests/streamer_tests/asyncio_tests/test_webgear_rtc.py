@@ -28,7 +28,7 @@ import numpy as np
 import pytest
 
 try:
-    import av  # noqa: F401  # aiortc dependency
+    import av  # aiortc dependency
 except ValueError as e:
     # PyAV wheels on Windows intermittently raise "av.frame.Frame size changed, may indicate binary incompatibility"
     pytest.skip(f"PyAV unusable: {e}", allow_module_level=True)
