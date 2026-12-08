@@ -29,7 +29,7 @@ limitations under the License.
 
 > *ScreenGear is designed exclusively for targeting rapid Screencasting Capabilities, which means it can grab frames from your monitor in real-time, either by defining an area on the computer screen or full-screen, at the expense of inconsiderable latency. ScreenGear also seamlessly support frame capturing from multiple monitors as well as supports multiple backends.*
 
-ScreenGear API implements a multi-threaded wrapper around [**dxcam**](https://github.com/ra1nty/DXcam), [**pyscreenshot**](https://github.com/ponty/pyscreenshot) & [**python-mss**](https://github.com/BoboTiG/python-mss) python library, and also flexibly supports its internal parameter. 
+ScreenGear API implements a multi-threaded wrapper around [**dxcam**](https://github.com/ra1nty/DXcam) _(default on Windows)_, [**python-mss**](https://github.com/BoboTiG/python-mss) _(default otherwise)_ & [**pyscreenshot**](https://github.com/ponty/pyscreenshot) _(optional, for Wayland)_ python library, and also flexibly supports its internal parameter. All backends output `BGR` frames. 
 
 &thinsp; 
 

@@ -48,13 +48,15 @@ limitations under the License.
 
 ## How to record video from all connected screens?
 
-**Answer:** With `mss` backend, see ScreenGear's [`monitor`](../gears/screengear/params/#monitor) parameter that sets the index of the monitor to grab a frame from. If its value is `-1`, it will record from all monitors. _More information can be found [here  ➶](https://python-mss.readthedocs.io/examples.html#a-screen-shot-to-grab-them-all)_
+**Answer:** With `mss` backend, see ScreenGear's [`monitor`](../gears/screengear/params/#monitor) parameter that sets the index of the monitor to grab a frame from. If its value is `0`, it will record from all monitors combined _(as one virtual screen)_. _More information can be found [here  ➶](https://python-mss.readthedocs.io/examples.html)_
+
+!!! warning "On Windows with `dxcam` installed, `monitor` selects a `dxcam` output instead, and `0` is the first output.
 
 &thinsp;
 
-## I'm getting "AttributeError: 'DXCamera' object has no attribute 'is_capturing'" Error?
+## ScreenGear with `dxcam` fails on laptops with two GPUs?
 
-**Answer:** This is a [well-known error](https://github.com/ra1nty/DXcam/issues/38) in backend `dxcam` library which occurs when you've multiple GPUs on your Windows machine. To workaround this, you need select Internal GPU in settings as follows:
+**Answer:** This is a [well-known issue](https://github.com/ra1nty/DXcam/issues/38) in backend `dxcam` library which occurs when you've multiple GPUs _(e.g. hybrid integrated + dedicated)_ on your Windows machine. To workaround this, you need select Internal GPU in settings as follows:
 
 === "On :fontawesome-brands-windows: Windows 11"
 
