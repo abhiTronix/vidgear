@@ -28,41 +28,82 @@ limitations under the License.
 
 Following is the bare-minimum code you need to get started with CamGear API:
 
-```python linenums="1"
-# import required libraries
-from vidgear.gears import CamGear
-import cv2
+=== "Using `start()` and `stop()`"
+
+    ```python linenums="1"
+    # import required libraries
+    from vidgear.gears import CamGear
+    import cv2
 
 
-# open any valid video stream(for e.g `myvideo.mp4` file)
-stream = CamGear(source="myvideo.mp4").start()
+    # open any valid video stream(for e.g `myvideo.mp4` file)
+    stream = CamGear(source="myvideo.mp4").start()
 
-# loop over
-while True:
+    # loop over
+    while True:
 
-    # read frames from stream
-    frame = stream.read()
+        # read frames from stream
+        frame = stream.read()
 
-    # check for frame if Nonetype
-    if frame is None:
-        break
+        # check for frame if Nonetype
+        if frame is None:
+            break
 
-    # {do something with the frame here}
+        # {do something with the frame here}
 
-    # Show output window
-    cv2.imshow("Output", frame)
+        # Show output window
+        cv2.imshow("Output", frame)
 
-    # check for 'q' key if pressed
-    key = cv2.waitKey(1) & 0xFF
-    if key == ord("q"):
-        break
+        # check for 'q' key if pressed
+        key = cv2.waitKey(1) & 0xFF
+        if key == ord("q"):
+            break
 
-# close output window
-cv2.destroyAllWindows()
+    # close output window
+    cv2.destroyAllWindows()
 
-# safely close video stream
-stream.stop()
-```
+    # safely close video stream
+    stream.stop()
+    ```
+
+=== "Using `with` statement"
+
+    ??? new "New in v0.3.9"
+        `with CamGear(...) as stream:` context manager support was added in `v0.3.9`. It calls `start()` on entering and `stop()` on leaving the block, even on errors.
+
+    ```python linenums="1" hl_lines="6"
+    # import required libraries
+    from vidgear.gears import CamGear
+    import cv2
+
+    # open any valid video stream(for e.g `myvideo.mp4` file)
+    with CamGear(source="myvideo.mp4") as stream:
+
+        # loop over
+        while True:
+
+            # read frames from stream
+            frame = stream.read()
+
+            # check for frame if Nonetype
+            if frame is None:
+                break
+
+            # {do something with the frame here}
+
+            # Show output window
+            cv2.imshow("Output", frame)
+
+            # check for 'q' key if pressed
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord("q"):
+                break
+
+    # close output window
+    cv2.destroyAllWindows()
+
+    # stream is safely closed on leaving `with` block
+    ```
 
 &nbsp; 
 
