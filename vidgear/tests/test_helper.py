@@ -123,9 +123,7 @@ test_data = [
 ]
 
 
-@pytest.mark.parametrize(
-    "name, error, pkg_name, min_version, custom_message", test_data
-)
+@pytest.mark.parametrize("name, error, pkg_name, min_version, custom_message", test_data)
 def test_import_dependency_safe(name, error, pkg_name, min_version, custom_message):
     """
     Testing import_dependency_safe helper function.
@@ -133,9 +131,9 @@ def test_import_dependency_safe(name, error, pkg_name, min_version, custom_messa
     try:
         import_dependency_safe(name, error, pkg_name, min_version, custom_message)
     except Exception as e:
-        if (
-            error == "raise" and not isinstance(e, (ModuleNotFoundError, ImportError))
-        ) or (error == "unknown" and not isinstance(e, AssertionError)):
+        if (error == "raise" and not isinstance(e, (ModuleNotFoundError, ImportError))) or (
+            error == "unknown" and not isinstance(e, AssertionError)
+        ):
             pytest.fail(str(e))
 
 
@@ -198,9 +196,7 @@ def test_ffmpeg_binaries_download(paths, os_bit):
     """
     file_path = ""
     try:
-        file_path = download_ffmpeg_binaries(
-            path=paths, os_windows=_windows, os_bit=os_bit
-        )
+        file_path = download_ffmpeg_binaries(path=paths, os_windows=_windows, os_bit=os_bit)
         if file_path:
             logger.debug("FFmpeg Binary path: {}".format(file_path))
             assert os.path.isfile(file_path), "FFmpeg download failed!"
@@ -250,13 +246,11 @@ def test_get_valid_ffmpeg_path(paths, ffmpeg_download_paths, results):
             ffmpeg_download_path=ffmpeg_download_paths,
             logging=True,
         )
-        if not (
-            paths == "wrong_test_path" or ffmpeg_download_paths == "wrong_test_path"
-        ):
-            assert (
-                bool(output) == results
-            ), "FFmpeg excutables validation and correction Test failed at path: {} and FFmpeg ffmpeg_download_paths: {}".format(
-                paths, ffmpeg_download_paths
+        if not (paths == "wrong_test_path" or ffmpeg_download_paths == "wrong_test_path"):
+            assert bool(output) == results, (
+                "FFmpeg excutables validation and correction Test failed at path: {} and FFmpeg ffmpeg_download_paths: {}".format(
+                    paths, ffmpeg_download_paths
+                )
             )
     except Exception as e:
         if paths == "wrong_test_path" or ffmpeg_download_paths == "wrong_test_path":
@@ -282,12 +276,8 @@ def test_generate_auth_certificates(paths, overwrite_cert, results):
     """
     try:
         if overwrite_cert:
-            logger.warning(
-                "Overwriting ZMQ Authentication certificates over previous ones!"
-            )
-        output = generate_auth_certificates(
-            paths, overwrite=overwrite_cert, logging=True
-        )
+            logger.warning("Overwriting ZMQ Authentication certificates over previous ones!")
+        output = generate_auth_certificates(paths, overwrite=overwrite_cert, logging=True)
         assert bool(output) == results
     except Exception as e:
         pytest.fail(str(e))
@@ -299,7 +289,10 @@ def test_generate_auth_certificates(paths, overwrite_cert, results):
         (("tcp", None, 5555, True), "tcp://*:5555"),
         (("tcp", None, "5555", False), "tcp://localhost:5555"),
         (("tcp", "10.0.0.5", 5454, False), "tcp://10.0.0.5:5454"),
-        (("ipc", None, 5555, True), "ipc://" + os.path.join(tempfile.gettempdir(), "vidgear-5555.ipc")),
+        (
+            ("ipc", None, 5555, True),
+            "ipc://" + os.path.join(tempfile.gettempdir(), "vidgear-5555.ipc"),
+        ),
         (("ipc", "/tmp/x.ipc", 5555, False), "ipc:///tmp/x.ipc"),
         (("ipc", "/tmp/x.ipc", 5556, True, True), "ipc:///tmp/x.ipc-5556"),
     ],
@@ -324,9 +317,7 @@ def test_generate_webdata(paths, overwrite_default, results):
     Testing auto-Generation and auto-validation of WebGear data files
     """
     try:
-        output = generate_webdata(
-            paths, overwrite_default=overwrite_default, logging=True
-        )
+        output = generate_webdata(paths, overwrite_default=overwrite_default, logging=True)
         assert bool(output) == results
     except Exception as e:
         if isinstance(e, requests.exceptions.Timeout):
@@ -381,7 +372,9 @@ def test_run_ffmpeg():
         progress=lambda done, total: progress.append(done),
     )
     assert result.returncode == 0 and "time=" in result.stderr
-    assert progress and progress[-1] == pytest.approx(2.0, abs=0.1)  # last frame pts on older FFmpeg
+    assert progress and progress[-1] == pytest.approx(
+        2.0, abs=0.1
+    )  # last frame pts on older FFmpeg
     # failure keeps stderr tail
     result = run_ffmpeg([ffmpeg, "-i", "non_existent_file.mp4"])
     assert result.returncode != 0 and "non_existent_file.mp4" in result.stderr
@@ -417,9 +410,7 @@ def test_reducer(frame, percentage, interpolation, result):
         logger.debug(reduced_frame.shape)
         assert reduced_frame is not None
         reduced_frame_size = reduced_frame.shape[:2]
-        assert (
-            100 * reduced_frame_size[0] // (100 - percentage) == org_size[0]
-        )  # cross-check width
+        assert 100 * reduced_frame_size[0] // (100 - percentage) == org_size[0]  # cross-check width
         assert (
             100 * reduced_frame_size[1] // (100 - percentage) == org_size[1]
         )  # cross-check height
@@ -764,13 +755,27 @@ def test_backend_enum_is_enum(member):
             b"  Stream #0:1: Video: h264 (High), yuv420p(progressive), 1280x720 [SAR 1:1 DAR 16:9], 25 fps, 25 tbr\n"
             b"      Display Matrix: rotation of -90.00 degrees\n"
             b"  Stream #0:2: Audio: aac (LC), 44100 Hz, stereo, fltp, 128 kb/s\n",
-            {"resolution": ("1280", "720"), "framerate": "25", "rotation": -90.0, "dar": (16, 9), "hdr": False, "audio_codec": "aac"},
+            {
+                "resolution": ("1280", "720"),
+                "framerate": "25",
+                "rotation": -90.0,
+                "dar": (16, 9),
+                "hdr": False,
+                "audio_codec": "aac",
+            },
         ),
         # HDR (PQ), anamorphic, `displaymatrix:` spelling, no audio
         (
             b"  Stream #0:0: Video: hevc (Main 10), yuv420p10le(tv, bt2020nc/bt2020/smpte2084), 1440x1080 [SAR 4:3 DAR 16:9], 29.97 fps\n"
             b"      displaymatrix: rotation of 90.00 degrees\n",
-            {"resolution": ("1440", "1080"), "framerate": "29.97", "rotation": 90.0, "dar": (16, 9), "hdr": True, "audio_codec": ""},
+            {
+                "resolution": ("1440", "1080"),
+                "framerate": "29.97",
+                "rotation": 90.0,
+                "dar": (16, 9),
+                "hdr": True,
+                "audio_codec": "",
+            },
         ),
         # audio only
         (b"  Stream #0:0: Audio: pcm_s16le, 44100 Hz, mono, s16, 705 kb/s\n", None),
@@ -782,7 +787,9 @@ def test_validate_video_banner(banner, expected, monkeypatch):
     """
     from vidgear.gears import helper as _helper
 
-    monkeypatch.setattr(_helper, "check_output", lambda *a, **k: b"Input #0, foo, from 'x':\n" + banner)
+    monkeypatch.setattr(
+        _helper, "check_output", lambda *a, **k: b"Input #0, foo, from 'x':\n" + banner
+    )
     assert _helper.validate_video("ffmpeg", video_path="dummy") == expected
 
 

@@ -53,6 +53,7 @@ logger.setLevel(log.DEBUG)
 
 # Type variable `T` representing class `ScreenGear`.
 
+
 class ScreenGear:
     """
     ScreenGear is designed exclusively for targeting rapid Screencasting Capabilities, which means it can
@@ -70,7 +71,7 @@ class ScreenGear:
         backend: str | None = None,
         colorspace: str | None = None,
         logging: bool = False,
-        **options: dict
+        **options: dict,
     ):
         """
         This constructor method initializes the object state and attributes of the ScreenGear class.
@@ -93,18 +94,16 @@ class ScreenGear:
         self.__backend = None
 
         # validate monitor instance
-        assert (
-            monitor is None or (monitor and isinstance(monitor, (int, tuple)))
-        ), "[ScreenGear:ERROR] :: Invalid `monitor` value detected!"
+        assert monitor is None or (monitor and isinstance(monitor, (int, tuple))), (
+            "[ScreenGear:ERROR] :: Invalid `monitor` value detected!"
+        )
 
         # initialize backend
         if backend and monitor is None:
             self.__backend = backend.lower().strip()
         else:
             # enforce `dxcam` for Windows machines if undefined (or monitor is defined)
-            self.__backend = (
-                "dxcam" if platform.system() == "Windows" and dxcam else None
-            )
+            self.__backend = "dxcam" if platform.system() == "Windows" and dxcam else None
 
         # initiate screen dimension handler
         screen_dims = {}
@@ -135,16 +134,14 @@ class ScreenGear:
             if self.__target_fps and isinstance(self.__target_fps, (int, float)):
                 # set values
                 self.__target_fps = int(self.__target_fps)
-                self.__logging and logger.debug(
-                    "Setting Target FPS: {}".format(self.__target_fps)
-                )
+                self.__logging and logger.debug("Setting Target FPS: {}".format(self.__target_fps))
             else:
                 # defaults to 0fps
                 self.__target_fps = 0
             # check if platform is windows
-            assert (
-                platform.system() == "Windows"
-            ), "`dxcam` backend is only available for Windows Machines."
+            assert platform.system() == "Windows", (
+                "`dxcam` backend is only available for Windows Machines."
+            )
             # verify monitor values if tuple
             assert (
                 monitor is None
@@ -181,20 +178,18 @@ class ScreenGear:
                 # reset backend if not provided
                 self.__backend = "pil" if self.__backend is None else self.__backend
                 # check if valid backend
-                assert (
-                    self.__backend in pysct.backends()
-                ), "Unsupported backend {} provided!".format(backend)
+                assert self.__backend in pysct.backends(), (
+                    "Unsupported backend {} provided!".format(backend)
+                )
                 # create capture object
                 self.__capture_object = pysct
             else:
                 # monitor value must be integer
-                assert monitor and isinstance(
-                    monitor, int
-                ), "[ScreenGear:ERROR] :: Invalid `monitor` value must be integer with mss backend."
-                # raise error(s) for critical Class imports
-                import_dependency_safe(
-                    "from mss import MSS" if mss is None else "", pkg_name="mss"
+                assert monitor and isinstance(monitor, int), (
+                    "[ScreenGear:ERROR] :: Invalid `monitor` value must be integer with mss backend."
                 )
+                # raise error(s) for critical Class imports
+                import_dependency_safe("from mss import MSS" if mss is None else "", pkg_name="mss")
                 # create capture object
                 self.__capture_object = mss()
                 self.__backend and logger.warning(
@@ -212,13 +207,9 @@ class ScreenGear:
         if colorspace:
             colorspace = colorspace.strip()
             # only `COLOR_*` constants are colorspaces
-            self.color_space = (
-                capPropId(colorspace) if colorspace.startswith("COLOR_") else None
-            )
+            self.color_space = capPropId(colorspace) if colorspace.startswith("COLOR_") else None
             self.__logging and self.color_space is not None and logger.debug(
-                "Enabling `{}` colorspace for this video stream!".format(
-                    colorspace.strip()
-                )
+                "Enabling `{}` colorspace for this video stream!".format(colorspace.strip())
             )
         else:
             self.color_space = None
@@ -245,8 +236,7 @@ class ScreenGear:
                     if screen_dims:
                         self.__mss_capture_instance = {
                             "top": self.__monitor_instance["top"] + screen_dims["top"],
-                            "left": self.__monitor_instance["left"]
-                            + screen_dims["left"],
+                            "left": self.__monitor_instance["left"] + screen_dims["left"],
                             "width": screen_dims["width"],
                             "height": screen_dims["height"],
                             "mon": monitor,
@@ -271,9 +261,7 @@ class ScreenGear:
         except Exception as e:
             if isinstance(e, ScreenShotError):
                 # otherwise catch and log errors
-                self.__logging and logger.exception(
-                    self.__capture_object.get_error_details()
-                )
+                self.__logging and logger.exception(self.__capture_object.get_error_details())
                 raise ValueError(
                     "[ScreenGear:ERROR] :: ScreenShotError caught, Wrong dimensions passed to python-mss, Kindly Refer Docs!"
                 )
@@ -332,14 +320,12 @@ class ScreenGear:
                             )
                         )
                 # check if valid frame
-                assert not (
-                    frame is None or np.shape(frame) == ()
-                ), "[ScreenGear:ERROR] :: Failed to retrieve valid frame!"
+                assert not (frame is None or np.shape(frame) == ()), (
+                    "[ScreenGear:ERROR] :: Failed to retrieve valid frame!"
+                )
                 # convert to bgr frame if applicable
                 frame = (
-                    frame[:, :, ::-1]
-                    if self.__backend == "dxcam" or pysct is not None
-                    else frame
+                    frame[:, :, ::-1] if self.__backend == "dxcam" or pysct is not None else frame
                 )
             except Exception as e:
                 if isinstance(e, ScreenShotError):

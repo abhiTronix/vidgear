@@ -84,9 +84,7 @@ if msgspec is not None:
         # numpy scalars inside user data
         if isinstance(obj, np.generic):
             return obj.item()
-        raise NotImplementedError(
-            "Objects of type {} are not supported".format(type(obj).__name__)
-        )
+        raise NotImplementedError("Objects of type {} are not supported".format(type(obj).__name__))
 
     _encoder = msgspec.msgpack.Encoder(enc_hook=_enc_hook)
     _decoder = msgspec.msgpack.Decoder(_Header)
@@ -244,9 +242,7 @@ class NetGear_Async:
             api = Backend.PIGEAR if enablePiCamera else Backend.CAMGEAR
 
         # raise error(s) for critical Class imports
-        import_dependency_safe(
-            "zmq" if zmq is None else "", min_version="4.0", pkg_name="pyzmq"
-        )
+        import_dependency_safe("zmq" if zmq is None else "", min_version="4.0", pkg_name="pyzmq")
         import_dependency_safe("msgspec" if msgspec is None else "", min_version="0.20.0")
 
         # define valid messaging patterns => `0`: PAIR, `1`:(REQ, REP), `2`:(PUB, SUB), `3`:(PUSH, PULL)
@@ -409,9 +405,7 @@ class NetGear_Async:
         Launches the Server handler task in Send Mode _(no-op in Receive Mode, use `recv_generator()` instead)_.
         """
         if not self.__receive_mode:
-            self.__logging and logger.debug(
-                "Creating NetGear_Async asynchronous server handler!"
-            )
+            self.__logging and logger.debug("Creating NetGear_Async asynchronous server handler!")
             # create task for Server Handler
             self.task = self.loop.create_task(self.__server_handler())
         # return instance
@@ -427,9 +421,7 @@ class NetGear_Async:
         """
         Creates the messaging socket, and binds (receiver) or connects (sender) it.
         """
-        sock = self.__msg_context.socket(
-            self.__pattern[1 if self.__receive_mode else 0]
-        )
+        sock = self.__msg_context.socket(self.__pattern[1 if self.__receive_mode else 0])
         if self.__msg_pattern == 1 and not self.__receive_mode:
             sock.REQ_RELAXED = True
             sock.REQ_CORRELATE = True
@@ -497,7 +489,9 @@ class NetGear_Async:
 
         # define our messaging socket
         self.__msg_socket = self.__make_socket()
-        self.__logging and logger.info("Send Mode is successfully activated and ready to send data!")
+        self.__logging and logger.info(
+            "Send Mode is successfully activated and ready to send data!"
+        )
 
         # loop over our Asynchronous frame generator
         async for dataframe in self.config["generator"]:
@@ -509,9 +503,7 @@ class NetGear_Async:
                 (data, frame) = dataframe
                 if isinstance(data, np.ndarray):
                     logger.warning(
-                        "Skipped unsupported `data` of datatype: {}!".format(
-                            type(data).__name__
-                        )
+                        "Skipped unsupported `data` of datatype: {}!".format(type(data).__name__)
                     )
                     data = None
             else:
@@ -571,9 +563,7 @@ class NetGear_Async:
             # check if bidirectional patterns
             if self.__msg_pattern < 2:
                 if self.__bi_mode and header.bi_mode:
-                    return_data = (
-                        self.__queue.get_nowait() if not self.__queue.empty() else None
-                    )
+                    return_data = self.__queue.get_nowait() if not self.__queue.empty() else None
                     reply = (
                         _pack(return_data)
                         if isinstance(return_data, np.ndarray)

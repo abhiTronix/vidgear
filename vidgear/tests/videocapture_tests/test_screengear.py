@@ -64,11 +64,7 @@ def test_screengear(monitor, backend, options, colorspace):
         # define dimensions of screen w.r.t to given monitor to be captured
         # Open Live Screencast on current monitor
         stream = ScreenGear(
-            monitor=monitor,
-            backend=backend,
-            logging=True,
-            colorspace=colorspace,
-            **options
+            monitor=monitor, backend=backend, logging=True, colorspace=colorspace, **options
         ).start()
         # playback
         i = 0

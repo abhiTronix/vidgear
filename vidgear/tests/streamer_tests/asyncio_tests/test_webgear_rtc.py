@@ -28,7 +28,7 @@ import numpy as np
 import pytest
 
 try:
-    import av  # aiortc dependency
+    import av  # noqa: F401  # aiortc dependency
 except ValueError as e:
     # PyAV wheels on Windows intermittently raise "av.frame.Frame size changed, may indicate binary incompatibility"
     pytest.skip(f"PyAV unusable: {e}", allow_module_level=True)
@@ -94,9 +94,7 @@ class Peer:
     async def wait_frames(self, count, timeout=30):
         deadline = time.time() + timeout
         while len(self.frames) < count:
-            assert time.time() < deadline, "received only {} frames".format(
-                len(self.frames)
-            )
+            assert time.time() < deadline, "received only {} frames".format(len(self.frames))
             await asyncio.sleep(0.1)
         return self.frames
 
@@ -335,9 +333,7 @@ async def test_odd_dimensions(codec):
     web.shutdown()
 
 
-@pytest.mark.parametrize(
-    "shape", [(480, 640, 1), (480, 640), (480, 640, 4), (480, 640, 5)]
-)
+@pytest.mark.parametrize("shape", [(480, 640, 1), (480, 640), (480, 640, 4), (480, 640, 5)])
 async def test_frame_channels(shape):
     """
     Grayscale & BGRA frames stream; unsupported channels end stream cleanly
@@ -475,9 +471,10 @@ async def test_lifespan_closes_peers():
     """
     web = WebGear_RTC(custom_stream=Synthetic(), logging=True)
     app = web()
-    async with app.router.lifespan_context(app), AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://testserver"
-    ) as client:
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client,
+    ):
         peer = Peer()
         await peer.connect(client)
         await peer.wait_frames(3)
@@ -513,9 +510,7 @@ async def test_ice_servers_on_page(tmp_path):
     "stream_class",
     [
         Custom_Stream_Class(source=return_testvideo_path()),
-        VideoGear(
-            source=return_testvideo_path(), colorspace="COLOR_BGR2BGRA", logging=True
-        ),
+        VideoGear(source=return_testvideo_path(), colorspace="COLOR_BGR2BGRA", logging=True),
     ],
 )
 async def test_webgear_rtc_custom_stream_class(stream_class):

@@ -20,6 +20,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ===============================================
 """
+
 # import the necessary packages
 import logging as log
 from collections.abc import Iterator
@@ -72,9 +73,7 @@ class _StabilizerBase:
             self._crop_n_zoom = border_size  # crops and zoom frame to original size
             self._border_size = 0  # zero out border size
             self._frame_size = None  # handles frame size for zooming
-            self._logging and logger.debug(
-                "Setting Cropping margin {} pixels".format(border_size)
-            )
+            self._logging and logger.debug("Setting Cropping margin {} pixels".format(border_size))
         else:
             # Add output borders to frame
             self._border_size = border_size
@@ -161,9 +160,9 @@ class _StabilizerBase:
             valid_previous_keypoints = previous_keypoints[status == 1]
 
             # affine estimate between previous_2_current key-points
-            transformation = cv2.estimateAffinePartial2D(
-                valid_previous_keypoints, valid_curr_kps
-            )[0]
+            transformation = cv2.estimateAffinePartial2D(valid_previous_keypoints, valid_curr_kps)[
+                0
+            ]
         except cv2.error:
             logger.warning("Video-Frame is too dark to generate any transformations!")
 
@@ -175,9 +174,7 @@ class _StabilizerBase:
             np.arctan2(transformation[1, 0], transformation[0, 0]),
         ]
 
-    def _apply_warp(
-        self, frame: np.ndarray, dx: float, dy: float, da: float
-    ) -> np.ndarray:
+    def _apply_warp(self, frame: np.ndarray, dx: float, dy: float, da: float) -> np.ndarray:
         """
         Applies affine transform (translation `dx`,`dy`; rotation `da`) to `frame`,
         with border padding + optional crop-and-zoom. Shared across all modes.
@@ -222,9 +219,7 @@ class _StabilizerBase:
         )
 
         # drop alpha channel (back to single channel for gray input)
-        frame_stabilized = (
-            frame_wrapped[:, :, 0] if frame.ndim == 2 else frame_wrapped[:, :, :3]
-        )
+        frame_stabilized = frame_wrapped[:, :, 0] if frame.ndim == 2 else frame_wrapped[:, :, :3]
 
         # crop and zoom
         if self._crop_n_zoom:

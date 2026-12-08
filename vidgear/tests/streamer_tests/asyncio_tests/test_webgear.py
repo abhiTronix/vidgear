@@ -22,16 +22,13 @@ limitations under the License.
 
 import asyncio
 import logging as log
-import os
-import tempfile
-import warnings
 
 import cv2
 import pytest
 import requests
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
-from starlette.responses import JSONResponse, PlainTextResponse
+from starlette.responses import PlainTextResponse
 from starlette.routing import Route, WebSocketRoute
 from starlette.testclient import TestClient
 
@@ -44,9 +41,6 @@ logger = log.getLogger("Test_webgear")
 logger.propagate = False
 logger.addHandler(logger_handler())
 logger.setLevel(log.DEBUG)
-
-
-
 
 
 def hello_webpage(request):
@@ -159,18 +153,14 @@ def test_webgear_options(options):
             else None
         )
         web = WebGear(
-            source=return_testvideo_path(),
-            colorspace=colorspace,
-            logging=True,
-            **options
+            source=return_testvideo_path(), colorspace=colorspace, logging=True, **options
         )
         client = TestClient(web(), raise_server_exceptions=True)
         response = client.get("/")
         assert response.status_code == 200
         response_video = client.get(
             "/xyz"
-            if "custom_video_endpoint" in options
-            and options["custom_video_endpoint"] == " xyz "
+            if "custom_video_endpoint" in options and options["custom_video_endpoint"] == " xyz "
             else "/video"
         )
         assert response_video.status_code == 200
@@ -336,11 +326,7 @@ def nal_types(unit):
     """
     returns H.264 NAL unit types inside Annex-B access unit
     """
-    return [
-        unit[i + 3] & 0x1F
-        for i in range(len(unit) - 3)
-        if unit[i : i + 3] == b"\x00\x00\x01"
-    ]
+    return [unit[i + 3] & 0x1F for i in range(len(unit) - 3) if unit[i : i + 3] == b"\x00\x00\x01"]
 
 
 @pytest.mark.parametrize(

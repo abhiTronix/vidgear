@@ -135,7 +135,9 @@ def test_writer_properties(tmp_path):
         "rejected.avi": {"-backend": "CAP_FFMPEG", "VIDEOWRITER_PROP_NSTRIPES": 2},
     }
     for name, output_params in cases.items():
-        with WriteGear(output=str(tmp_path / name), compression_mode=False, **output_params) as writer:
+        with WriteGear(
+            output=str(tmp_path / name), compression_mode=False, **output_params
+        ) as writer:
             for frame in frames:
                 writer.write(frame)
         assert len(decode_frames(tmp_path / name)) == len(frames)

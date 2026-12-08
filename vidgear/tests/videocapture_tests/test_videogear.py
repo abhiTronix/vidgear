@@ -41,8 +41,7 @@ logger.setLevel(log.DEBUG)
 
 
 # define machine os
-_windows = (os.name == "nt")
-
+_windows = os.name == "nt"
 
 
 @pytest.mark.skipif((platform.system() != "Linux"), reason="Not Implemented")
@@ -251,9 +250,7 @@ def test_video_stablization(source, options):
     """
     try:
         # open stream
-        stab_stream = VideoGear(
-            source=source, stabilize=True, logging=True, **options
-        ).start()
+        stab_stream = VideoGear(source=source, stabilize=True, logging=True, **options).start()
         framerate = stab_stream.framerate
         # playback
         while True:

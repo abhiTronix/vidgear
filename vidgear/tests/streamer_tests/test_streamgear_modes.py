@@ -128,21 +128,75 @@ def clips(tmp_path_factory):
     make_clip(d / "plain.mp4", *video, *h264)
     return {
         "cover": make_clip(
-            d / "cover.mp4", "-i", d / "cover.png", *video, *audio, "-map", "0", "-map", "1", "-map", "2",
-            "-c:v:0", "png", "-c:v:1", "libx264", "-pix_fmt:v:1", "yuv420p", "-c:a", "aac", "-disposition:v:0", "attached_pic",
+            d / "cover.mp4",
+            "-i",
+            d / "cover.png",
+            *video,
+            *audio,
+            "-map",
+            "0",
+            "-map",
+            "1",
+            "-map",
+            "2",
+            "-c:v:0",
+            "png",
+            "-c:v:1",
+            "libx264",
+            "-pix_fmt:v:1",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-disposition:v:0",
+            "attached_pic",
         ),
         "subtitle": make_clip(
-            d / "subtitle.mp4", *video, *audio, "-f", "lavfi", "-i", "anullsrc=d=2", *h264, "-map", "0", "-map", "1",
-            "-c:a", "aac", "-map", "2", "-c:a:1", "aac", "-metadata:s:a:1", "language=fre",
+            d / "subtitle.mp4",
+            *video,
+            *audio,
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc=d=2",
+            *h264,
+            "-map",
+            "0",
+            "-map",
+            "1",
+            "-c:a",
+            "aac",
+            "-map",
+            "2",
+            "-c:a:1",
+            "aac",
+            "-metadata:s:a:1",
+            "language=fre",
         ),
         "pcm": make_clip(d / "pcm.mov", *video, *audio, *h264, "-c:a", "pcm_s16le"),
         "opus": make_clip(d / "opus.mkv", *video, *audio, *h264, "-c:a", "libopus"),
-        "rotated": make_clip(d / "rotated.mp4", "-display_rotation", "90", "-i", d / "plain.mp4", "-c", "copy"),
-        "anamorphic": make_clip(d / "anamorphic.mp4", "-f", "lavfi", "-i", "testsrc2=s=480x360:d=2", "-vf", "setsar=4/3", *h264),
+        "rotated": make_clip(
+            d / "rotated.mp4", "-display_rotation", "90", "-i", d / "plain.mp4", "-c", "copy"
+        ),
+        "anamorphic": make_clip(
+            d / "anamorphic.mp4",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=s=480x360:d=2",
+            "-vf",
+            "setsar=4/3",
+            *h264,
+        ),
         "hdr": make_clip(
             # tag frames via `setparams`: FFmpeg 8.1+ drops `-color_trc`/`-color_primaries` output options
-            d / "hdr.mp4", *video, "-vf", "setparams=color_primaries=bt2020:color_trc=smpte2084:colorspace=bt2020nc",
-            "-c:v", "libx265", "-pix_fmt", "yuv420p10le",
+            d / "hdr.mp4",
+            *video,
+            "-vf",
+            "setparams=color_primaries=bt2020:color_trc=smpte2084:colorspace=bt2020nc",
+            "-c:v",
+            "libx265",
+            "-pix_fmt",
+            "yuv420p10le",
         ),
     }
 
@@ -179,7 +233,11 @@ def test_ss_livestream(format, tmp_path):
         output=assets_file_path,
         format=format,
         logging=True,
-        **{"-video_source": return_testvideo_path(), "-livestream": True, "-clear_prev_assets": "invalid"}
+        **{
+            "-video_source": return_testvideo_path(),
+            "-livestream": True,
+            "-clear_prev_assets": "invalid",
+        },
     ) as streamer:
         streamer.transcode_source()
     with open(assets_file_path) as f:
@@ -199,7 +257,9 @@ def test_rtf_stream(conversion, format, tmp_path):
     """
     Testing Real-Time Frames Mode
     """
-    stream = CamGear(source=return_testvideo_path(), colorspace=conversion, THREAD_TIMEOUT=300).start()
+    stream = CamGear(
+        source=return_testvideo_path(), colorspace=conversion, THREAD_TIMEOUT=300
+    ).start()
     stream_params = {"-clear_prev_assets": True, "-input_framerate": "invalid"}
     if format == "hls":
         stream_params["-hls_base_url"] = str(tmp_path) + os.sep
@@ -234,7 +294,9 @@ def test_rtf_livestream(format, tmp_path):
     stream = CamGear(source=return_testvideo_path(), THREAD_TIMEOUT=300).start()
     assets_file_path = output_path(tmp_path, format)
     streamer = StreamGear(
-        output=assets_file_path, format=format, **{"-livestream": True, "-enable_force_termination": True}
+        output=assets_file_path,
+        format=format,
+        **{"-livestream": True, "-enable_force_termination": True},
     )
     while True:
         frame = stream.read()
@@ -368,11 +430,29 @@ def test_rtf_user_primary_stream(tmp_path):
 @pytest.mark.parametrize(
     "stream_params, format",
     [
-        ({"-video_source": return_testvideo_path(fmt="vo"), "-audio": return_testvideo_path(fmt="ao")}, "dash"),
-        ({"-video_source": return_testvideo_path(fmt="vo"), "-audio": return_testvideo_path(fmt="ao")}, "hls"),
+        (
+            {
+                "-video_source": return_testvideo_path(fmt="vo"),
+                "-audio": return_testvideo_path(fmt="ao"),
+            },
+            "dash",
+        ),
+        (
+            {
+                "-video_source": return_testvideo_path(fmt="vo"),
+                "-audio": return_testvideo_path(fmt="ao"),
+            },
+            "hls",
+        ),
         # A/V source with external audio: external replaces source audio in both formats
-        ({"-video_source": return_testvideo_path(), "-audio": return_testvideo_path(fmt="ao")}, "dash"),
-        ({"-video_source": return_testvideo_path(), "-audio": return_testvideo_path(fmt="ao")}, "hls"),
+        (
+            {"-video_source": return_testvideo_path(), "-audio": return_testvideo_path(fmt="ao")},
+            "dash",
+        ),
+        (
+            {"-video_source": return_testvideo_path(), "-audio": return_testvideo_path(fmt="ao")},
+            "hls",
+        ),
     ],
 )
 def test_audio(stream_params, format, tmp_path):
@@ -416,7 +496,10 @@ def test_rtf_external_audio(tmp_path):
                     {"-resolution": "unxun"},  # Invalid Stream 2
                     {"-resolution": "640x480", "-video_bitrate": "unknown"},  # Invalid Stream 3
                     {"-resolution": "640x480", "-framerate": "unknown"},  # Invalid Stream 4
-                    {"-resolution": "320x240", "-framerate": 20.0},  # Stream: 320x240 at 20fps framerate
+                    {
+                        "-resolution": "320x240",
+                        "-framerate": 20.0,
+                    },  # Stream: 320x240 at 20fps framerate
                 ],
             },
         ),
@@ -430,7 +513,10 @@ def test_rtf_external_audio(tmp_path):
                     {"-resolution": "unxun"},  # Invalid Stream 2
                     {"-resolution": "640x480", "-video_bitrate": "unknown"},  # Invalid Stream 3
                     {"-resolution": "640x480", "-framerate": "unknown"},  # Invalid Stream 4
-                    {"-resolution": "320x240", "-framerate": 20.0},  # Stream: 320x240 at 20fps framerate
+                    {
+                        "-resolution": "320x240",
+                        "-framerate": 20.0,
+                    },  # Stream: 320x240 at 20fps framerate
                 ],
             },
         ),
@@ -442,7 +528,11 @@ def test_rtf_external_audio(tmp_path):
                 "-audio": return_testvideo_path(fmt="ao"),
                 "-streams": [
                     {"-resolution": "640x480", "-video_bitrate": "850k", "-audio_bitrate": "128k"},
-                    {"-resolution": "320x240", "-framerate": 20.0, "-audio_bitrate": 64000},  # invalid audio bitrate
+                    {
+                        "-resolution": "320x240",
+                        "-framerate": 20.0,
+                        "-audio_bitrate": 64000,
+                    },  # invalid audio bitrate
                 ],
             },
         ),
@@ -481,11 +571,15 @@ def test_multistreams(format, stream_params, tmp_path):
     Testing Support for additional Secondary Streams of variable bitrate or spatial resolutions.
     """
     assets_file_path = output_path(tmp_path, format, name="asset_test")
-    expected = ["1280x720"] + [
-        s["-resolution"] for s in stream_params["-streams"] if s.get("-resolution", "").startswith(("960", "320"))
-    ] + [
-        s["-resolution"] for s in stream_params["-streams"] if s.get("-video_bitrate") == "850k"
-    ]
+    expected = (
+        ["1280x720"]
+        + [
+            s["-resolution"]
+            for s in stream_params["-streams"]
+            if s.get("-resolution", "").startswith(("960", "320"))
+        ]
+        + [s["-resolution"] for s in stream_params["-streams"] if s.get("-video_bitrate") == "850k"]
+    )
     streamer = StreamGear(output=assets_file_path, format=format, logging=True, **stream_params)
     streamer.transcode_source()
     streamer.close()
@@ -511,7 +605,9 @@ def test_ladder_bitrates(format, tmp_path):
         out = tmp_path / str(run)
         out.mkdir()
         assets_file_path = output_path(out, format)
-        streamer = StreamGear(output=assets_file_path, format=format, **{"-video_source": source, "-streams": streams})
+        streamer = StreamGear(
+            output=assets_file_path, format=format, **{"-video_source": source, "-streams": streams}
+        )
         streamer.transcode_source()
         streamer.close()
         assert streams == snapshot
@@ -520,7 +616,10 @@ def test_ladder_bitrates(format, tmp_path):
     duration = probe_video(source)["source_duration_sec"]
     if format == "dash":
         declared = [rep.bandwidth for rep in check_valid_mpd(assets_file_path)[1]]
-        prefixes = ["init-stream{}".format(i) for i in range(3)], ["chunk-stream{}-".format(i) for i in range(3)]
+        prefixes = (
+            ["init-stream{}".format(i) for i in range(3)],
+            ["chunk-stream{}-".format(i) for i in range(3)],
+        )
         prefixes = list(zip(*prefixes, strict=True))
     else:
         with open(assets_file_path) as f:
@@ -529,7 +628,9 @@ def test_ladder_bitrates(format, tmp_path):
     for bandwidth, prefix in zip(declared, prefixes, strict=True):
         size = sum(os.path.getsize(out / f) for f in os.listdir(out) if f.startswith(prefix))
         actual = size * 8 / duration
-        assert actual < 1.25 * bandwidth, "{}: actual {} vs declared {}".format(prefix, actual, bandwidth)
+        assert actual < 1.25 * bandwidth, "{}: actual {} vs declared {}".format(
+            prefix, actual, bandwidth
+        )
 
 
 @pytest.mark.parametrize("format", ["dash", "hls"])
@@ -539,12 +640,18 @@ def test_source_tracks(clip, format, clips, tmp_path):
     Testing cover art, extra audio tracks and non-AAC audio sources: one video + one AAC audio per rendition
     """
     assets_file_path = output_path(tmp_path, format)
-    with StreamGear(output=assets_file_path, format=format, **{"-video_source": clips[clip]}) as streamer:
+    with StreamGear(
+        output=assets_file_path, format=format, **{"-video_source": clips[clip]}
+    ) as streamer:
         streamer.transcode_source()
     lines = stream_lines(assets_file_path)
-    assert [x for x in lines if "Video:" in x and "320x240" in x and "h264" in x] == video_lines(assets_file_path)
+    assert [x for x in lines if "Video:" in x and "320x240" in x and "h264" in x] == video_lines(
+        assets_file_path
+    )
     assert len(video_lines(assets_file_path)) == 1
-    assert len(audio_lines(assets_file_path)) == 1 and "Audio: aac" in audio_lines(assets_file_path)[0]
+    assert (
+        len(audio_lines(assets_file_path)) == 1 and "Audio: aac" in audio_lines(assets_file_path)[0]
+    )
 
 
 def test_rotated_source(clips, tmp_path):
@@ -552,7 +659,13 @@ def test_rotated_source(clips, tmp_path):
     Testing rotated (portrait) sources keep their display orientation
     """
     assets_file_path = output_path(tmp_path, "dash")
-    with StreamGear(output=assets_file_path, **{"-video_source": clips["rotated"], "-streams": [{"-resolution": "120x160", "-video_bitrate": "100k"}]}) as streamer:
+    with StreamGear(
+        output=assets_file_path,
+        **{
+            "-video_source": clips["rotated"],
+            "-streams": [{"-resolution": "120x160", "-video_bitrate": "100k"}],
+        },
+    ) as streamer:
         streamer.transcode_source()
     lines = video_lines(assets_file_path)
     assert "240x320" in lines[0] and "120x160" in lines[1]
@@ -563,7 +676,13 @@ def test_odd_resolution(tmp_path):
     Testing odd `-resolution` is rounded up to even, instead of failing the transcode
     """
     assets_file_path = output_path(tmp_path, "dash")
-    with StreamGear(output=assets_file_path, **{"-video_source": return_testvideo_path(fmt="vo"), "-streams": [{"-resolution": "427x240", "-video_bitrate": "300k"}]}) as streamer:
+    with StreamGear(
+        output=assets_file_path,
+        **{
+            "-video_source": return_testvideo_path(fmt="vo"),
+            "-streams": [{"-resolution": "427x240", "-video_bitrate": "300k"}],
+        },
+    ) as streamer:
         streamer.transcode_source()
     assert "428x240" in video_lines(assets_file_path)[1]
 
@@ -577,10 +696,14 @@ def test_source_warnings(clip, resolution, warned, clips, tmp_path, monkeypatch)
     Testing aspect check uses display aspect (anamorphic sources), and HDR sources warn
     """
     messages = []
-    monkeypatch.setattr(streamgear_module.logger, "warning", lambda msg, *a, **k: messages.append(msg))
+    monkeypatch.setattr(
+        streamgear_module.logger, "warning", lambda msg, *a, **k: messages.append(msg)
+    )
     commands = capture_commands(monkeypatch)
     stream_params = {"-video_source": clips[clip]}
-    resolution and stream_params.update({"-streams": [{"-resolution": resolution, "-video_bitrate": "300k"}]})
+    resolution and stream_params.update(
+        {"-streams": [{"-resolution": resolution, "-video_bitrate": "300k"}]}
+    )
     StreamGear(output=output_path(tmp_path, "dash"), **stream_params).transcode_source()
     assert commands
     keyword = "aspect ratio" if resolution else "HDR"
@@ -600,11 +723,14 @@ def test_ss_command(monkeypatch, tmp_path):
             "-vcodec": "libx265",
             "-x265-params": "crf=28",
             "-streams": [{"-resolution": "640x360", "-video_bitrate": "500k", "-framerate": 10}],
-        }
+        },
     ).transcode_source()
     cmd = commands[-1]
     joined = " ".join(cmd)
-    assert cmd.count("-x265-params") == 1 and cmd[cmd.index("-x265-params") + 1] == "crf=28:keyint=50:min-keyint=50"
+    assert (
+        cmd.count("-x265-params") == 1
+        and cmd[cmd.index("-x265-params") + 1] == "crf=28:keyint=50:min-keyint=50"
+    )
     assert "-crf" not in cmd and "-tune" not in cmd and "-re" not in cmd
     assert joined.count("-map 0:V:0") == 2 and joined.count("-map 1:a:0") == 2
     assert "-maxrate:v:1 500k -bufsize:v:1 1000k" in joined and "-r:v:1 10" in joined
@@ -617,7 +743,7 @@ def test_ss_command(monkeypatch, tmp_path):
     StreamGear(
         output=output_path(tmp_path, "hls"),
         format="hls",
-        **{"-video_source": return_testvideo_path(), "-crf": 23, "-livestream": True}
+        **{"-video_source": return_testvideo_path(), "-crf": 23, "-livestream": True},
     ).transcode_source()
     cmd = commands[-1]
     assert cmd[cmd.index("-crf") + 1] == "23" and "-maxrate:v:0" in cmd
@@ -631,7 +757,10 @@ def test_ss_rerun(tmp_path):
     """
     streamer = StreamGear(
         output=output_path(tmp_path, "dash"),
-        **{"-video_source": return_testvideo_path(), "-streams": [{"-resolution": "320x180", "-video_bitrate": "100k"}]}
+        **{
+            "-video_source": return_testvideo_path(),
+            "-streams": [{"-resolution": "320x180", "-video_bitrate": "100k"}],
+        },
     )
     for _ in range(2):
         streamer.transcode_source()
@@ -671,7 +800,11 @@ def test_ss_progress_callback_raises(tmp_path):
 
     streamer = StreamGear(
         output=output_path(tmp_path, "dash"),
-        **{"-video_source": return_testvideo_path(), "-vcodec": "copy", "-progress_callback": callback},
+        **{
+            "-video_source": return_testvideo_path(),
+            "-vcodec": "copy",
+            "-progress_callback": callback,
+        },
     )
     streamer.transcode_source()
     streamer.close()
@@ -715,7 +848,9 @@ def test_rtf_window_sizes(monkeypatch, tmp_path):
     """
     commands = []
     popen = subprocess.Popen
-    monkeypatch.setattr(subprocess, "Popen", lambda cmd, **kw: commands.append(cmd) or popen(cmd, **kw))
+    monkeypatch.setattr(
+        subprocess, "Popen", lambda cmd, **kw: commands.append(cmd) or popen(cmd, **kw)
+    )
     streamer = StreamGear(
         output=output_path(tmp_path, "dash"),
         **{"-livestream": True, "-window_size": 3, "-extra_window_size": 7},
@@ -734,7 +869,9 @@ def test_rtf_ffmpeg_death(stream_params, tmp_path):
     Testing Real-time Frames Mode surfaces FFmpeg's stderr on early death, and `close()` neither raises
     nor leaks `BrokenPipeError`
     """
-    streamer = StreamGear(output=output_path(tmp_path, "dash"), **{"-invalid_flag": "1"}, **stream_params)
+    streamer = StreamGear(
+        output=output_path(tmp_path, "dash"), **{"-invalid_flag": "1"}, **stream_params
+    )
     with pytest.raises(ValueError, match="invalid_flag"):
         for _ in range(500):
             streamer.stream(np.zeros((48, 64, 3), np.uint8))

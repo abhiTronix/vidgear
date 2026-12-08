@@ -65,9 +65,7 @@ class TimeoutHTTPAdapter(HTTPAdapter):
         return super().send(request, **kwargs)
 
 
-def create_blank_frame(
-    frame: NDArray = None, text: str = "", logging: bool = False
-) -> NDArray:
+def create_blank_frame(frame: NDArray = None, text: str = "", logging: bool = False) -> NDArray:
     """
     Create blank frames of given frame size with text
 
@@ -97,9 +95,7 @@ def create_blank_frame(
         textX = (width - textsize[0]) // 2
         textY = (height + textsize[1]) // 2
         # put text
-        cv2.putText(
-            blank_frame, text, (textX, textY), font, fontScale, (125, 125, 125), 6
-        )
+        cv2.putText(blank_frame, text, (textX, textY), font, fontScale, (125, 125, 125), 6)
 
     # return frame
     return blank_frame
@@ -131,9 +127,7 @@ async def reducer(
         )
 
     if not (isinstance(interpolation, int)):
-        raise ValueError(
-            "[Helper:ERROR] :: Given interpolation is invalid, Kindly refer docs."
-        )
+        raise ValueError("[Helper:ERROR] :: Given interpolation is invalid, Kindly refer docs.")
 
     # grab the frame size
     height, width = frame.shape[:2]
@@ -236,11 +230,7 @@ def generate_webdata(
     mkdir_safe(favicon_dir, logging=logging)
 
     # WebGear additionally needs its H.264 WebCodecs decoder worker
-    js_files = (
-        ["custom.js", "videoFrameDecoderWorker.js"]
-        if c_name == "webgear"
-        else ["custom.js"]
-    )
+    js_files = ["custom.js", "videoFrameDecoderWorker.js"] if c_name == "webgear" else ["custom.js"]
 
     # check if overwriting is enabled
     if (
@@ -253,9 +243,7 @@ def generate_webdata(
                 c_name.capitalize()
             )
             if overwrite_default
-            else "Failed to detect critical {} data-files!".format(
-                c_name.capitalize()
-            )
+            else "Failed to detect critical {} data-files!".format(c_name.capitalize())
         )
         # download default files
         logging and logger.info(
@@ -269,18 +257,14 @@ def generate_webdata(
             files=["index.html", "404.html", "500.html", "base.html"],
             logging=logging,
         )
-        download_webdata(
-            css_static_dir, c_name=c_name, files=["custom.css"], logging=logging
-        )
+        download_webdata(css_static_dir, c_name=c_name, files=["custom.css"], logging=logging)
         download_webdata(
             js_static_dir,
             c_name=c_name,
             files=js_files,
             logging=logging,
         )
-        download_webdata(
-            favicon_dir, c_name=c_name, files=["favicon-32x32.png"], logging=logging
-        )
+        download_webdata(favicon_dir, c_name=c_name, files=["favicon-32x32.png"], logging=logging)
     else:
         # validate important data-files
         if logging:
@@ -332,9 +316,7 @@ def download_webdata(
                         file,
                     )
                     # download and write file to the given path
-                    logging and logger.debug(
-                        "Downloading {} data-file: {}.".format(basename, file)
-                    )
+                    logging and logger.debug("Downloading {} data-file: {}.".format(basename, file))
 
                     with open(file_name, "wb") as f:
                         # setup retry strategy
@@ -353,9 +335,9 @@ def download_webdata(
                             if "content-length" in response.headers
                             else len(response.content)
                         )
-                        assert (
-                            total_length is not None
-                        ), "[Helper:ERROR] :: Failed to retrieve files, check your Internet connectivity!"
+                        assert total_length is not None, (
+                            "[Helper:ERROR] :: Failed to retrieve files, check your Internet connectivity!"
+                        )
                         bar = tqdm(total=int(total_length), unit="B", unit_scale=True)
                         for data in response.iter_content(chunk_size=256):
                             f.write(data)
@@ -370,9 +352,7 @@ def download_webdata(
                 logger.exception(str(e))
                 # log event if necessary
                 url != reg_urls[1] and logger.error(
-                    "Download failed for Gitlab Server! Retrying from GitHub Server: {}".format(
-                        url
-                    )
+                    "Download failed for Gitlab Server! Retrying from GitHub Server: {}".format(url)
                 )
             else:
                 # break otherwise
@@ -392,9 +372,7 @@ def download_webdata(
         )
 
 
-def validate_webdata(
-    path: str, files: list | None = None, logging: bool = False
-) -> bool:
+def validate_webdata(path: str, files: list | None = None, logging: bool = False) -> bool:
     """
     Validates, and also maintains downloaded list of files.
 

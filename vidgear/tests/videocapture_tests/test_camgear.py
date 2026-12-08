@@ -44,6 +44,7 @@ logger.propagate = False
 logger.addHandler(logger_handler())
 logger.setLevel(log.DEBUG)
 
+
 def return_total_frame_count():
     """
     simply counts the total frames in a given video
@@ -192,8 +193,20 @@ def test_network_playback():
     url = "tcp://127.0.0.1:{}".format(get_free_port())
     ffmpeg = "ffmpeg" if platform.system() == "Linux" else return_static_ffmpeg()
     server = subprocess.Popen(
-        [ffmpeg, "-loglevel", "error", "-re", "-i", return_testvideo_path(), "-an",
-         "-c:v", "copy", "-f", "mpegts", url + "?listen=1"]
+        [
+            ffmpeg,
+            "-loglevel",
+            "error",
+            "-re",
+            "-i",
+            return_testvideo_path(),
+            "-an",
+            "-c:v",
+            "copy",
+            "-f",
+            "mpegts",
+            url + "?listen=1",
+        ]
     )
     try:
         time.sleep(1)  # let FFmpeg start listening
@@ -206,9 +219,7 @@ def test_network_playback():
         server.wait()
 
 
-@pytest.mark.parametrize(
-    "conversion", ["COLOR_BGR2GRAY", "COLOR_BGR2INVALID", "COLOR_BGR2BGRA"]
-)
+@pytest.mark.parametrize("conversion", ["COLOR_BGR2GRAY", "COLOR_BGR2INVALID", "COLOR_BGR2BGRA"])
 def test_colorspaces(conversion):
     """
     Testing different colorspace with CamGear API.
@@ -217,10 +228,7 @@ def test_colorspaces(conversion):
         # Open stream
         options = {"THREAD_TIMEOUT": 300}
         stream = CamGear(
-            source=return_testvideo_path(),
-            colorspace=conversion,
-            logging=True,
-            **options
+            source=return_testvideo_path(), colorspace=conversion, logging=True, **options
         ).start()
         while True:
             frame = stream.read()
@@ -301,7 +309,9 @@ def test_gstreamer_pipeline():
     """
     Testing raw GStreamer pipeline with CamGear API, where GStreamer rejects `CAP_PROP_N_THREADS`.
     """
-    pipeline = "videotestsrc num-buffers=10 ! video/x-raw,width=320,height=240 ! videoconvert ! appsink"
+    pipeline = (
+        "videotestsrc num-buffers=10 ! video/x-raw,width=320,height=240 ! videoconvert ! appsink"
+    )
     with CamGear(source=pipeline, backend=cv2.CAP_GSTREAMER, CAP_PROP_N_THREADS=2) as stream:
         assert stream.stream.getBackendName() == "GSTREAMER"
         assert stream.read().shape == (240, 320, 3)

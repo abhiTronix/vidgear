@@ -377,9 +377,13 @@ def test_secure_mode_allowed_ips(port, tmp_path):
         "request_timeout": 4,
         "max_retries": 1,
     }
-    with netgear_pair(
-        port, client_options=dict(options, allowed_ips=["10.9.9.9"]), **options
-    ) as (server, _client), pytest.raises(RuntimeError):
+    with (
+        netgear_pair(port, client_options=dict(options, allowed_ips=["10.9.9.9"]), **options) as (
+            server,
+            _client,
+        ),
+        pytest.raises(RuntimeError),
+    ):
         server.send(small_frame())
 
 
@@ -399,9 +403,7 @@ def test_secure_mode_reconnect_keeps_curve(port, tmp_path):
     """
     Lazy-Pirate reconnect keeps CURVE enabled
     """
-    server = NetGear(
-        port=port, pattern=1, secure_mode=1, custom_cert_location=str(tmp_path)
-    )
+    server = NetGear(port=port, pattern=1, secure_mode=1, custom_cert_location=str(tmp_path))
     try:
         assert server.send(small_frame()) is None  # no client: reconnects
         assert server._NetGear__msg_socket.mechanism == zmq.CURVE
@@ -442,9 +444,10 @@ def test_bidirectional_mode_ndarray(colorspace, port, video_frame):
     Bidirectional Mode returning frames
     """
     target = video_frame if not colorspace else cv2.cvtColor(video_frame, cv2.COLOR_BGR2GRAY)
-    with netgear_pair(
-        port, pattern=1, bidirectional_mode=True, jpeg_compression=colorspace
-    ) as (server, client):
+    with netgear_pair(port, pattern=1, bidirectional_mode=True, jpeg_compression=colorspace) as (
+        server,
+        client,
+    ):
         server.send(target)
         client.recv(return_data=target)
         client_data = server.send(target)

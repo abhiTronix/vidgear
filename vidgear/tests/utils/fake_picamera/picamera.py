@@ -135,7 +135,7 @@ class PiCamera(Warn):
         splitter_port=0,
         burst=False,
         bayer=False,
-        **options
+        **options,
     ):
         """
         Fake `capture_continuous` that yields numpy frames as fake Frame object

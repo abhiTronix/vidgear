@@ -71,9 +71,7 @@ def Stabilizer(
     if mode is StabilizerMode.KALMAN:
         return KalmanStabilizer(**kwargs)
 
-    raise ValueError(
-        "[Stabilizer:ERROR] :: Unsupported stabilizer mode `{}`.".format(mode)
-    )
+    raise ValueError("[Stabilizer:ERROR] :: Unsupported stabilizer mode `{}`.".format(mode))
 
 
 __all__ = ["ASWStabilizer", "KalmanStabilizer", "Stabilizer", "StabilizerMode"]
