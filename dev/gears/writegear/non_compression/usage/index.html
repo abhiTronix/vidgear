@@ -355,8 +355,8 @@ limitations under the License.
 </span><span id=__span-3-8><a id=__codelineno-3-8 name=__codelineno-3-8></a><span class=c1># open live video stream on webcam at first index(i.e. 0) device</span>
 </span><span id=__span-3-9><a id=__codelineno-3-9 name=__codelineno-3-9></a><span class=n>stream</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>VideoCapture</span><span class=p>(</span><span class=mi>0</span><span class=p>)</span>
 </span><span id=__span-3-10><a id=__codelineno-3-10 name=__codelineno-3-10></a>
-</span><span id=__span-3-11><a id=__codelineno-3-11 name=__codelineno-3-11></a><span class=c1># gst pipeline to write to a file `foo.mp4` at 1M video-bitrate</span>
-</span><span id=__span-3-12><a id=__codelineno-3-12 name=__codelineno-3-12></a><span class=hll><span class=n>GSTPipeline</span> <span class=o>=</span> <span class=s2>"appsrc ! videoconvert ! avenc_mpeg4 bitrate=100000 ! mp4mux ! filesink location=</span><span class=si>{}</span><span class=s2>"</span><span class=o>.</span><span class=n>format</span><span class=p>(</span>
+</span><span id=__span-3-11><a id=__codelineno-3-11 name=__codelineno-3-11></a><span class=c1># gst pipeline to write to a file `foo.mp4` at 1M video-bitrate (`x264enc` bitrate is in kbit/s)</span>
+</span><span id=__span-3-12><a id=__codelineno-3-12 name=__codelineno-3-12></a><span class=hll><span class=n>GSTPipeline</span> <span class=o>=</span> <span class=s2>"appsrc ! videoconvert ! video/x-raw,format=I420 ! x264enc bitrate=1000 ! mp4mux ! filesink location=</span><span class=si>{}</span><span class=s2>"</span><span class=o>.</span><span class=n>format</span><span class=p>(</span>
 </span></span><span id=__span-3-13><a id=__codelineno-3-13 name=__codelineno-3-13></a><span class=hll>    <span class=s2>"foo.mp4"</span>
 </span></span><span id=__span-3-14><a id=__codelineno-3-14 name=__codelineno-3-14></a><span class=hll><span class=p>)</span>
 </span></span><span id=__span-3-15><a id=__codelineno-3-15 name=__codelineno-3-15></a>

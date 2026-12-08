@@ -16,7 +16,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 ===============================================
---> <h1 id=camgear-api-usage-examples>CamGear API Usage Examples:<a class=headerlink href=#camgear-api-usage-examples title="Permanent link">¶</a></h1> <div class="admonition example"> <p class=admonition-title>After going through following Usage Examples, Checkout more of its advanced configurations <a href=../../../help/camgear_ex/>here ➶</a></p> </div> <p> </p> <h2 id=bare-minimum-usage>Bare-Minimum Usage<a class=headerlink href=#bare-minimum-usage title="Permanent link">¶</a></h2> <p>Following is the bare-minimum code you need to get started with CamGear API:</p> <div class="language-python highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-0-1> 1</a></span>
+--> <h1 id=camgear-api-usage-examples>CamGear API Usage Examples:<a class=headerlink href=#camgear-api-usage-examples title="Permanent link">¶</a></h1> <div class="admonition example"> <p class=admonition-title>After going through following Usage Examples, Checkout more of its advanced configurations <a href=../../../help/camgear_ex/>here ➶</a></p> </div> <p> </p> <h2 id=bare-minimum-usage>Bare-Minimum Usage<a class=headerlink href=#bare-minimum-usage title="Permanent link">¶</a></h2> <p>Following is the bare-minimum code you need to get started with CamGear API:</p> <div class="tabbed-set tabbed-alternate" data-tabs=1:2><input checked=checked id=__tabbed_1_1 name=__tabbed_1 type=radio><input id=__tabbed_1_2 name=__tabbed_1 type=radio><div class=tabbed-labels><label for=__tabbed_1_1>Using <code>start()</code> and <code>stop()</code></label><label for=__tabbed_1_2>Using <code>with</code> statement</label></div> <div class=tabbed-content> <div class=tabbed-block> <div class="language-python highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-0-1> 1</a></span>
 <span class=normal><a href=#__codelineno-0-2> 2</a></span>
 <span class=normal><a href=#__codelineno-0-3> 3</a></span>
 <span class=normal><a href=#__codelineno-0-4> 4</a></span>
@@ -81,103 +81,85 @@ limitations under the License.
 </span><span id=__span-0-31><a id=__codelineno-0-31 name=__codelineno-0-31></a>
 </span><span id=__span-0-32><a id=__codelineno-0-32 name=__codelineno-0-32></a><span class=c1># safely close video stream</span>
 </span><span id=__span-0-33><a id=__codelineno-0-33 name=__codelineno-0-33></a><span class=n>stream</span><span class=o>.</span><span class=n>stop</span><span class=p>()</span>
-</span></code></pre></div></td></tr></table></div> <p>  </p> <h2 id=using-camgear-with-streaming-websites>Using Camgear with Streaming Websites<a class=headerlink href=#using-camgear-with-streaming-websites title="Permanent link">¶</a></h2> <p>CamGear internally implements <a href><code>yt_dlp</code></a> backend class for seamlessly pipelining live video-frames and metadata from various streaming services like <a href=https://www.twitch.tv/>Twitch</a>, <a href=https://vimeo.com/>Vimeo</a>, <a href=https://peertube.tv/>PeerTube</a>, and <a href=https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md#supported-sites>many more ➶</a>. All you have to do is to provide the desired Video's URL to its <code>source</code> parameter, and enable its <a href=../params/#stream_mode><code>stream_mode</code></a> parameter. </p> <p>The complete usage example for Dailymotion and Twitch URLs are as follows:</p> <details class=bug> <summary>Bug in OpenCV's FFmpeg</summary> <p>To workaround a <a href=https://github.com/abhiTronix/vidgear/issues/133#issuecomment-638263225><strong>FFmpeg bug</strong></a> that causes video to freeze frequently in OpenCV, It is advised to always use <a href=../params/#backend>GStreamer backend</a> for Livestream videos.</p> <p><strong>Checkout <a href=../../../help/camgear_faqs/#how-to-compile-opencv-with-gstreamer-support>this FAQ ➶</a> for compiling OpenCV with GStreamer support.</strong></p> <div class="admonition failure"> <p class=admonition-title>Not all resolutions are supported with GStreamer Backend. See issue <a class="magiclink magiclink-github magiclink-issue" href=https://github.com/abhiTronix/vidgear/issues/244 title="GitHub Issue: abhiTronix/vidgear #244">#244</a></p> </div> </details> <details class=info open=open> <summary>Exclusive CamGear Attributes for <code>yt_dlp</code> backend</summary> <p>CamGear also provides exclusive attributes: </p> <ul> <li><code>STREAM_RESOLUTION</code> <em>(for specifying stream resolution)</em></li> <li><code>STREAM_PARAMS</code> <em>(for specifying <code>yt_dlp</code> parameters)</em> </li> </ul> <p>with its <a href=../params/#options><code>options</code></a> dictionary parameter. <strong>More information can be found <a href=../advanced/source_params/#exclusive-camgear-attributes>here ➶</a></strong></p> </details> <details class=note> <summary>Supported Streaming Websites</summary> <p>The list of all supported Streaming Websites URLs can be found <a href=https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md#supported-sites>here ➶</a></p> </details> <details class=tip> <summary>Accessing Stream's Metadata <span aria-hidden=true class=twemoji><svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24"><path d="M4 12V9c0 2.2 3.6 4 8 4s8-1.8 8-4v3c0 .5-.2.9-.5 1.4-.8-.3-1.6-.4-2.5-.4-2.5 0-4.9 1.1-6.4 2.9C6.8 15.6 4 14 4 12m8-1c4.4 0 8-1.8 8-4s-3.6-4-8-4-8 1.8-8 4 3.6 4 8 4m-2.9 8.7-.3-.7.3-.7c.1-.2.2-.3.2-.5-3.1-.6-5.3-2-5.3-3.8v3c0 1.8 2.4 3.3 5.7 3.8-.2-.3-.4-.7-.6-1.1M17 18c-.6 0-1 .4-1 1s.4 1 1 1 1-.4 1-1-.4-1-1-1m6 1c-.9 2.3-3.3 4-6 4s-5.1-1.7-6-4c.9-2.3 3.3-4 6-4s5.1 1.7 6 4m-3.5 0c0-1.4-1.1-2.5-2.5-2.5s-2.5 1.1-2.5 2.5 1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5"/></svg></span></summary> <p>CamGear now provides <code>ytv_metadata</code> global parameter for accessing given Video's metadata as JSON Object. It can used as follows:</p> <details class=new> <summary>New in v0.2.4</summary> <p><code>ytv_metadata</code> global parameter was added in <code>v0.2.4</code>.</p> </details> <div class="language-python highlight"><pre><span></span><code><span id=__span-1-1><a id=__codelineno-1-1 name=__codelineno-1-1 href=#__codelineno-1-1></a><span class=c1># import required libraries</span>
-</span><span id=__span-1-2><a id=__codelineno-1-2 name=__codelineno-1-2 href=#__codelineno-1-2></a><span class=kn>from</span><span class=w> </span><span class=nn>vidgear.gears</span><span class=w> </span><span class=kn>import</span> <span class=n>CamGear</span>
-</span><span id=__span-1-3><a id=__codelineno-1-3 name=__codelineno-1-3 href=#__codelineno-1-3></a>
-</span><span id=__span-1-4><a id=__codelineno-1-4 name=__codelineno-1-4 href=#__codelineno-1-4></a><span class=c1># Add YouTube Video URL as input source (for e.g https://peertube.tv/w/q4GM7HcfUnqeBAj3urTUCv)</span>
-</span><span id=__span-1-5><a id=__codelineno-1-5 name=__codelineno-1-5 href=#__codelineno-1-5></a><span class=c1># and enable Stream Mode (`stream_mode = True`)</span>
-</span><span id=__span-1-6><a id=__codelineno-1-6 name=__codelineno-1-6 href=#__codelineno-1-6></a><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span>
-</span><span id=__span-1-7><a id=__codelineno-1-7 name=__codelineno-1-7 href=#__codelineno-1-7></a>    <span class=n>source</span><span class=o>=</span><span class=s2>"https://peertube.tv/w/q4GM7HcfUnqeBAj3urTUCv"</span><span class=p>,</span> <span class=n>stream_mode</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=n>logging</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=o>**</span><span class=n>options</span>
-</span><span id=__span-1-8><a id=__codelineno-1-8 name=__codelineno-1-8 href=#__codelineno-1-8></a><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
-</span><span id=__span-1-9><a id=__codelineno-1-9 name=__codelineno-1-9 href=#__codelineno-1-9></a>
-</span><span id=__span-1-10><a id=__codelineno-1-10 name=__codelineno-1-10 href=#__codelineno-1-10></a><span class=c1># get Video's metadata as JSON object</span>
-</span><span id=__span-1-11><a id=__codelineno-1-11 name=__codelineno-1-11 href=#__codelineno-1-11></a><span class=n>video_metadata</span> <span class=o>=</span>  <span class=n>stream</span><span class=o>.</span><span class=n>ytv_metadata</span>
-</span><span id=__span-1-12><a id=__codelineno-1-12 name=__codelineno-1-12 href=#__codelineno-1-12></a>
-</span><span id=__span-1-13><a id=__codelineno-1-13 name=__codelineno-1-13 href=#__codelineno-1-13></a><span class=c1># print all available keys</span>
-</span><span id=__span-1-14><a id=__codelineno-1-14 name=__codelineno-1-14 href=#__codelineno-1-14></a><span class=nb>print</span><span class=p>(</span><span class=n>video_metadata</span><span class=o>.</span><span class=n>keys</span><span class=p>())</span>
-</span><span id=__span-1-15><a id=__codelineno-1-15 name=__codelineno-1-15 href=#__codelineno-1-15></a>
-</span><span id=__span-1-16><a id=__codelineno-1-16 name=__codelineno-1-16 href=#__codelineno-1-16></a><span class=c1># get data like `title`</span>
-</span><span id=__span-1-17><a id=__codelineno-1-17 name=__codelineno-1-17 href=#__codelineno-1-17></a><span class=nb>print</span><span class=p>(</span><span class=n>video_metadata</span><span class=p>[</span><span class=s2>"title"</span><span class=p>])</span>
-</span></code></pre></div> </details> <div class="tabbed-set tabbed-alternate" data-tabs=1:2><input checked=checked id=__tabbed_1_1 name=__tabbed_1 type=radio><input id=__tabbed_1_2 name=__tabbed_1 type=radio><div class=tabbed-labels><label for=__tabbed_1_1>PeerTube <span aria-hidden=true class=twemoji><svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24"><title>PeerTube</title><path d="M12 6.545v10.91L20.727 12M3.273 12v12L12 17.455M3.273 0v12L12 6.545"/></svg></span></label><label for=__tabbed_1_2>Twitch <span aria-hidden=true class=twemoji><svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill=currentColor d="M359.4 103.5h-38.6v109.7h38.6zm-106.2-.5h-38.6v109.8h38.6zM89 0-7.5 91.4v329.2h115.8V512l96.5-91.4h77.3L455.9 256V0zm328.3 237.8-77.2 73.1h-77.2l-67.6 64v-64h-86.9V36.6h308.9z"/></svg></span></label></div> <div class=tabbed-content> <div class=tabbed-block> <div class="language-python highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-2-1> 1</a></span>
-<span class=normal><a href=#__codelineno-2-2> 2</a></span>
-<span class=normal><a href=#__codelineno-2-3> 3</a></span>
-<span class=normal><a href=#__codelineno-2-4> 4</a></span>
-<span class=normal><a href=#__codelineno-2-5> 5</a></span>
-<span class=normal><a href=#__codelineno-2-6> 6</a></span>
-<span class=normal><a href=#__codelineno-2-7> 7</a></span>
-<span class=normal><a href=#__codelineno-2-8> 8</a></span>
-<span class=normal><a href=#__codelineno-2-9> 9</a></span>
-<span class=normal><a href=#__codelineno-2-10>10</a></span>
-<span class=normal><a href=#__codelineno-2-11>11</a></span>
-<span class=normal><a href=#__codelineno-2-12>12</a></span>
-<span class=normal><a href=#__codelineno-2-13>13</a></span>
-<span class=normal><a href=#__codelineno-2-14>14</a></span>
-<span class=normal><a href=#__codelineno-2-15>15</a></span>
-<span class=normal><a href=#__codelineno-2-16>16</a></span>
-<span class=normal><a href=#__codelineno-2-17>17</a></span>
-<span class=normal><a href=#__codelineno-2-18>18</a></span>
-<span class=normal><a href=#__codelineno-2-19>19</a></span>
-<span class=normal><a href=#__codelineno-2-20>20</a></span>
-<span class=normal><a href=#__codelineno-2-21>21</a></span>
-<span class=normal><a href=#__codelineno-2-22>22</a></span>
-<span class=normal><a href=#__codelineno-2-23>23</a></span>
-<span class=normal><a href=#__codelineno-2-24>24</a></span>
-<span class=normal><a href=#__codelineno-2-25>25</a></span>
-<span class=normal><a href=#__codelineno-2-26>26</a></span>
-<span class=normal><a href=#__codelineno-2-27>27</a></span>
-<span class=normal><a href=#__codelineno-2-28>28</a></span>
-<span class=normal><a href=#__codelineno-2-29>29</a></span>
-<span class=normal><a href=#__codelineno-2-30>30</a></span>
-<span class=normal><a href=#__codelineno-2-31>31</a></span>
-<span class=normal><a href=#__codelineno-2-32>32</a></span>
-<span class=normal><a href=#__codelineno-2-33>33</a></span>
-<span class=normal><a href=#__codelineno-2-34>34</a></span>
-<span class=normal><a href=#__codelineno-2-35>35</a></span>
-<span class=normal><a href=#__codelineno-2-36>36</a></span>
-<span class=normal><a href=#__codelineno-2-37>37</a></span>
-<span class=normal><a href=#__codelineno-2-38>38</a></span>
-<span class=normal><a href=#__codelineno-2-39>39</a></span>
-<span class=normal><a href=#__codelineno-2-40>40</a></span></pre></div></td><td class=code><div><pre><span></span><code><span id=__span-2-1><a id=__codelineno-2-1 name=__codelineno-2-1></a><span class=c1># import required libraries</span>
-</span><span id=__span-2-2><a id=__codelineno-2-2 name=__codelineno-2-2></a><span class=kn>from</span><span class=w> </span><span class=nn>vidgear.gears</span><span class=w> </span><span class=kn>import</span> <span class=n>CamGear</span>
-</span><span id=__span-2-3><a id=__codelineno-2-3 name=__codelineno-2-3></a><span class=kn>import</span><span class=w> </span><span class=nn>cv2</span>
-</span><span id=__span-2-4><a id=__codelineno-2-4 name=__codelineno-2-4></a>
-</span><span id=__span-2-5><a id=__codelineno-2-5 name=__codelineno-2-5></a><span class=c1># set desired quality as 480p</span>
-</span><span id=__span-2-6><a id=__codelineno-2-6 name=__codelineno-2-6></a><span class=hll><span class=n>options</span> <span class=o>=</span> <span class=p>{</span><span class=s2>"STREAM_RESOLUTION"</span><span class=p>:</span> <span class=s2>"480p"</span><span class=p>}</span>
-</span></span><span id=__span-2-7><a id=__codelineno-2-7 name=__codelineno-2-7></a>
-</span><span id=__span-2-8><a id=__codelineno-2-8 name=__codelineno-2-8></a><span class=c1># Add PeerTube stream URL as source and enable Stream Mode</span>
-</span><span id=__span-2-9><a id=__codelineno-2-9 name=__codelineno-2-9></a><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span>
-</span><span id=__span-2-10><a id=__codelineno-2-10 name=__codelineno-2-10></a><span class=hll>    <span class=n>source</span><span class=o>=</span><span class=s2>"https://peertube.tv/w/q4GM7HcfUnqeBAj3urTUCv"</span><span class=p>,</span>
-</span></span><span id=__span-2-11><a id=__codelineno-2-11 name=__codelineno-2-11></a><span class=hll>    <span class=n>stream_mode</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span>
-</span></span><span id=__span-2-12><a id=__codelineno-2-12 name=__codelineno-2-12></a>    <span class=n>logging</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span>
-</span><span id=__span-2-13><a id=__codelineno-2-13 name=__codelineno-2-13></a>    <span class=o>**</span><span class=n>options</span>
-</span><span id=__span-2-14><a id=__codelineno-2-14 name=__codelineno-2-14></a><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
-</span><span id=__span-2-15><a id=__codelineno-2-15 name=__codelineno-2-15></a>
-</span><span id=__span-2-16><a id=__codelineno-2-16 name=__codelineno-2-16></a><span class=c1># loop over</span>
-</span><span id=__span-2-17><a id=__codelineno-2-17 name=__codelineno-2-17></a><span class=k>while</span> <span class=kc>True</span><span class=p>:</span>
-</span><span id=__span-2-18><a id=__codelineno-2-18 name=__codelineno-2-18></a>
-</span><span id=__span-2-19><a id=__codelineno-2-19 name=__codelineno-2-19></a>    <span class=c1># read frames from stream</span>
-</span><span id=__span-2-20><a id=__codelineno-2-20 name=__codelineno-2-20></a>    <span class=n>frame</span> <span class=o>=</span> <span class=n>stream</span><span class=o>.</span><span class=n>read</span><span class=p>()</span>
-</span><span id=__span-2-21><a id=__codelineno-2-21 name=__codelineno-2-21></a>
-</span><span id=__span-2-22><a id=__codelineno-2-22 name=__codelineno-2-22></a>    <span class=c1># check for frame if Nonetype</span>
-</span><span id=__span-2-23><a id=__codelineno-2-23 name=__codelineno-2-23></a>    <span class=k>if</span> <span class=n>frame</span> <span class=ow>is</span> <span class=kc>None</span><span class=p>:</span>
-</span><span id=__span-2-24><a id=__codelineno-2-24 name=__codelineno-2-24></a>        <span class=k>break</span>
-</span><span id=__span-2-25><a id=__codelineno-2-25 name=__codelineno-2-25></a>
-</span><span id=__span-2-26><a id=__codelineno-2-26 name=__codelineno-2-26></a>    <span class=c1># {do something with the frame here}</span>
-</span><span id=__span-2-27><a id=__codelineno-2-27 name=__codelineno-2-27></a>
-</span><span id=__span-2-28><a id=__codelineno-2-28 name=__codelineno-2-28></a>    <span class=c1># Show output window</span>
-</span><span id=__span-2-29><a id=__codelineno-2-29 name=__codelineno-2-29></a>    <span class=n>cv2</span><span class=o>.</span><span class=n>imshow</span><span class=p>(</span><span class=s2>"Output"</span><span class=p>,</span> <span class=n>frame</span><span class=p>)</span>
-</span><span id=__span-2-30><a id=__codelineno-2-30 name=__codelineno-2-30></a>
-</span><span id=__span-2-31><a id=__codelineno-2-31 name=__codelineno-2-31></a>    <span class=c1># check for 'q' key if pressed</span>
-</span><span id=__span-2-32><a id=__codelineno-2-32 name=__codelineno-2-32></a>    <span class=n>key</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>waitKey</span><span class=p>(</span><span class=mi>1</span><span class=p>)</span> <span class=o>&amp;</span> <span class=mh>0xFF</span>
-</span><span id=__span-2-33><a id=__codelineno-2-33 name=__codelineno-2-33></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"q"</span><span class=p>):</span>
-</span><span id=__span-2-34><a id=__codelineno-2-34 name=__codelineno-2-34></a>        <span class=k>break</span>
-</span><span id=__span-2-35><a id=__codelineno-2-35 name=__codelineno-2-35></a>
-</span><span id=__span-2-36><a id=__codelineno-2-36 name=__codelineno-2-36></a><span class=c1># close output window</span>
-</span><span id=__span-2-37><a id=__codelineno-2-37 name=__codelineno-2-37></a><span class=n>cv2</span><span class=o>.</span><span class=n>destroyAllWindows</span><span class=p>()</span>
-</span><span id=__span-2-38><a id=__codelineno-2-38 name=__codelineno-2-38></a>
-</span><span id=__span-2-39><a id=__codelineno-2-39 name=__codelineno-2-39></a><span class=c1># safely close video stream</span>
-</span><span id=__span-2-40><a id=__codelineno-2-40 name=__codelineno-2-40></a><span class=n>stream</span><span class=o>.</span><span class=n>stop</span><span class=p>()</span>
-</span></code></pre></div></td></tr></table></div> </div> <div class=tabbed-block> <div class="admonition warning"> <p class=admonition-title>If Twitch user is offline, CamGear will throw ValueError.</p> </div> <div class="language-python highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-3-1> 1</a></span>
+</span></code></pre></div></td></tr></table></div> </div> <div class=tabbed-block> <details class=new> <summary>New in v0.3.9</summary> <p><code>with CamGear(...) as stream:</code> context manager support was added in <code>v0.3.9</code>. It calls <code>start()</code> on entering and <code>stop()</code> on leaving the block, even on errors.</p> </details> <div class="language-python highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-1-1> 1</a></span>
+<span class=normal><a href=#__codelineno-1-2> 2</a></span>
+<span class=normal><a href=#__codelineno-1-3> 3</a></span>
+<span class=normal><a href=#__codelineno-1-4> 4</a></span>
+<span class=normal><a href=#__codelineno-1-5> 5</a></span>
+<span class=normal><a href=#__codelineno-1-6> 6</a></span>
+<span class=normal><a href=#__codelineno-1-7> 7</a></span>
+<span class=normal><a href=#__codelineno-1-8> 8</a></span>
+<span class=normal><a href=#__codelineno-1-9> 9</a></span>
+<span class=normal><a href=#__codelineno-1-10>10</a></span>
+<span class=normal><a href=#__codelineno-1-11>11</a></span>
+<span class=normal><a href=#__codelineno-1-12>12</a></span>
+<span class=normal><a href=#__codelineno-1-13>13</a></span>
+<span class=normal><a href=#__codelineno-1-14>14</a></span>
+<span class=normal><a href=#__codelineno-1-15>15</a></span>
+<span class=normal><a href=#__codelineno-1-16>16</a></span>
+<span class=normal><a href=#__codelineno-1-17>17</a></span>
+<span class=normal><a href=#__codelineno-1-18>18</a></span>
+<span class=normal><a href=#__codelineno-1-19>19</a></span>
+<span class=normal><a href=#__codelineno-1-20>20</a></span>
+<span class=normal><a href=#__codelineno-1-21>21</a></span>
+<span class=normal><a href=#__codelineno-1-22>22</a></span>
+<span class=normal><a href=#__codelineno-1-23>23</a></span>
+<span class=normal><a href=#__codelineno-1-24>24</a></span>
+<span class=normal><a href=#__codelineno-1-25>25</a></span>
+<span class=normal><a href=#__codelineno-1-26>26</a></span>
+<span class=normal><a href=#__codelineno-1-27>27</a></span>
+<span class=normal><a href=#__codelineno-1-28>28</a></span>
+<span class=normal><a href=#__codelineno-1-29>29</a></span>
+<span class=normal><a href=#__codelineno-1-30>30</a></span>
+<span class=normal><a href=#__codelineno-1-31>31</a></span></pre></div></td><td class=code><div><pre><span></span><code><span id=__span-1-1><a id=__codelineno-1-1 name=__codelineno-1-1></a><span class=c1># import required libraries</span>
+</span><span id=__span-1-2><a id=__codelineno-1-2 name=__codelineno-1-2></a><span class=kn>from</span><span class=w> </span><span class=nn>vidgear.gears</span><span class=w> </span><span class=kn>import</span> <span class=n>CamGear</span>
+</span><span id=__span-1-3><a id=__codelineno-1-3 name=__codelineno-1-3></a><span class=kn>import</span><span class=w> </span><span class=nn>cv2</span>
+</span><span id=__span-1-4><a id=__codelineno-1-4 name=__codelineno-1-4></a>
+</span><span id=__span-1-5><a id=__codelineno-1-5 name=__codelineno-1-5></a><span class=c1># open any valid video stream(for e.g `myvideo.mp4` file)</span>
+</span><span id=__span-1-6><a id=__codelineno-1-6 name=__codelineno-1-6></a><span class=hll><span class=k>with</span> <span class=n>CamGear</span><span class=p>(</span><span class=n>source</span><span class=o>=</span><span class=s2>"myvideo.mp4"</span><span class=p>)</span> <span class=k>as</span> <span class=n>stream</span><span class=p>:</span>
+</span></span><span id=__span-1-7><a id=__codelineno-1-7 name=__codelineno-1-7></a>
+</span><span id=__span-1-8><a id=__codelineno-1-8 name=__codelineno-1-8></a>    <span class=c1># loop over</span>
+</span><span id=__span-1-9><a id=__codelineno-1-9 name=__codelineno-1-9></a>    <span class=k>while</span> <span class=kc>True</span><span class=p>:</span>
+</span><span id=__span-1-10><a id=__codelineno-1-10 name=__codelineno-1-10></a>
+</span><span id=__span-1-11><a id=__codelineno-1-11 name=__codelineno-1-11></a>        <span class=c1># read frames from stream</span>
+</span><span id=__span-1-12><a id=__codelineno-1-12 name=__codelineno-1-12></a>        <span class=n>frame</span> <span class=o>=</span> <span class=n>stream</span><span class=o>.</span><span class=n>read</span><span class=p>()</span>
+</span><span id=__span-1-13><a id=__codelineno-1-13 name=__codelineno-1-13></a>
+</span><span id=__span-1-14><a id=__codelineno-1-14 name=__codelineno-1-14></a>        <span class=c1># check for frame if Nonetype</span>
+</span><span id=__span-1-15><a id=__codelineno-1-15 name=__codelineno-1-15></a>        <span class=k>if</span> <span class=n>frame</span> <span class=ow>is</span> <span class=kc>None</span><span class=p>:</span>
+</span><span id=__span-1-16><a id=__codelineno-1-16 name=__codelineno-1-16></a>            <span class=k>break</span>
+</span><span id=__span-1-17><a id=__codelineno-1-17 name=__codelineno-1-17></a>
+</span><span id=__span-1-18><a id=__codelineno-1-18 name=__codelineno-1-18></a>        <span class=c1># {do something with the frame here}</span>
+</span><span id=__span-1-19><a id=__codelineno-1-19 name=__codelineno-1-19></a>
+</span><span id=__span-1-20><a id=__codelineno-1-20 name=__codelineno-1-20></a>        <span class=c1># Show output window</span>
+</span><span id=__span-1-21><a id=__codelineno-1-21 name=__codelineno-1-21></a>        <span class=n>cv2</span><span class=o>.</span><span class=n>imshow</span><span class=p>(</span><span class=s2>"Output"</span><span class=p>,</span> <span class=n>frame</span><span class=p>)</span>
+</span><span id=__span-1-22><a id=__codelineno-1-22 name=__codelineno-1-22></a>
+</span><span id=__span-1-23><a id=__codelineno-1-23 name=__codelineno-1-23></a>        <span class=c1># check for 'q' key if pressed</span>
+</span><span id=__span-1-24><a id=__codelineno-1-24 name=__codelineno-1-24></a>        <span class=n>key</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>waitKey</span><span class=p>(</span><span class=mi>1</span><span class=p>)</span> <span class=o>&amp;</span> <span class=mh>0xFF</span>
+</span><span id=__span-1-25><a id=__codelineno-1-25 name=__codelineno-1-25></a>        <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"q"</span><span class=p>):</span>
+</span><span id=__span-1-26><a id=__codelineno-1-26 name=__codelineno-1-26></a>            <span class=k>break</span>
+</span><span id=__span-1-27><a id=__codelineno-1-27 name=__codelineno-1-27></a>
+</span><span id=__span-1-28><a id=__codelineno-1-28 name=__codelineno-1-28></a><span class=c1># close output window</span>
+</span><span id=__span-1-29><a id=__codelineno-1-29 name=__codelineno-1-29></a><span class=n>cv2</span><span class=o>.</span><span class=n>destroyAllWindows</span><span class=p>()</span>
+</span><span id=__span-1-30><a id=__codelineno-1-30 name=__codelineno-1-30></a>
+</span><span id=__span-1-31><a id=__codelineno-1-31 name=__codelineno-1-31></a><span class=c1># stream is safely closed on leaving `with` block</span>
+</span></code></pre></div></td></tr></table></div> </div> </div> </div> <p>  </p> <h2 id=using-camgear-with-streaming-websites>Using Camgear with Streaming Websites<a class=headerlink href=#using-camgear-with-streaming-websites title="Permanent link">¶</a></h2> <p>CamGear internally implements <a href><code>yt_dlp</code></a> backend class for seamlessly pipelining live video-frames and metadata from various streaming services like <a href=https://www.twitch.tv/>Twitch</a>, <a href=https://vimeo.com/>Vimeo</a>, <a href=https://peertube.tv/>PeerTube</a>, and <a href=https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md#supported-sites>many more ➶</a>. All you have to do is to provide the desired Video's URL to its <code>source</code> parameter, and enable its <a href=../params/#stream_mode><code>stream_mode</code></a> parameter. </p> <p>The complete usage example for Dailymotion and Twitch URLs are as follows:</p> <details class=bug> <summary>Bug in OpenCV's FFmpeg</summary> <p>To workaround a <a href=https://github.com/abhiTronix/vidgear/issues/133#issuecomment-638263225><strong>FFmpeg bug</strong></a> that causes video to freeze frequently in OpenCV, It is advised to always use <a href=../params/#backend>GStreamer backend</a> for Livestream videos.</p> <p><strong>Checkout <a href=../../../help/camgear_faqs/#how-to-compile-opencv-with-gstreamer-support>this FAQ ➶</a> for compiling OpenCV with GStreamer support.</strong></p> <div class="admonition failure"> <p class=admonition-title>Not all resolutions are supported with GStreamer Backend. See issue <a class="magiclink magiclink-github magiclink-issue" href=https://github.com/abhiTronix/vidgear/issues/244 title="GitHub Issue: abhiTronix/vidgear #244">#244</a></p> </div> </details> <details class=info open=open> <summary>Exclusive CamGear Attributes for <code>yt_dlp</code> backend</summary> <p>CamGear also provides exclusive attributes: </p> <ul> <li><code>STREAM_RESOLUTION</code> <em>(for specifying stream resolution)</em></li> <li><code>STREAM_PARAMS</code> <em>(for specifying <code>yt_dlp</code> parameters)</em> </li> </ul> <p>with its <a href=../params/#options><code>options</code></a> dictionary parameter. <strong>More information can be found <a href=../advanced/source_params/#exclusive-camgear-attributes>here ➶</a></strong></p> </details> <details class=note> <summary>Supported Streaming Websites</summary> <p>The list of all supported Streaming Websites URLs can be found <a href=https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md#supported-sites>here ➶</a></p> </details> <details class=tip> <summary>Accessing Stream's Metadata <span aria-hidden=true class=twemoji><svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24"><path d="M4 12V9c0 2.2 3.6 4 8 4s8-1.8 8-4v3c0 .5-.2.9-.5 1.4-.8-.3-1.6-.4-2.5-.4-2.5 0-4.9 1.1-6.4 2.9C6.8 15.6 4 14 4 12m8-1c4.4 0 8-1.8 8-4s-3.6-4-8-4-8 1.8-8 4 3.6 4 8 4m-2.9 8.7-.3-.7.3-.7c.1-.2.2-.3.2-.5-3.1-.6-5.3-2-5.3-3.8v3c0 1.8 2.4 3.3 5.7 3.8-.2-.3-.4-.7-.6-1.1M17 18c-.6 0-1 .4-1 1s.4 1 1 1 1-.4 1-1-.4-1-1-1m6 1c-.9 2.3-3.3 4-6 4s-5.1-1.7-6-4c.9-2.3 3.3-4 6-4s5.1 1.7 6 4m-3.5 0c0-1.4-1.1-2.5-2.5-2.5s-2.5 1.1-2.5 2.5 1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5"/></svg></span></summary> <p>CamGear now provides <code>ytv_metadata</code> global parameter for accessing given Video's metadata as JSON Object. It can used as follows:</p> <details class=new> <summary>New in v0.2.4</summary> <p><code>ytv_metadata</code> global parameter was added in <code>v0.2.4</code>.</p> </details> <div class="language-python highlight"><pre><span></span><code><span id=__span-2-1><a id=__codelineno-2-1 name=__codelineno-2-1 href=#__codelineno-2-1></a><span class=c1># import required libraries</span>
+</span><span id=__span-2-2><a id=__codelineno-2-2 name=__codelineno-2-2 href=#__codelineno-2-2></a><span class=kn>from</span><span class=w> </span><span class=nn>vidgear.gears</span><span class=w> </span><span class=kn>import</span> <span class=n>CamGear</span>
+</span><span id=__span-2-3><a id=__codelineno-2-3 name=__codelineno-2-3 href=#__codelineno-2-3></a>
+</span><span id=__span-2-4><a id=__codelineno-2-4 name=__codelineno-2-4 href=#__codelineno-2-4></a><span class=c1># Add YouTube Video URL as input source (for e.g https://peertube.tv/w/q4GM7HcfUnqeBAj3urTUCv)</span>
+</span><span id=__span-2-5><a id=__codelineno-2-5 name=__codelineno-2-5 href=#__codelineno-2-5></a><span class=c1># and enable Stream Mode (`stream_mode = True`)</span>
+</span><span id=__span-2-6><a id=__codelineno-2-6 name=__codelineno-2-6 href=#__codelineno-2-6></a><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span>
+</span><span id=__span-2-7><a id=__codelineno-2-7 name=__codelineno-2-7 href=#__codelineno-2-7></a>    <span class=n>source</span><span class=o>=</span><span class=s2>"https://peertube.tv/w/q4GM7HcfUnqeBAj3urTUCv"</span><span class=p>,</span> <span class=n>stream_mode</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=n>logging</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=o>**</span><span class=n>options</span>
+</span><span id=__span-2-8><a id=__codelineno-2-8 name=__codelineno-2-8 href=#__codelineno-2-8></a><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
+</span><span id=__span-2-9><a id=__codelineno-2-9 name=__codelineno-2-9 href=#__codelineno-2-9></a>
+</span><span id=__span-2-10><a id=__codelineno-2-10 name=__codelineno-2-10 href=#__codelineno-2-10></a><span class=c1># get Video's metadata as JSON object</span>
+</span><span id=__span-2-11><a id=__codelineno-2-11 name=__codelineno-2-11 href=#__codelineno-2-11></a><span class=n>video_metadata</span> <span class=o>=</span>  <span class=n>stream</span><span class=o>.</span><span class=n>ytv_metadata</span>
+</span><span id=__span-2-12><a id=__codelineno-2-12 name=__codelineno-2-12 href=#__codelineno-2-12></a>
+</span><span id=__span-2-13><a id=__codelineno-2-13 name=__codelineno-2-13 href=#__codelineno-2-13></a><span class=c1># print all available keys</span>
+</span><span id=__span-2-14><a id=__codelineno-2-14 name=__codelineno-2-14 href=#__codelineno-2-14></a><span class=nb>print</span><span class=p>(</span><span class=n>video_metadata</span><span class=o>.</span><span class=n>keys</span><span class=p>())</span>
+</span><span id=__span-2-15><a id=__codelineno-2-15 name=__codelineno-2-15 href=#__codelineno-2-15></a>
+</span><span id=__span-2-16><a id=__codelineno-2-16 name=__codelineno-2-16 href=#__codelineno-2-16></a><span class=c1># get data like `title`</span>
+</span><span id=__span-2-17><a id=__codelineno-2-17 name=__codelineno-2-17 href=#__codelineno-2-17></a><span class=nb>print</span><span class=p>(</span><span class=n>video_metadata</span><span class=p>[</span><span class=s2>"title"</span><span class=p>])</span>
+</span></code></pre></div> </details> <div class="tabbed-set tabbed-alternate" data-tabs=2:2><input checked=checked id=__tabbed_2_1 name=__tabbed_2 type=radio><input id=__tabbed_2_2 name=__tabbed_2 type=radio><div class=tabbed-labels><label for=__tabbed_2_1>PeerTube <span aria-hidden=true class=twemoji><svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24"><title>PeerTube</title><path d="M12 6.545v10.91L20.727 12M3.273 12v12L12 17.455M3.273 0v12L12 6.545"/></svg></span></label><label for=__tabbed_2_2>Twitch <span aria-hidden=true class=twemoji><svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill=currentColor d="M359.4 103.5h-38.6v109.7h38.6zm-106.2-.5h-38.6v109.8h38.6zM89 0-7.5 91.4v329.2h115.8V512l96.5-91.4h77.3L455.9 256V0zm328.3 237.8-77.2 73.1h-77.2l-67.6 64v-64h-86.9V36.6h308.9z"/></svg></span></label></div> <div class=tabbed-content> <div class=tabbed-block> <div class="language-python highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-3-1> 1</a></span>
 <span class=normal><a href=#__codelineno-3-2> 2</a></span>
 <span class=normal><a href=#__codelineno-3-3> 3</a></span>
 <span class=normal><a href=#__codelineno-3-4> 4</a></span>
@@ -216,141 +198,147 @@ limitations under the License.
 <span class=normal><a href=#__codelineno-3-37>37</a></span>
 <span class=normal><a href=#__codelineno-3-38>38</a></span>
 <span class=normal><a href=#__codelineno-3-39>39</a></span>
-<span class=normal><a href=#__codelineno-3-40>40</a></span>
-<span class=normal><a href=#__codelineno-3-41>41</a></span>
-<span class=normal><a href=#__codelineno-3-42>42</a></span></pre></div></td><td class=code><div><pre><span></span><code><span id=__span-3-1><a id=__codelineno-3-1 name=__codelineno-3-1></a><span class=c1># import required libraries</span>
+<span class=normal><a href=#__codelineno-3-40>40</a></span></pre></div></td><td class=code><div><pre><span></span><code><span id=__span-3-1><a id=__codelineno-3-1 name=__codelineno-3-1></a><span class=c1># import required libraries</span>
 </span><span id=__span-3-2><a id=__codelineno-3-2 name=__codelineno-3-2></a><span class=kn>from</span><span class=w> </span><span class=nn>vidgear.gears</span><span class=w> </span><span class=kn>import</span> <span class=n>CamGear</span>
 </span><span id=__span-3-3><a id=__codelineno-3-3 name=__codelineno-3-3></a><span class=kn>import</span><span class=w> </span><span class=nn>cv2</span>
 </span><span id=__span-3-4><a id=__codelineno-3-4 name=__codelineno-3-4></a>
-</span><span id=__span-3-5><a id=__codelineno-3-5 name=__codelineno-3-5></a><span class=c1># set desired quality as 720p</span>
-</span><span id=__span-3-6><a id=__codelineno-3-6 name=__codelineno-3-6></a><span class=n>options</span> <span class=o>=</span> <span class=p>{</span><span class=s2>"STREAM_RESOLUTION"</span><span class=p>:</span> <span class=s2>"720p"</span><span class=p>}</span>
-</span><span id=__span-3-7><a id=__codelineno-3-7 name=__codelineno-3-7></a>
-</span><span id=__span-3-8><a id=__codelineno-3-8 name=__codelineno-3-8></a><span class=c1># Add any desire Video URL as input source</span>
-</span><span id=__span-3-9><a id=__codelineno-3-9 name=__codelineno-3-9></a><span class=c1># for e.g hhttps://www.twitch.tv/shroud</span>
-</span><span id=__span-3-10><a id=__codelineno-3-10 name=__codelineno-3-10></a><span class=c1># and enable Stream Mode (`stream_mode = True`)</span>
-</span><span id=__span-3-11><a id=__codelineno-3-11 name=__codelineno-3-11></a><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span>
-</span><span id=__span-3-12><a id=__codelineno-3-12 name=__codelineno-3-12></a><span class=hll>    <span class=n>source</span><span class=o>=</span><span class=s2>"https://www.twitch.tv/shroud"</span><span class=p>,</span>
-</span></span><span id=__span-3-13><a id=__codelineno-3-13 name=__codelineno-3-13></a><span class=hll>    <span class=n>stream_mode</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span>
-</span></span><span id=__span-3-14><a id=__codelineno-3-14 name=__codelineno-3-14></a>    <span class=n>logging</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span>
-</span><span id=__span-3-15><a id=__codelineno-3-15 name=__codelineno-3-15></a>    <span class=o>**</span><span class=n>options</span>
-</span><span id=__span-3-16><a id=__codelineno-3-16 name=__codelineno-3-16></a><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
-</span><span id=__span-3-17><a id=__codelineno-3-17 name=__codelineno-3-17></a>
-</span><span id=__span-3-18><a id=__codelineno-3-18 name=__codelineno-3-18></a><span class=c1># loop over</span>
-</span><span id=__span-3-19><a id=__codelineno-3-19 name=__codelineno-3-19></a><span class=k>while</span> <span class=kc>True</span><span class=p>:</span>
-</span><span id=__span-3-20><a id=__codelineno-3-20 name=__codelineno-3-20></a>
-</span><span id=__span-3-21><a id=__codelineno-3-21 name=__codelineno-3-21></a>    <span class=c1># read frames from stream</span>
-</span><span id=__span-3-22><a id=__codelineno-3-22 name=__codelineno-3-22></a>    <span class=n>frame</span> <span class=o>=</span> <span class=n>stream</span><span class=o>.</span><span class=n>read</span><span class=p>()</span>
-</span><span id=__span-3-23><a id=__codelineno-3-23 name=__codelineno-3-23></a>
-</span><span id=__span-3-24><a id=__codelineno-3-24 name=__codelineno-3-24></a>    <span class=c1># check for frame if Nonetype</span>
-</span><span id=__span-3-25><a id=__codelineno-3-25 name=__codelineno-3-25></a>    <span class=k>if</span> <span class=n>frame</span> <span class=ow>is</span> <span class=kc>None</span><span class=p>:</span>
-</span><span id=__span-3-26><a id=__codelineno-3-26 name=__codelineno-3-26></a>        <span class=k>break</span>
+</span><span id=__span-3-5><a id=__codelineno-3-5 name=__codelineno-3-5></a><span class=c1># set desired quality as 480p</span>
+</span><span id=__span-3-6><a id=__codelineno-3-6 name=__codelineno-3-6></a><span class=hll><span class=n>options</span> <span class=o>=</span> <span class=p>{</span><span class=s2>"STREAM_RESOLUTION"</span><span class=p>:</span> <span class=s2>"480p"</span><span class=p>}</span>
+</span></span><span id=__span-3-7><a id=__codelineno-3-7 name=__codelineno-3-7></a>
+</span><span id=__span-3-8><a id=__codelineno-3-8 name=__codelineno-3-8></a><span class=c1># Add PeerTube stream URL as source and enable Stream Mode</span>
+</span><span id=__span-3-9><a id=__codelineno-3-9 name=__codelineno-3-9></a><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span>
+</span><span id=__span-3-10><a id=__codelineno-3-10 name=__codelineno-3-10></a><span class=hll>    <span class=n>source</span><span class=o>=</span><span class=s2>"https://peertube.tv/w/q4GM7HcfUnqeBAj3urTUCv"</span><span class=p>,</span>
+</span></span><span id=__span-3-11><a id=__codelineno-3-11 name=__codelineno-3-11></a><span class=hll>    <span class=n>stream_mode</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span>
+</span></span><span id=__span-3-12><a id=__codelineno-3-12 name=__codelineno-3-12></a>    <span class=n>logging</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span>
+</span><span id=__span-3-13><a id=__codelineno-3-13 name=__codelineno-3-13></a>    <span class=o>**</span><span class=n>options</span>
+</span><span id=__span-3-14><a id=__codelineno-3-14 name=__codelineno-3-14></a><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
+</span><span id=__span-3-15><a id=__codelineno-3-15 name=__codelineno-3-15></a>
+</span><span id=__span-3-16><a id=__codelineno-3-16 name=__codelineno-3-16></a><span class=c1># loop over</span>
+</span><span id=__span-3-17><a id=__codelineno-3-17 name=__codelineno-3-17></a><span class=k>while</span> <span class=kc>True</span><span class=p>:</span>
+</span><span id=__span-3-18><a id=__codelineno-3-18 name=__codelineno-3-18></a>
+</span><span id=__span-3-19><a id=__codelineno-3-19 name=__codelineno-3-19></a>    <span class=c1># read frames from stream</span>
+</span><span id=__span-3-20><a id=__codelineno-3-20 name=__codelineno-3-20></a>    <span class=n>frame</span> <span class=o>=</span> <span class=n>stream</span><span class=o>.</span><span class=n>read</span><span class=p>()</span>
+</span><span id=__span-3-21><a id=__codelineno-3-21 name=__codelineno-3-21></a>
+</span><span id=__span-3-22><a id=__codelineno-3-22 name=__codelineno-3-22></a>    <span class=c1># check for frame if Nonetype</span>
+</span><span id=__span-3-23><a id=__codelineno-3-23 name=__codelineno-3-23></a>    <span class=k>if</span> <span class=n>frame</span> <span class=ow>is</span> <span class=kc>None</span><span class=p>:</span>
+</span><span id=__span-3-24><a id=__codelineno-3-24 name=__codelineno-3-24></a>        <span class=k>break</span>
+</span><span id=__span-3-25><a id=__codelineno-3-25 name=__codelineno-3-25></a>
+</span><span id=__span-3-26><a id=__codelineno-3-26 name=__codelineno-3-26></a>    <span class=c1># {do something with the frame here}</span>
 </span><span id=__span-3-27><a id=__codelineno-3-27 name=__codelineno-3-27></a>
-</span><span id=__span-3-28><a id=__codelineno-3-28 name=__codelineno-3-28></a>    <span class=c1># {do something with the frame here}</span>
-</span><span id=__span-3-29><a id=__codelineno-3-29 name=__codelineno-3-29></a>
-</span><span id=__span-3-30><a id=__codelineno-3-30 name=__codelineno-3-30></a>    <span class=c1># Show output window</span>
-</span><span id=__span-3-31><a id=__codelineno-3-31 name=__codelineno-3-31></a>    <span class=n>cv2</span><span class=o>.</span><span class=n>imshow</span><span class=p>(</span><span class=s2>"Output"</span><span class=p>,</span> <span class=n>frame</span><span class=p>)</span>
-</span><span id=__span-3-32><a id=__codelineno-3-32 name=__codelineno-3-32></a>
-</span><span id=__span-3-33><a id=__codelineno-3-33 name=__codelineno-3-33></a>    <span class=c1># check for 'q' key if pressed</span>
-</span><span id=__span-3-34><a id=__codelineno-3-34 name=__codelineno-3-34></a>    <span class=n>key</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>waitKey</span><span class=p>(</span><span class=mi>1</span><span class=p>)</span> <span class=o>&amp;</span> <span class=mh>0xFF</span>
-</span><span id=__span-3-35><a id=__codelineno-3-35 name=__codelineno-3-35></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"q"</span><span class=p>):</span>
-</span><span id=__span-3-36><a id=__codelineno-3-36 name=__codelineno-3-36></a>        <span class=k>break</span>
-</span><span id=__span-3-37><a id=__codelineno-3-37 name=__codelineno-3-37></a>
-</span><span id=__span-3-38><a id=__codelineno-3-38 name=__codelineno-3-38></a><span class=c1># close output window</span>
-</span><span id=__span-3-39><a id=__codelineno-3-39 name=__codelineno-3-39></a><span class=n>cv2</span><span class=o>.</span><span class=n>destroyAllWindows</span><span class=p>()</span>
-</span><span id=__span-3-40><a id=__codelineno-3-40 name=__codelineno-3-40></a>
-</span><span id=__span-3-41><a id=__codelineno-3-41 name=__codelineno-3-41></a><span class=c1># safely close video stream</span>
-</span><span id=__span-3-42><a id=__codelineno-3-42 name=__codelineno-3-42></a><span class=n>stream</span><span class=o>.</span><span class=n>stop</span><span class=p>()</span>
-</span></code></pre></div></td></tr></table></div> </div> </div> </div> <p>  </p> <h2 id=using-camgear-with-youtube-videos>Using Camgear with Youtube Videos<a class=headerlink href=#using-camgear-with-youtube-videos title="Permanent link">¶</a></h2> <p>CamGear API also provides out-of-the-box support for pipelining live video-frames and metadata from <strong><span aria-hidden=true class=twemoji><svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill=currentColor d="M549.7 124.1c-6.2-23.7-24.8-42.3-48.3-48.6C458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5c-23.5 6.3-42 24.9-48.3 48.6C15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8C117.3 448 288.1 448 288.1 448s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6V175.2l142.7 81.2z"/></svg></span> YouTube (Livestream + Normal) Videos</strong>. </p> <div class="admonition failure"> <p class=admonition-title>YouTube Playlists <span aria-hidden=true class=twemoji><svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24"><path d="M20 8H4V6h16zm-2-6H6v2h12zm4 10v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2m-6 4-6-3.27v6.53z"/></svg></span> are not supported yet.</p> </div> <p>The complete usage example is as follows:</p> <details class=bug> <summary>Bug in OpenCV's FFmpeg</summary> <p>To workaround a <a href=https://github.com/abhiTronix/vidgear/issues/133#issuecomment-638263225><strong>FFmpeg bug</strong></a> that causes video to freeze frequently in OpenCV, It is advised to always use <a href=../params/#backend>GStreamer backend</a> for Livestream videos.</p> <p><strong>Checkout <a href=../../../help/camgear_faqs/#how-to-compile-opencv-with-gstreamer-support>this FAQ ➶</a> for compiling OpenCV with GStreamer support.</strong></p> <div class="admonition failure"> <p class=admonition-title>Not all resolutions are supported with GStreamer Backend. See issue <a class="magiclink magiclink-github magiclink-issue" href=https://github.com/abhiTronix/vidgear/issues/244 title="GitHub Issue: abhiTronix/vidgear #244">#244</a></p> </div> </details> <details class=info> <summary>Exclusive CamGear Attributes for <code>yt_dlp</code> backend</summary> <p>CamGear also provides exclusive attributes: </p> <ul> <li><code>STREAM_RESOLUTION</code> <em>(for specifying stream resolution)</em></li> <li><code>STREAM_PARAMS</code> <em>(for specifying <code>yt_dlp</code> parameters)</em> </li> </ul> <p>with its <a href=../params/#options><code>options</code></a> dictionary parameter. <strong>More information can be found <a href=../advanced/source_params/#exclusive-camgear-attributes>here ➶</a></strong></p> </details> <details class=tip> <summary>Accessing Stream's Metadata <span aria-hidden=true class=twemoji><svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24"><path d="M4 12V9c0 2.2 3.6 4 8 4s8-1.8 8-4v3c0 .5-.2.9-.5 1.4-.8-.3-1.6-.4-2.5-.4-2.5 0-4.9 1.1-6.4 2.9C6.8 15.6 4 14 4 12m8-1c4.4 0 8-1.8 8-4s-3.6-4-8-4-8 1.8-8 4 3.6 4 8 4m-2.9 8.7-.3-.7.3-.7c.1-.2.2-.3.2-.5-3.1-.6-5.3-2-5.3-3.8v3c0 1.8 2.4 3.3 5.7 3.8-.2-.3-.4-.7-.6-1.1M17 18c-.6 0-1 .4-1 1s.4 1 1 1 1-.4 1-1-.4-1-1-1m6 1c-.9 2.3-3.3 4-6 4s-5.1-1.7-6-4c.9-2.3 3.3-4 6-4s5.1 1.7 6 4m-3.5 0c0-1.4-1.1-2.5-2.5-2.5s-2.5 1.1-2.5 2.5 1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5"/></svg></span></summary> <p>CamGear now provides <code>ytv_metadata</code> global parameter for accessing given Video's metadata as JSON Object. It can used as follows:</p> <details class=new> <summary>New in v0.2.4</summary> <p><code>ytv_metadata</code> global parameter was added in <code>v0.2.4</code>.</p> </details> <div class="language-python highlight"><pre><span></span><code><span id=__span-4-1><a id=__codelineno-4-1 name=__codelineno-4-1 href=#__codelineno-4-1></a><span class=c1># import required libraries</span>
-</span><span id=__span-4-2><a id=__codelineno-4-2 name=__codelineno-4-2 href=#__codelineno-4-2></a><span class=kn>from</span><span class=w> </span><span class=nn>vidgear.gears</span><span class=w> </span><span class=kn>import</span> <span class=n>CamGear</span>
-</span><span id=__span-4-3><a id=__codelineno-4-3 name=__codelineno-4-3 href=#__codelineno-4-3></a>
-</span><span id=__span-4-4><a id=__codelineno-4-4 name=__codelineno-4-4 href=#__codelineno-4-4></a><span class=c1># Add YouTube Video URL as input source (for e.g https://youtu.be/QDia3e12czc)</span>
-</span><span id=__span-4-5><a id=__codelineno-4-5 name=__codelineno-4-5 href=#__codelineno-4-5></a><span class=c1># and enable Stream Mode (`stream_mode = True`)</span>
-</span><span id=__span-4-6><a id=__codelineno-4-6 name=__codelineno-4-6 href=#__codelineno-4-6></a><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span>
-</span><span id=__span-4-7><a id=__codelineno-4-7 name=__codelineno-4-7 href=#__codelineno-4-7></a>    <span class=n>source</span><span class=o>=</span><span class=s2>"https://youtu.be/QDia3e12czc"</span><span class=p>,</span> <span class=n>stream_mode</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=n>logging</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=o>**</span><span class=n>options</span>
-</span><span id=__span-4-8><a id=__codelineno-4-8 name=__codelineno-4-8 href=#__codelineno-4-8></a><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
-</span><span id=__span-4-9><a id=__codelineno-4-9 name=__codelineno-4-9 href=#__codelineno-4-9></a>
-</span><span id=__span-4-10><a id=__codelineno-4-10 name=__codelineno-4-10 href=#__codelineno-4-10></a><span class=c1># get Video's metadata as JSON object</span>
-</span><span id=__span-4-11><a id=__codelineno-4-11 name=__codelineno-4-11 href=#__codelineno-4-11></a><span class=n>video_metadata</span> <span class=o>=</span>  <span class=n>stream</span><span class=o>.</span><span class=n>ytv_metadata</span>
-</span><span id=__span-4-12><a id=__codelineno-4-12 name=__codelineno-4-12 href=#__codelineno-4-12></a>
-</span><span id=__span-4-13><a id=__codelineno-4-13 name=__codelineno-4-13 href=#__codelineno-4-13></a><span class=c1># print all available keys</span>
-</span><span id=__span-4-14><a id=__codelineno-4-14 name=__codelineno-4-14 href=#__codelineno-4-14></a><span class=nb>print</span><span class=p>(</span><span class=n>video_metadata</span><span class=o>.</span><span class=n>keys</span><span class=p>())</span>
-</span><span id=__span-4-15><a id=__codelineno-4-15 name=__codelineno-4-15 href=#__codelineno-4-15></a>
-</span><span id=__span-4-16><a id=__codelineno-4-16 name=__codelineno-4-16 href=#__codelineno-4-16></a><span class=c1># get data like `title`</span>
-</span><span id=__span-4-17><a id=__codelineno-4-17 name=__codelineno-4-17 href=#__codelineno-4-17></a><span class=nb>print</span><span class=p>(</span><span class=n>video_metadata</span><span class=p>[</span><span class=s2>"title"</span><span class=p>])</span>
-</span></code></pre></div> </details> <div class="language-python highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-5-1> 1</a></span>
-<span class=normal><a href=#__codelineno-5-2> 2</a></span>
-<span class=normal><a href=#__codelineno-5-3> 3</a></span>
-<span class=normal><a href=#__codelineno-5-4> 4</a></span>
-<span class=normal><a href=#__codelineno-5-5> 5</a></span>
-<span class=normal><a href=#__codelineno-5-6> 6</a></span>
-<span class=normal><a href=#__codelineno-5-7> 7</a></span>
-<span class=normal><a href=#__codelineno-5-8> 8</a></span>
-<span class=normal><a href=#__codelineno-5-9> 9</a></span>
-<span class=normal><a href=#__codelineno-5-10>10</a></span>
-<span class=normal><a href=#__codelineno-5-11>11</a></span>
-<span class=normal><a href=#__codelineno-5-12>12</a></span>
-<span class=normal><a href=#__codelineno-5-13>13</a></span>
-<span class=normal><a href=#__codelineno-5-14>14</a></span>
-<span class=normal><a href=#__codelineno-5-15>15</a></span>
-<span class=normal><a href=#__codelineno-5-16>16</a></span>
-<span class=normal><a href=#__codelineno-5-17>17</a></span>
-<span class=normal><a href=#__codelineno-5-18>18</a></span>
-<span class=normal><a href=#__codelineno-5-19>19</a></span>
-<span class=normal><a href=#__codelineno-5-20>20</a></span>
-<span class=normal><a href=#__codelineno-5-21>21</a></span>
-<span class=normal><a href=#__codelineno-5-22>22</a></span>
-<span class=normal><a href=#__codelineno-5-23>23</a></span>
-<span class=normal><a href=#__codelineno-5-24>24</a></span>
-<span class=normal><a href=#__codelineno-5-25>25</a></span>
-<span class=normal><a href=#__codelineno-5-26>26</a></span>
-<span class=normal><a href=#__codelineno-5-27>27</a></span>
-<span class=normal><a href=#__codelineno-5-28>28</a></span>
-<span class=normal><a href=#__codelineno-5-29>29</a></span>
-<span class=normal><a href=#__codelineno-5-30>30</a></span>
-<span class=normal><a href=#__codelineno-5-31>31</a></span>
-<span class=normal><a href=#__codelineno-5-32>32</a></span>
-<span class=normal><a href=#__codelineno-5-33>33</a></span>
-<span class=normal><a href=#__codelineno-5-34>34</a></span>
-<span class=normal><a href=#__codelineno-5-35>35</a></span>
-<span class=normal><a href=#__codelineno-5-36>36</a></span>
-<span class=normal><a href=#__codelineno-5-37>37</a></span></pre></div></td><td class=code><div><pre><span></span><code><span id=__span-5-1><a id=__codelineno-5-1 name=__codelineno-5-1></a><span class=c1># import required libraries</span>
-</span><span id=__span-5-2><a id=__codelineno-5-2 name=__codelineno-5-2></a><span class=kn>from</span><span class=w> </span><span class=nn>vidgear.gears</span><span class=w> </span><span class=kn>import</span> <span class=n>CamGear</span>
-</span><span id=__span-5-3><a id=__codelineno-5-3 name=__codelineno-5-3></a><span class=kn>import</span><span class=w> </span><span class=nn>cv2</span>
-</span><span id=__span-5-4><a id=__codelineno-5-4 name=__codelineno-5-4></a>
-</span><span id=__span-5-5><a id=__codelineno-5-5 name=__codelineno-5-5></a><span class=c1># Add YouTube Video URL as input source (for e.g https://youtu.be/QDia3e12czc)</span>
-</span><span id=__span-5-6><a id=__codelineno-5-6 name=__codelineno-5-6></a><span class=c1># and enable Stream Mode (`stream_mode = True`)</span>
-</span><span id=__span-5-7><a id=__codelineno-5-7 name=__codelineno-5-7></a><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span>
-</span><span id=__span-5-8><a id=__codelineno-5-8 name=__codelineno-5-8></a><span class=hll>    <span class=n>source</span><span class=o>=</span><span class=s2>"https://youtu.be/QDia3e12czc"</span><span class=p>,</span> 
-</span></span><span id=__span-5-9><a id=__codelineno-5-9 name=__codelineno-5-9></a><span class=hll>    <span class=n>stream_mode</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span>
-</span></span><span id=__span-5-10><a id=__codelineno-5-10 name=__codelineno-5-10></a>    <span class=n>logging</span><span class=o>=</span><span class=kc>True</span>
-</span><span id=__span-5-11><a id=__codelineno-5-11 name=__codelineno-5-11></a><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
-</span><span id=__span-5-12><a id=__codelineno-5-12 name=__codelineno-5-12></a>
-</span><span id=__span-5-13><a id=__codelineno-5-13 name=__codelineno-5-13></a><span class=c1># loop over</span>
-</span><span id=__span-5-14><a id=__codelineno-5-14 name=__codelineno-5-14></a><span class=k>while</span> <span class=kc>True</span><span class=p>:</span>
-</span><span id=__span-5-15><a id=__codelineno-5-15 name=__codelineno-5-15></a>
-</span><span id=__span-5-16><a id=__codelineno-5-16 name=__codelineno-5-16></a>    <span class=c1># read frames from stream</span>
-</span><span id=__span-5-17><a id=__codelineno-5-17 name=__codelineno-5-17></a>    <span class=n>frame</span> <span class=o>=</span> <span class=n>stream</span><span class=o>.</span><span class=n>read</span><span class=p>()</span>
-</span><span id=__span-5-18><a id=__codelineno-5-18 name=__codelineno-5-18></a>
-</span><span id=__span-5-19><a id=__codelineno-5-19 name=__codelineno-5-19></a>    <span class=c1># check for frame if Nonetype</span>
-</span><span id=__span-5-20><a id=__codelineno-5-20 name=__codelineno-5-20></a>    <span class=k>if</span> <span class=n>frame</span> <span class=ow>is</span> <span class=kc>None</span><span class=p>:</span>
-</span><span id=__span-5-21><a id=__codelineno-5-21 name=__codelineno-5-21></a>        <span class=k>break</span>
-</span><span id=__span-5-22><a id=__codelineno-5-22 name=__codelineno-5-22></a>
-</span><span id=__span-5-23><a id=__codelineno-5-23 name=__codelineno-5-23></a>    <span class=c1># {do something with the frame here}</span>
-</span><span id=__span-5-24><a id=__codelineno-5-24 name=__codelineno-5-24></a>
-</span><span id=__span-5-25><a id=__codelineno-5-25 name=__codelineno-5-25></a>    <span class=c1># Show output window</span>
-</span><span id=__span-5-26><a id=__codelineno-5-26 name=__codelineno-5-26></a>    <span class=n>cv2</span><span class=o>.</span><span class=n>imshow</span><span class=p>(</span><span class=s2>"Output"</span><span class=p>,</span> <span class=n>frame</span><span class=p>)</span>
-</span><span id=__span-5-27><a id=__codelineno-5-27 name=__codelineno-5-27></a>
-</span><span id=__span-5-28><a id=__codelineno-5-28 name=__codelineno-5-28></a>    <span class=c1># check for 'q' key if pressed</span>
-</span><span id=__span-5-29><a id=__codelineno-5-29 name=__codelineno-5-29></a>    <span class=n>key</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>waitKey</span><span class=p>(</span><span class=mi>1</span><span class=p>)</span> <span class=o>&amp;</span> <span class=mh>0xFF</span>
-</span><span id=__span-5-30><a id=__codelineno-5-30 name=__codelineno-5-30></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"q"</span><span class=p>):</span>
-</span><span id=__span-5-31><a id=__codelineno-5-31 name=__codelineno-5-31></a>        <span class=k>break</span>
-</span><span id=__span-5-32><a id=__codelineno-5-32 name=__codelineno-5-32></a>
-</span><span id=__span-5-33><a id=__codelineno-5-33 name=__codelineno-5-33></a><span class=c1># close output window</span>
-</span><span id=__span-5-34><a id=__codelineno-5-34 name=__codelineno-5-34></a><span class=n>cv2</span><span class=o>.</span><span class=n>destroyAllWindows</span><span class=p>()</span>
-</span><span id=__span-5-35><a id=__codelineno-5-35 name=__codelineno-5-35></a>
-</span><span id=__span-5-36><a id=__codelineno-5-36 name=__codelineno-5-36></a><span class=c1># safely close video stream</span>
-</span><span id=__span-5-37><a id=__codelineno-5-37 name=__codelineno-5-37></a><span class=n>stream</span><span class=o>.</span><span class=n>stop</span><span class=p>()</span>
-</span></code></pre></div></td></tr></table></div> <p>  </p> <h2 id=using-camgear-with-variable-camera-properties>Using CamGear with Variable Camera Properties<a class=headerlink href=#using-camgear-with-variable-camera-properties title="Permanent link">¶</a></h2> <p>CamGear API also flexibly support various <strong>Source Tweak Parameters</strong> available within <a href=https://docs.opencv.org/master/d4/d15/group__videoio__flags__base.html#gaeb8dd9c89c10a5c63c139bf7c4f5704d>OpenCV's VideoCapture API</a>. These tweak parameters can be used to transform input source Camera-Device properties <em>(such as its brightness, saturation, framerate, resolution, gain etc.)</em> seamlessly, and can be easily applied in CamGear API through its <code>options</code> dictionary parameter by formatting them as its attributes. </p> <p>The complete usage example is as follows:</p> <div class="admonition tip"> <p class=admonition-title>All the supported Source Tweak Parameters can be found <a href=../advanced/source_params/#source-tweak-parameters-for-camgear-api>here ➶</a></p> </div> <div class="language-python highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-6-1> 1</a></span>
+</span><span id=__span-3-28><a id=__codelineno-3-28 name=__codelineno-3-28></a>    <span class=c1># Show output window</span>
+</span><span id=__span-3-29><a id=__codelineno-3-29 name=__codelineno-3-29></a>    <span class=n>cv2</span><span class=o>.</span><span class=n>imshow</span><span class=p>(</span><span class=s2>"Output"</span><span class=p>,</span> <span class=n>frame</span><span class=p>)</span>
+</span><span id=__span-3-30><a id=__codelineno-3-30 name=__codelineno-3-30></a>
+</span><span id=__span-3-31><a id=__codelineno-3-31 name=__codelineno-3-31></a>    <span class=c1># check for 'q' key if pressed</span>
+</span><span id=__span-3-32><a id=__codelineno-3-32 name=__codelineno-3-32></a>    <span class=n>key</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>waitKey</span><span class=p>(</span><span class=mi>1</span><span class=p>)</span> <span class=o>&amp;</span> <span class=mh>0xFF</span>
+</span><span id=__span-3-33><a id=__codelineno-3-33 name=__codelineno-3-33></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"q"</span><span class=p>):</span>
+</span><span id=__span-3-34><a id=__codelineno-3-34 name=__codelineno-3-34></a>        <span class=k>break</span>
+</span><span id=__span-3-35><a id=__codelineno-3-35 name=__codelineno-3-35></a>
+</span><span id=__span-3-36><a id=__codelineno-3-36 name=__codelineno-3-36></a><span class=c1># close output window</span>
+</span><span id=__span-3-37><a id=__codelineno-3-37 name=__codelineno-3-37></a><span class=n>cv2</span><span class=o>.</span><span class=n>destroyAllWindows</span><span class=p>()</span>
+</span><span id=__span-3-38><a id=__codelineno-3-38 name=__codelineno-3-38></a>
+</span><span id=__span-3-39><a id=__codelineno-3-39 name=__codelineno-3-39></a><span class=c1># safely close video stream</span>
+</span><span id=__span-3-40><a id=__codelineno-3-40 name=__codelineno-3-40></a><span class=n>stream</span><span class=o>.</span><span class=n>stop</span><span class=p>()</span>
+</span></code></pre></div></td></tr></table></div> </div> <div class=tabbed-block> <div class="admonition warning"> <p class=admonition-title>If Twitch user is offline, CamGear will throw ValueError.</p> </div> <div class="language-python highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-4-1> 1</a></span>
+<span class=normal><a href=#__codelineno-4-2> 2</a></span>
+<span class=normal><a href=#__codelineno-4-3> 3</a></span>
+<span class=normal><a href=#__codelineno-4-4> 4</a></span>
+<span class=normal><a href=#__codelineno-4-5> 5</a></span>
+<span class=normal><a href=#__codelineno-4-6> 6</a></span>
+<span class=normal><a href=#__codelineno-4-7> 7</a></span>
+<span class=normal><a href=#__codelineno-4-8> 8</a></span>
+<span class=normal><a href=#__codelineno-4-9> 9</a></span>
+<span class=normal><a href=#__codelineno-4-10>10</a></span>
+<span class=normal><a href=#__codelineno-4-11>11</a></span>
+<span class=normal><a href=#__codelineno-4-12>12</a></span>
+<span class=normal><a href=#__codelineno-4-13>13</a></span>
+<span class=normal><a href=#__codelineno-4-14>14</a></span>
+<span class=normal><a href=#__codelineno-4-15>15</a></span>
+<span class=normal><a href=#__codelineno-4-16>16</a></span>
+<span class=normal><a href=#__codelineno-4-17>17</a></span>
+<span class=normal><a href=#__codelineno-4-18>18</a></span>
+<span class=normal><a href=#__codelineno-4-19>19</a></span>
+<span class=normal><a href=#__codelineno-4-20>20</a></span>
+<span class=normal><a href=#__codelineno-4-21>21</a></span>
+<span class=normal><a href=#__codelineno-4-22>22</a></span>
+<span class=normal><a href=#__codelineno-4-23>23</a></span>
+<span class=normal><a href=#__codelineno-4-24>24</a></span>
+<span class=normal><a href=#__codelineno-4-25>25</a></span>
+<span class=normal><a href=#__codelineno-4-26>26</a></span>
+<span class=normal><a href=#__codelineno-4-27>27</a></span>
+<span class=normal><a href=#__codelineno-4-28>28</a></span>
+<span class=normal><a href=#__codelineno-4-29>29</a></span>
+<span class=normal><a href=#__codelineno-4-30>30</a></span>
+<span class=normal><a href=#__codelineno-4-31>31</a></span>
+<span class=normal><a href=#__codelineno-4-32>32</a></span>
+<span class=normal><a href=#__codelineno-4-33>33</a></span>
+<span class=normal><a href=#__codelineno-4-34>34</a></span>
+<span class=normal><a href=#__codelineno-4-35>35</a></span>
+<span class=normal><a href=#__codelineno-4-36>36</a></span>
+<span class=normal><a href=#__codelineno-4-37>37</a></span>
+<span class=normal><a href=#__codelineno-4-38>38</a></span>
+<span class=normal><a href=#__codelineno-4-39>39</a></span>
+<span class=normal><a href=#__codelineno-4-40>40</a></span>
+<span class=normal><a href=#__codelineno-4-41>41</a></span>
+<span class=normal><a href=#__codelineno-4-42>42</a></span></pre></div></td><td class=code><div><pre><span></span><code><span id=__span-4-1><a id=__codelineno-4-1 name=__codelineno-4-1></a><span class=c1># import required libraries</span>
+</span><span id=__span-4-2><a id=__codelineno-4-2 name=__codelineno-4-2></a><span class=kn>from</span><span class=w> </span><span class=nn>vidgear.gears</span><span class=w> </span><span class=kn>import</span> <span class=n>CamGear</span>
+</span><span id=__span-4-3><a id=__codelineno-4-3 name=__codelineno-4-3></a><span class=kn>import</span><span class=w> </span><span class=nn>cv2</span>
+</span><span id=__span-4-4><a id=__codelineno-4-4 name=__codelineno-4-4></a>
+</span><span id=__span-4-5><a id=__codelineno-4-5 name=__codelineno-4-5></a><span class=c1># set desired quality as 720p</span>
+</span><span id=__span-4-6><a id=__codelineno-4-6 name=__codelineno-4-6></a><span class=n>options</span> <span class=o>=</span> <span class=p>{</span><span class=s2>"STREAM_RESOLUTION"</span><span class=p>:</span> <span class=s2>"720p"</span><span class=p>}</span>
+</span><span id=__span-4-7><a id=__codelineno-4-7 name=__codelineno-4-7></a>
+</span><span id=__span-4-8><a id=__codelineno-4-8 name=__codelineno-4-8></a><span class=c1># Add any desire Video URL as input source</span>
+</span><span id=__span-4-9><a id=__codelineno-4-9 name=__codelineno-4-9></a><span class=c1># for e.g hhttps://www.twitch.tv/shroud</span>
+</span><span id=__span-4-10><a id=__codelineno-4-10 name=__codelineno-4-10></a><span class=c1># and enable Stream Mode (`stream_mode = True`)</span>
+</span><span id=__span-4-11><a id=__codelineno-4-11 name=__codelineno-4-11></a><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span>
+</span><span id=__span-4-12><a id=__codelineno-4-12 name=__codelineno-4-12></a><span class=hll>    <span class=n>source</span><span class=o>=</span><span class=s2>"https://www.twitch.tv/shroud"</span><span class=p>,</span>
+</span></span><span id=__span-4-13><a id=__codelineno-4-13 name=__codelineno-4-13></a><span class=hll>    <span class=n>stream_mode</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span>
+</span></span><span id=__span-4-14><a id=__codelineno-4-14 name=__codelineno-4-14></a>    <span class=n>logging</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span>
+</span><span id=__span-4-15><a id=__codelineno-4-15 name=__codelineno-4-15></a>    <span class=o>**</span><span class=n>options</span>
+</span><span id=__span-4-16><a id=__codelineno-4-16 name=__codelineno-4-16></a><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
+</span><span id=__span-4-17><a id=__codelineno-4-17 name=__codelineno-4-17></a>
+</span><span id=__span-4-18><a id=__codelineno-4-18 name=__codelineno-4-18></a><span class=c1># loop over</span>
+</span><span id=__span-4-19><a id=__codelineno-4-19 name=__codelineno-4-19></a><span class=k>while</span> <span class=kc>True</span><span class=p>:</span>
+</span><span id=__span-4-20><a id=__codelineno-4-20 name=__codelineno-4-20></a>
+</span><span id=__span-4-21><a id=__codelineno-4-21 name=__codelineno-4-21></a>    <span class=c1># read frames from stream</span>
+</span><span id=__span-4-22><a id=__codelineno-4-22 name=__codelineno-4-22></a>    <span class=n>frame</span> <span class=o>=</span> <span class=n>stream</span><span class=o>.</span><span class=n>read</span><span class=p>()</span>
+</span><span id=__span-4-23><a id=__codelineno-4-23 name=__codelineno-4-23></a>
+</span><span id=__span-4-24><a id=__codelineno-4-24 name=__codelineno-4-24></a>    <span class=c1># check for frame if Nonetype</span>
+</span><span id=__span-4-25><a id=__codelineno-4-25 name=__codelineno-4-25></a>    <span class=k>if</span> <span class=n>frame</span> <span class=ow>is</span> <span class=kc>None</span><span class=p>:</span>
+</span><span id=__span-4-26><a id=__codelineno-4-26 name=__codelineno-4-26></a>        <span class=k>break</span>
+</span><span id=__span-4-27><a id=__codelineno-4-27 name=__codelineno-4-27></a>
+</span><span id=__span-4-28><a id=__codelineno-4-28 name=__codelineno-4-28></a>    <span class=c1># {do something with the frame here}</span>
+</span><span id=__span-4-29><a id=__codelineno-4-29 name=__codelineno-4-29></a>
+</span><span id=__span-4-30><a id=__codelineno-4-30 name=__codelineno-4-30></a>    <span class=c1># Show output window</span>
+</span><span id=__span-4-31><a id=__codelineno-4-31 name=__codelineno-4-31></a>    <span class=n>cv2</span><span class=o>.</span><span class=n>imshow</span><span class=p>(</span><span class=s2>"Output"</span><span class=p>,</span> <span class=n>frame</span><span class=p>)</span>
+</span><span id=__span-4-32><a id=__codelineno-4-32 name=__codelineno-4-32></a>
+</span><span id=__span-4-33><a id=__codelineno-4-33 name=__codelineno-4-33></a>    <span class=c1># check for 'q' key if pressed</span>
+</span><span id=__span-4-34><a id=__codelineno-4-34 name=__codelineno-4-34></a>    <span class=n>key</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>waitKey</span><span class=p>(</span><span class=mi>1</span><span class=p>)</span> <span class=o>&amp;</span> <span class=mh>0xFF</span>
+</span><span id=__span-4-35><a id=__codelineno-4-35 name=__codelineno-4-35></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"q"</span><span class=p>):</span>
+</span><span id=__span-4-36><a id=__codelineno-4-36 name=__codelineno-4-36></a>        <span class=k>break</span>
+</span><span id=__span-4-37><a id=__codelineno-4-37 name=__codelineno-4-37></a>
+</span><span id=__span-4-38><a id=__codelineno-4-38 name=__codelineno-4-38></a><span class=c1># close output window</span>
+</span><span id=__span-4-39><a id=__codelineno-4-39 name=__codelineno-4-39></a><span class=n>cv2</span><span class=o>.</span><span class=n>destroyAllWindows</span><span class=p>()</span>
+</span><span id=__span-4-40><a id=__codelineno-4-40 name=__codelineno-4-40></a>
+</span><span id=__span-4-41><a id=__codelineno-4-41 name=__codelineno-4-41></a><span class=c1># safely close video stream</span>
+</span><span id=__span-4-42><a id=__codelineno-4-42 name=__codelineno-4-42></a><span class=n>stream</span><span class=o>.</span><span class=n>stop</span><span class=p>()</span>
+</span></code></pre></div></td></tr></table></div> </div> </div> </div> <p>  </p> <h2 id=using-camgear-with-youtube-videos>Using Camgear with Youtube Videos<a class=headerlink href=#using-camgear-with-youtube-videos title="Permanent link">¶</a></h2> <p>CamGear API also provides out-of-the-box support for pipelining live video-frames and metadata from <strong><span aria-hidden=true class=twemoji><svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill=currentColor d="M549.7 124.1c-6.2-23.7-24.8-42.3-48.3-48.6C458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5c-23.5 6.3-42 24.9-48.3 48.6C15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8C117.3 448 288.1 448 288.1 448s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6V175.2l142.7 81.2z"/></svg></span> YouTube (Livestream + Normal) Videos</strong>. </p> <div class="admonition failure"> <p class=admonition-title>YouTube Playlists <span aria-hidden=true class=twemoji><svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24"><path d="M20 8H4V6h16zm-2-6H6v2h12zm4 10v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2m-6 4-6-3.27v6.53z"/></svg></span> are not supported yet.</p> </div> <p>The complete usage example is as follows:</p> <details class=bug> <summary>Bug in OpenCV's FFmpeg</summary> <p>To workaround a <a href=https://github.com/abhiTronix/vidgear/issues/133#issuecomment-638263225><strong>FFmpeg bug</strong></a> that causes video to freeze frequently in OpenCV, It is advised to always use <a href=../params/#backend>GStreamer backend</a> for Livestream videos.</p> <p><strong>Checkout <a href=../../../help/camgear_faqs/#how-to-compile-opencv-with-gstreamer-support>this FAQ ➶</a> for compiling OpenCV with GStreamer support.</strong></p> <div class="admonition failure"> <p class=admonition-title>Not all resolutions are supported with GStreamer Backend. See issue <a class="magiclink magiclink-github magiclink-issue" href=https://github.com/abhiTronix/vidgear/issues/244 title="GitHub Issue: abhiTronix/vidgear #244">#244</a></p> </div> </details> <details class=info> <summary>Exclusive CamGear Attributes for <code>yt_dlp</code> backend</summary> <p>CamGear also provides exclusive attributes: </p> <ul> <li><code>STREAM_RESOLUTION</code> <em>(for specifying stream resolution)</em></li> <li><code>STREAM_PARAMS</code> <em>(for specifying <code>yt_dlp</code> parameters)</em> </li> </ul> <p>with its <a href=../params/#options><code>options</code></a> dictionary parameter. <strong>More information can be found <a href=../advanced/source_params/#exclusive-camgear-attributes>here ➶</a></strong></p> </details> <details class=warning> <summary>Video codec, JavaScript runtime and resolution labels</summary> <ul> <li><strong>Codec:</strong> At equal resolution, CamGear prefers <strong>H.264</strong> streams, which every OpenCV build can decode. Resolutions that YouTube only offers as VP9/AV1 <em>(such as <code>QDia3e12czc</code> at <code>best</code>)</em> need an OpenCV build whose FFmpeg can decode them. You can change this preference with yt-dlp's <code>format_sort</code> parameter in <a href=../advanced/source_params/#exclusive-camgear-attributes><code>STREAM_PARAMS</code></a>.</li> <li><strong>JavaScript runtime:</strong> yt-dlp requires a JavaScript runtime <em>(with <code>yt-dlp-ejs</code>)</em> for full YouTube support. Install <a href=https://deno.com>Deno</a> <em>(enabled by default)</em>, or use <a href=https://nodejs.org>Node.js</a> with <code>STREAM_PARAMS={"js_runtimes": {"node": {}}}</code>. Without one, fewer streams are available.</li> <li><strong>Resolution labels:</strong> <code>STREAM_RESOLUTION</code> labels are approximate: a stream is matched by its shorter side <em>(or by its longer side for non-16:9 videos)</em> within 2%, so cropped <em>(<code>1280x718</code>)</em>, ultrawide <em>(<code>1920x800</code>)</em> and vertical <em>(<code>1080x1920</code>)</em> videos get the nearest label.</li> </ul> </details> <details class=tip> <summary>Accessing Stream's Metadata <span aria-hidden=true class=twemoji><svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24"><path d="M4 12V9c0 2.2 3.6 4 8 4s8-1.8 8-4v3c0 .5-.2.9-.5 1.4-.8-.3-1.6-.4-2.5-.4-2.5 0-4.9 1.1-6.4 2.9C6.8 15.6 4 14 4 12m8-1c4.4 0 8-1.8 8-4s-3.6-4-8-4-8 1.8-8 4 3.6 4 8 4m-2.9 8.7-.3-.7.3-.7c.1-.2.2-.3.2-.5-3.1-.6-5.3-2-5.3-3.8v3c0 1.8 2.4 3.3 5.7 3.8-.2-.3-.4-.7-.6-1.1M17 18c-.6 0-1 .4-1 1s.4 1 1 1 1-.4 1-1-.4-1-1-1m6 1c-.9 2.3-3.3 4-6 4s-5.1-1.7-6-4c.9-2.3 3.3-4 6-4s5.1 1.7 6 4m-3.5 0c0-1.4-1.1-2.5-2.5-2.5s-2.5 1.1-2.5 2.5 1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5"/></svg></span></summary> <p>CamGear now provides <code>ytv_metadata</code> global parameter for accessing given Video's metadata as JSON Object. It can used as follows:</p> <details class=new> <summary>New in v0.2.4</summary> <p><code>ytv_metadata</code> global parameter was added in <code>v0.2.4</code>.</p> </details> <div class="language-python highlight"><pre><span></span><code><span id=__span-5-1><a id=__codelineno-5-1 name=__codelineno-5-1 href=#__codelineno-5-1></a><span class=c1># import required libraries</span>
+</span><span id=__span-5-2><a id=__codelineno-5-2 name=__codelineno-5-2 href=#__codelineno-5-2></a><span class=kn>from</span><span class=w> </span><span class=nn>vidgear.gears</span><span class=w> </span><span class=kn>import</span> <span class=n>CamGear</span>
+</span><span id=__span-5-3><a id=__codelineno-5-3 name=__codelineno-5-3 href=#__codelineno-5-3></a>
+</span><span id=__span-5-4><a id=__codelineno-5-4 name=__codelineno-5-4 href=#__codelineno-5-4></a><span class=c1># Add YouTube Video URL as input source (for e.g https://youtu.be/QDia3e12czc)</span>
+</span><span id=__span-5-5><a id=__codelineno-5-5 name=__codelineno-5-5 href=#__codelineno-5-5></a><span class=c1># and enable Stream Mode (`stream_mode = True`)</span>
+</span><span id=__span-5-6><a id=__codelineno-5-6 name=__codelineno-5-6 href=#__codelineno-5-6></a><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span>
+</span><span id=__span-5-7><a id=__codelineno-5-7 name=__codelineno-5-7 href=#__codelineno-5-7></a>    <span class=n>source</span><span class=o>=</span><span class=s2>"https://youtu.be/QDia3e12czc"</span><span class=p>,</span> <span class=n>stream_mode</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=n>logging</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=o>**</span><span class=n>options</span>
+</span><span id=__span-5-8><a id=__codelineno-5-8 name=__codelineno-5-8 href=#__codelineno-5-8></a><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
+</span><span id=__span-5-9><a id=__codelineno-5-9 name=__codelineno-5-9 href=#__codelineno-5-9></a>
+</span><span id=__span-5-10><a id=__codelineno-5-10 name=__codelineno-5-10 href=#__codelineno-5-10></a><span class=c1># get Video's metadata as JSON object</span>
+</span><span id=__span-5-11><a id=__codelineno-5-11 name=__codelineno-5-11 href=#__codelineno-5-11></a><span class=n>video_metadata</span> <span class=o>=</span>  <span class=n>stream</span><span class=o>.</span><span class=n>ytv_metadata</span>
+</span><span id=__span-5-12><a id=__codelineno-5-12 name=__codelineno-5-12 href=#__codelineno-5-12></a>
+</span><span id=__span-5-13><a id=__codelineno-5-13 name=__codelineno-5-13 href=#__codelineno-5-13></a><span class=c1># print all available keys</span>
+</span><span id=__span-5-14><a id=__codelineno-5-14 name=__codelineno-5-14 href=#__codelineno-5-14></a><span class=nb>print</span><span class=p>(</span><span class=n>video_metadata</span><span class=o>.</span><span class=n>keys</span><span class=p>())</span>
+</span><span id=__span-5-15><a id=__codelineno-5-15 name=__codelineno-5-15 href=#__codelineno-5-15></a>
+</span><span id=__span-5-16><a id=__codelineno-5-16 name=__codelineno-5-16 href=#__codelineno-5-16></a><span class=c1># get data like `title`</span>
+</span><span id=__span-5-17><a id=__codelineno-5-17 name=__codelineno-5-17 href=#__codelineno-5-17></a><span class=nb>print</span><span class=p>(</span><span class=n>video_metadata</span><span class=p>[</span><span class=s2>"title"</span><span class=p>])</span>
+</span></code></pre></div> </details> <div class="language-python highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-6-1> 1</a></span>
 <span class=normal><a href=#__codelineno-6-2> 2</a></span>
 <span class=normal><a href=#__codelineno-6-3> 3</a></span>
 <span class=normal><a href=#__codelineno-6-4> 4</a></span>
@@ -386,52 +374,44 @@ limitations under the License.
 <span class=normal><a href=#__codelineno-6-34>34</a></span>
 <span class=normal><a href=#__codelineno-6-35>35</a></span>
 <span class=normal><a href=#__codelineno-6-36>36</a></span>
-<span class=normal><a href=#__codelineno-6-37>37</a></span>
-<span class=normal><a href=#__codelineno-6-38>38</a></span>
-<span class=normal><a href=#__codelineno-6-39>39</a></span>
-<span class=normal><a href=#__codelineno-6-40>40</a></span>
-<span class=normal><a href=#__codelineno-6-41>41</a></span></pre></div></td><td class=code><div><pre><span></span><code><span id=__span-6-1><a id=__codelineno-6-1 name=__codelineno-6-1></a><span class=c1># import required libraries</span>
+<span class=normal><a href=#__codelineno-6-37>37</a></span></pre></div></td><td class=code><div><pre><span></span><code><span id=__span-6-1><a id=__codelineno-6-1 name=__codelineno-6-1></a><span class=c1># import required libraries</span>
 </span><span id=__span-6-2><a id=__codelineno-6-2 name=__codelineno-6-2></a><span class=kn>from</span><span class=w> </span><span class=nn>vidgear.gears</span><span class=w> </span><span class=kn>import</span> <span class=n>CamGear</span>
 </span><span id=__span-6-3><a id=__codelineno-6-3 name=__codelineno-6-3></a><span class=kn>import</span><span class=w> </span><span class=nn>cv2</span>
 </span><span id=__span-6-4><a id=__codelineno-6-4 name=__codelineno-6-4></a>
-</span><span id=__span-6-5><a id=__codelineno-6-5 name=__codelineno-6-5></a>
-</span><span id=__span-6-6><a id=__codelineno-6-6 name=__codelineno-6-6></a><span class=c1># define suitable tweak parameters for your stream.</span>
-</span><span id=__span-6-7><a id=__codelineno-6-7 name=__codelineno-6-7></a><span class=n>options</span> <span class=o>=</span> <span class=p>{</span>
-</span><span id=__span-6-8><a id=__codelineno-6-8 name=__codelineno-6-8></a><span class=hll>    <span class=s2>"CAP_PROP_FRAME_WIDTH"</span><span class=p>:</span> <span class=mi>320</span><span class=p>,</span> <span class=c1># resolution 320x240</span>
-</span></span><span id=__span-6-9><a id=__codelineno-6-9 name=__codelineno-6-9></a><span class=hll>    <span class=s2>"CAP_PROP_FRAME_HEIGHT"</span><span class=p>:</span> <span class=mi>240</span><span class=p>,</span>
-</span></span><span id=__span-6-10><a id=__codelineno-6-10 name=__codelineno-6-10></a><span class=hll>    <span class=s2>"CAP_PROP_FPS"</span><span class=p>:</span> <span class=mi>60</span><span class=p>,</span> <span class=c1># framerate 60fps</span>
-</span></span><span id=__span-6-11><a id=__codelineno-6-11 name=__codelineno-6-11></a><span class=p>}</span>
+</span><span id=__span-6-5><a id=__codelineno-6-5 name=__codelineno-6-5></a><span class=c1># Add YouTube Video URL as input source (for e.g https://youtu.be/QDia3e12czc)</span>
+</span><span id=__span-6-6><a id=__codelineno-6-6 name=__codelineno-6-6></a><span class=c1># and enable Stream Mode (`stream_mode = True`)</span>
+</span><span id=__span-6-7><a id=__codelineno-6-7 name=__codelineno-6-7></a><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span>
+</span><span id=__span-6-8><a id=__codelineno-6-8 name=__codelineno-6-8></a><span class=hll>    <span class=n>source</span><span class=o>=</span><span class=s2>"https://youtu.be/QDia3e12czc"</span><span class=p>,</span> 
+</span></span><span id=__span-6-9><a id=__codelineno-6-9 name=__codelineno-6-9></a><span class=hll>    <span class=n>stream_mode</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span>
+</span></span><span id=__span-6-10><a id=__codelineno-6-10 name=__codelineno-6-10></a>    <span class=n>logging</span><span class=o>=</span><span class=kc>True</span>
+</span><span id=__span-6-11><a id=__codelineno-6-11 name=__codelineno-6-11></a><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
 </span><span id=__span-6-12><a id=__codelineno-6-12 name=__codelineno-6-12></a>
-</span><span id=__span-6-13><a id=__codelineno-6-13 name=__codelineno-6-13></a><span class=c1># To open live video stream on webcam at first index(i.e. 0) </span>
-</span><span id=__span-6-14><a id=__codelineno-6-14 name=__codelineno-6-14></a><span class=c1># device and apply source tweak parameters</span>
-</span><span id=__span-6-15><a id=__codelineno-6-15 name=__codelineno-6-15></a><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span><span class=n>source</span><span class=o>=</span><span class=mi>0</span><span class=p>,</span> <span class=n>logging</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=o>**</span><span class=n>options</span><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
-</span><span id=__span-6-16><a id=__codelineno-6-16 name=__codelineno-6-16></a>
-</span><span id=__span-6-17><a id=__codelineno-6-17 name=__codelineno-6-17></a><span class=c1># loop over</span>
-</span><span id=__span-6-18><a id=__codelineno-6-18 name=__codelineno-6-18></a><span class=k>while</span> <span class=kc>True</span><span class=p>:</span>
-</span><span id=__span-6-19><a id=__codelineno-6-19 name=__codelineno-6-19></a>
-</span><span id=__span-6-20><a id=__codelineno-6-20 name=__codelineno-6-20></a>    <span class=c1># read frames from stream</span>
-</span><span id=__span-6-21><a id=__codelineno-6-21 name=__codelineno-6-21></a>    <span class=n>frame</span> <span class=o>=</span> <span class=n>stream</span><span class=o>.</span><span class=n>read</span><span class=p>()</span>
+</span><span id=__span-6-13><a id=__codelineno-6-13 name=__codelineno-6-13></a><span class=c1># loop over</span>
+</span><span id=__span-6-14><a id=__codelineno-6-14 name=__codelineno-6-14></a><span class=k>while</span> <span class=kc>True</span><span class=p>:</span>
+</span><span id=__span-6-15><a id=__codelineno-6-15 name=__codelineno-6-15></a>
+</span><span id=__span-6-16><a id=__codelineno-6-16 name=__codelineno-6-16></a>    <span class=c1># read frames from stream</span>
+</span><span id=__span-6-17><a id=__codelineno-6-17 name=__codelineno-6-17></a>    <span class=n>frame</span> <span class=o>=</span> <span class=n>stream</span><span class=o>.</span><span class=n>read</span><span class=p>()</span>
+</span><span id=__span-6-18><a id=__codelineno-6-18 name=__codelineno-6-18></a>
+</span><span id=__span-6-19><a id=__codelineno-6-19 name=__codelineno-6-19></a>    <span class=c1># check for frame if Nonetype</span>
+</span><span id=__span-6-20><a id=__codelineno-6-20 name=__codelineno-6-20></a>    <span class=k>if</span> <span class=n>frame</span> <span class=ow>is</span> <span class=kc>None</span><span class=p>:</span>
+</span><span id=__span-6-21><a id=__codelineno-6-21 name=__codelineno-6-21></a>        <span class=k>break</span>
 </span><span id=__span-6-22><a id=__codelineno-6-22 name=__codelineno-6-22></a>
-</span><span id=__span-6-23><a id=__codelineno-6-23 name=__codelineno-6-23></a>    <span class=c1># check for frame if Nonetype</span>
-</span><span id=__span-6-24><a id=__codelineno-6-24 name=__codelineno-6-24></a>    <span class=k>if</span> <span class=n>frame</span> <span class=ow>is</span> <span class=kc>None</span><span class=p>:</span>
-</span><span id=__span-6-25><a id=__codelineno-6-25 name=__codelineno-6-25></a>        <span class=k>break</span>
-</span><span id=__span-6-26><a id=__codelineno-6-26 name=__codelineno-6-26></a>
-</span><span id=__span-6-27><a id=__codelineno-6-27 name=__codelineno-6-27></a>    <span class=c1># {do something with the frame here}</span>
-</span><span id=__span-6-28><a id=__codelineno-6-28 name=__codelineno-6-28></a>
-</span><span id=__span-6-29><a id=__codelineno-6-29 name=__codelineno-6-29></a>    <span class=c1># Show output window</span>
-</span><span id=__span-6-30><a id=__codelineno-6-30 name=__codelineno-6-30></a>    <span class=n>cv2</span><span class=o>.</span><span class=n>imshow</span><span class=p>(</span><span class=s2>"Output"</span><span class=p>,</span> <span class=n>frame</span><span class=p>)</span>
-</span><span id=__span-6-31><a id=__codelineno-6-31 name=__codelineno-6-31></a>
-</span><span id=__span-6-32><a id=__codelineno-6-32 name=__codelineno-6-32></a>    <span class=c1># check for 'q' key if pressed</span>
-</span><span id=__span-6-33><a id=__codelineno-6-33 name=__codelineno-6-33></a>    <span class=n>key</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>waitKey</span><span class=p>(</span><span class=mi>1</span><span class=p>)</span> <span class=o>&amp;</span> <span class=mh>0xFF</span>
-</span><span id=__span-6-34><a id=__codelineno-6-34 name=__codelineno-6-34></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"q"</span><span class=p>):</span>
-</span><span id=__span-6-35><a id=__codelineno-6-35 name=__codelineno-6-35></a>        <span class=k>break</span>
-</span><span id=__span-6-36><a id=__codelineno-6-36 name=__codelineno-6-36></a>
-</span><span id=__span-6-37><a id=__codelineno-6-37 name=__codelineno-6-37></a><span class=c1># close output window</span>
-</span><span id=__span-6-38><a id=__codelineno-6-38 name=__codelineno-6-38></a><span class=n>cv2</span><span class=o>.</span><span class=n>destroyAllWindows</span><span class=p>()</span>
-</span><span id=__span-6-39><a id=__codelineno-6-39 name=__codelineno-6-39></a>
-</span><span id=__span-6-40><a id=__codelineno-6-40 name=__codelineno-6-40></a><span class=c1># safely close video stream</span>
-</span><span id=__span-6-41><a id=__codelineno-6-41 name=__codelineno-6-41></a><span class=n>stream</span><span class=o>.</span><span class=n>stop</span><span class=p>()</span>
-</span></code></pre></div></td></tr></table></div> <p>  </p> <h2 id=using-camgear-with-direct-colorspace-manipulation>Using Camgear with Direct Colorspace Manipulation<a class=headerlink href=#using-camgear-with-direct-colorspace-manipulation title="Permanent link">¶</a></h2> <p>CamGear API also supports <strong>Direct Colorspace Manipulation</strong>, which is ideal for changing source colorspace on the run. </p> <div class="admonition info"> <p class=admonition-title>A more detailed information on colorspace manipulation can be found <a href=../../../bonus/colorspace_manipulation/>here ➶</a></p> </div> <p>In following example code, we will start with <a href=https://en.wikipedia.org/wiki/HSL_and_HSV><strong>HSV</strong></a> as source colorspace, and then we will switch to <a href=https://en.wikipedia.org/wiki/Grayscale><strong>GRAY</strong></a> colorspace when <span class=keys><kbd>W</kbd></span> key is pressed, and then <a href=https://en.wikipedia.org/wiki/CIELAB_color_space><strong>LAB</strong></a> colorspace when <span class=keys><kbd>E</kbd></span> key is pressed, finally default colorspace <em>(i.e. <strong>BGR</strong>)</em> when <span class=keys><kbd>S</kbd></span> key is pressed. Also, quit when <span class=keys><kbd>Q</kbd></span> key is pressed:</p> <div class="admonition failure"> <p class=admonition-title>Any incorrect or None-type value, will immediately revert the colorspace to default i.e. <code>BGR</code>.</p> </div> <div class="language-python highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-7-1> 1</a></span>
+</span><span id=__span-6-23><a id=__codelineno-6-23 name=__codelineno-6-23></a>    <span class=c1># {do something with the frame here}</span>
+</span><span id=__span-6-24><a id=__codelineno-6-24 name=__codelineno-6-24></a>
+</span><span id=__span-6-25><a id=__codelineno-6-25 name=__codelineno-6-25></a>    <span class=c1># Show output window</span>
+</span><span id=__span-6-26><a id=__codelineno-6-26 name=__codelineno-6-26></a>    <span class=n>cv2</span><span class=o>.</span><span class=n>imshow</span><span class=p>(</span><span class=s2>"Output"</span><span class=p>,</span> <span class=n>frame</span><span class=p>)</span>
+</span><span id=__span-6-27><a id=__codelineno-6-27 name=__codelineno-6-27></a>
+</span><span id=__span-6-28><a id=__codelineno-6-28 name=__codelineno-6-28></a>    <span class=c1># check for 'q' key if pressed</span>
+</span><span id=__span-6-29><a id=__codelineno-6-29 name=__codelineno-6-29></a>    <span class=n>key</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>waitKey</span><span class=p>(</span><span class=mi>1</span><span class=p>)</span> <span class=o>&amp;</span> <span class=mh>0xFF</span>
+</span><span id=__span-6-30><a id=__codelineno-6-30 name=__codelineno-6-30></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"q"</span><span class=p>):</span>
+</span><span id=__span-6-31><a id=__codelineno-6-31 name=__codelineno-6-31></a>        <span class=k>break</span>
+</span><span id=__span-6-32><a id=__codelineno-6-32 name=__codelineno-6-32></a>
+</span><span id=__span-6-33><a id=__codelineno-6-33 name=__codelineno-6-33></a><span class=c1># close output window</span>
+</span><span id=__span-6-34><a id=__codelineno-6-34 name=__codelineno-6-34></a><span class=n>cv2</span><span class=o>.</span><span class=n>destroyAllWindows</span><span class=p>()</span>
+</span><span id=__span-6-35><a id=__codelineno-6-35 name=__codelineno-6-35></a>
+</span><span id=__span-6-36><a id=__codelineno-6-36 name=__codelineno-6-36></a><span class=c1># safely close video stream</span>
+</span><span id=__span-6-37><a id=__codelineno-6-37 name=__codelineno-6-37></a><span class=n>stream</span><span class=o>.</span><span class=n>stop</span><span class=p>()</span>
+</span></code></pre></div></td></tr></table></div> <p>  </p> <h2 id=using-camgear-with-variable-camera-properties>Using CamGear with Variable Camera Properties<a class=headerlink href=#using-camgear-with-variable-camera-properties title="Permanent link">¶</a></h2> <p>CamGear API also flexibly support various <strong>Source Tweak Parameters</strong> available within <a href=https://docs.opencv.org/master/d4/d15/group__videoio__flags__base.html#gaeb8dd9c89c10a5c63c139bf7c4f5704d>OpenCV's VideoCapture API</a>. These tweak parameters can be used to transform input source Camera-Device properties <em>(such as its brightness, saturation, framerate, resolution, gain etc.)</em> seamlessly, and can be easily applied in CamGear API through its <code>options</code> dictionary parameter by formatting them as its attributes. </p> <p>The complete usage example is as follows:</p> <div class="admonition tip"> <p class=admonition-title>All the supported Source Tweak Parameters can be found <a href=../advanced/source_params/#source-tweak-parameters-for-camgear-api>here ➶</a></p> </div> <div class="language-python highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-7-1> 1</a></span>
 <span class=normal><a href=#__codelineno-7-2> 2</a></span>
 <span class=normal><a href=#__codelineno-7-3> 3</a></span>
 <span class=normal><a href=#__codelineno-7-4> 4</a></span>
@@ -471,59 +451,140 @@ limitations under the License.
 <span class=normal><a href=#__codelineno-7-38>38</a></span>
 <span class=normal><a href=#__codelineno-7-39>39</a></span>
 <span class=normal><a href=#__codelineno-7-40>40</a></span>
-<span class=normal><a href=#__codelineno-7-41>41</a></span>
-<span class=normal><a href=#__codelineno-7-42>42</a></span>
-<span class=normal><a href=#__codelineno-7-43>43</a></span>
-<span class=normal><a href=#__codelineno-7-44>44</a></span>
-<span class=normal><a href=#__codelineno-7-45>45</a></span>
-<span class=normal><a href=#__codelineno-7-46>46</a></span>
-<span class=normal><a href=#__codelineno-7-47>47</a></span>
-<span class=normal><a href=#__codelineno-7-48>48</a></span></pre></div></td><td class=code><div><pre><span></span><code><span id=__span-7-1><a id=__codelineno-7-1 name=__codelineno-7-1></a><span class=c1># import required libraries</span>
+<span class=normal><a href=#__codelineno-7-41>41</a></span></pre></div></td><td class=code><div><pre><span></span><code><span id=__span-7-1><a id=__codelineno-7-1 name=__codelineno-7-1></a><span class=c1># import required libraries</span>
 </span><span id=__span-7-2><a id=__codelineno-7-2 name=__codelineno-7-2></a><span class=kn>from</span><span class=w> </span><span class=nn>vidgear.gears</span><span class=w> </span><span class=kn>import</span> <span class=n>CamGear</span>
 </span><span id=__span-7-3><a id=__codelineno-7-3 name=__codelineno-7-3></a><span class=kn>import</span><span class=w> </span><span class=nn>cv2</span>
 </span><span id=__span-7-4><a id=__codelineno-7-4 name=__codelineno-7-4></a>
-</span><span id=__span-7-5><a id=__codelineno-7-5 name=__codelineno-7-5></a><span class=c1># Open any source of your choice, like Webcam first index(i.e. 0)</span>
-</span><span id=__span-7-6><a id=__codelineno-7-6 name=__codelineno-7-6></a><span class=c1># and change its colorspace to `HSV`</span>
-</span><span id=__span-7-7><a id=__codelineno-7-7 name=__codelineno-7-7></a><span class=hll><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span><span class=n>source</span><span class=o>=</span><span class=mi>0</span><span class=p>,</span> <span class=n>colorspace</span><span class=o>=</span><span class=s2>"COLOR_BGR2HSV"</span><span class=p>,</span> <span class=n>logging</span><span class=o>=</span><span class=kc>True</span><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
-</span></span><span id=__span-7-8><a id=__codelineno-7-8 name=__codelineno-7-8></a>
-</span><span id=__span-7-9><a id=__codelineno-7-9 name=__codelineno-7-9></a><span class=c1># loop over</span>
-</span><span id=__span-7-10><a id=__codelineno-7-10 name=__codelineno-7-10></a><span class=k>while</span> <span class=kc>True</span><span class=p>:</span>
-</span><span id=__span-7-11><a id=__codelineno-7-11 name=__codelineno-7-11></a>
-</span><span id=__span-7-12><a id=__codelineno-7-12 name=__codelineno-7-12></a>    <span class=c1># read HSV frames</span>
-</span><span id=__span-7-13><a id=__codelineno-7-13 name=__codelineno-7-13></a>    <span class=n>frame</span> <span class=o>=</span> <span class=n>stream</span><span class=o>.</span><span class=n>read</span><span class=p>()</span>
-</span><span id=__span-7-14><a id=__codelineno-7-14 name=__codelineno-7-14></a>
-</span><span id=__span-7-15><a id=__codelineno-7-15 name=__codelineno-7-15></a>    <span class=c1># check for frame if Nonetype</span>
-</span><span id=__span-7-16><a id=__codelineno-7-16 name=__codelineno-7-16></a>    <span class=k>if</span> <span class=n>frame</span> <span class=ow>is</span> <span class=kc>None</span><span class=p>:</span>
-</span><span id=__span-7-17><a id=__codelineno-7-17 name=__codelineno-7-17></a>        <span class=k>break</span>
-</span><span id=__span-7-18><a id=__codelineno-7-18 name=__codelineno-7-18></a>
-</span><span id=__span-7-19><a id=__codelineno-7-19 name=__codelineno-7-19></a>    <span class=c1># {do something with the HSV frame here}</span>
-</span><span id=__span-7-20><a id=__codelineno-7-20 name=__codelineno-7-20></a>
-</span><span id=__span-7-21><a id=__codelineno-7-21 name=__codelineno-7-21></a>    <span class=c1># Show output window</span>
-</span><span id=__span-7-22><a id=__codelineno-7-22 name=__codelineno-7-22></a>    <span class=n>cv2</span><span class=o>.</span><span class=n>imshow</span><span class=p>(</span><span class=s2>"Output"</span><span class=p>,</span> <span class=n>frame</span><span class=p>)</span>
-</span><span id=__span-7-23><a id=__codelineno-7-23 name=__codelineno-7-23></a>
-</span><span id=__span-7-24><a id=__codelineno-7-24 name=__codelineno-7-24></a>    <span class=c1># check for key if pressed</span>
-</span><span id=__span-7-25><a id=__codelineno-7-25 name=__codelineno-7-25></a>    <span class=n>key</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>waitKey</span><span class=p>(</span><span class=mi>1</span><span class=p>)</span> <span class=o>&amp;</span> <span class=mh>0xFF</span>
+</span><span id=__span-7-5><a id=__codelineno-7-5 name=__codelineno-7-5></a>
+</span><span id=__span-7-6><a id=__codelineno-7-6 name=__codelineno-7-6></a><span class=c1># define suitable tweak parameters for your stream.</span>
+</span><span id=__span-7-7><a id=__codelineno-7-7 name=__codelineno-7-7></a><span class=n>options</span> <span class=o>=</span> <span class=p>{</span>
+</span><span id=__span-7-8><a id=__codelineno-7-8 name=__codelineno-7-8></a><span class=hll>    <span class=s2>"CAP_PROP_FRAME_WIDTH"</span><span class=p>:</span> <span class=mi>320</span><span class=p>,</span> <span class=c1># resolution 320x240</span>
+</span></span><span id=__span-7-9><a id=__codelineno-7-9 name=__codelineno-7-9></a><span class=hll>    <span class=s2>"CAP_PROP_FRAME_HEIGHT"</span><span class=p>:</span> <span class=mi>240</span><span class=p>,</span>
+</span></span><span id=__span-7-10><a id=__codelineno-7-10 name=__codelineno-7-10></a><span class=hll>    <span class=s2>"CAP_PROP_FPS"</span><span class=p>:</span> <span class=mi>60</span><span class=p>,</span> <span class=c1># framerate 60fps</span>
+</span></span><span id=__span-7-11><a id=__codelineno-7-11 name=__codelineno-7-11></a><span class=p>}</span>
+</span><span id=__span-7-12><a id=__codelineno-7-12 name=__codelineno-7-12></a>
+</span><span id=__span-7-13><a id=__codelineno-7-13 name=__codelineno-7-13></a><span class=c1># To open live video stream on webcam at first index(i.e. 0) </span>
+</span><span id=__span-7-14><a id=__codelineno-7-14 name=__codelineno-7-14></a><span class=c1># device and apply source tweak parameters</span>
+</span><span id=__span-7-15><a id=__codelineno-7-15 name=__codelineno-7-15></a><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span><span class=n>source</span><span class=o>=</span><span class=mi>0</span><span class=p>,</span> <span class=n>logging</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=o>**</span><span class=n>options</span><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
+</span><span id=__span-7-16><a id=__codelineno-7-16 name=__codelineno-7-16></a>
+</span><span id=__span-7-17><a id=__codelineno-7-17 name=__codelineno-7-17></a><span class=c1># loop over</span>
+</span><span id=__span-7-18><a id=__codelineno-7-18 name=__codelineno-7-18></a><span class=k>while</span> <span class=kc>True</span><span class=p>:</span>
+</span><span id=__span-7-19><a id=__codelineno-7-19 name=__codelineno-7-19></a>
+</span><span id=__span-7-20><a id=__codelineno-7-20 name=__codelineno-7-20></a>    <span class=c1># read frames from stream</span>
+</span><span id=__span-7-21><a id=__codelineno-7-21 name=__codelineno-7-21></a>    <span class=n>frame</span> <span class=o>=</span> <span class=n>stream</span><span class=o>.</span><span class=n>read</span><span class=p>()</span>
+</span><span id=__span-7-22><a id=__codelineno-7-22 name=__codelineno-7-22></a>
+</span><span id=__span-7-23><a id=__codelineno-7-23 name=__codelineno-7-23></a>    <span class=c1># check for frame if Nonetype</span>
+</span><span id=__span-7-24><a id=__codelineno-7-24 name=__codelineno-7-24></a>    <span class=k>if</span> <span class=n>frame</span> <span class=ow>is</span> <span class=kc>None</span><span class=p>:</span>
+</span><span id=__span-7-25><a id=__codelineno-7-25 name=__codelineno-7-25></a>        <span class=k>break</span>
 </span><span id=__span-7-26><a id=__codelineno-7-26 name=__codelineno-7-26></a>
-</span><span id=__span-7-27><a id=__codelineno-7-27 name=__codelineno-7-27></a>    <span class=c1># check if 'w' key is pressed</span>
-</span><span id=__span-7-28><a id=__codelineno-7-28 name=__codelineno-7-28></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"w"</span><span class=p>):</span>
-</span><span id=__span-7-29><a id=__codelineno-7-29 name=__codelineno-7-29></a>        <span class=c1># directly change colorspace at any instant</span>
-</span><span id=__span-7-30><a id=__codelineno-7-30 name=__codelineno-7-30></a><span class=hll>        <span class=n>stream</span><span class=o>.</span><span class=n>color_space</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>COLOR_BGR2GRAY</span>  <span class=c1># Now colorspace is GRAY</span>
-</span></span><span id=__span-7-31><a id=__codelineno-7-31 name=__codelineno-7-31></a>
-</span><span id=__span-7-32><a id=__codelineno-7-32 name=__codelineno-7-32></a>    <span class=c1># check for 'e' key is pressed</span>
-</span><span id=__span-7-33><a id=__codelineno-7-33 name=__codelineno-7-33></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"e"</span><span class=p>):</span>
-</span><span id=__span-7-34><a id=__codelineno-7-34 name=__codelineno-7-34></a><span class=hll>        <span class=n>stream</span><span class=o>.</span><span class=n>color_space</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>COLOR_BGR2LAB</span>  <span class=c1># Now colorspace is CieLAB</span>
-</span></span><span id=__span-7-35><a id=__codelineno-7-35 name=__codelineno-7-35></a>
-</span><span id=__span-7-36><a id=__codelineno-7-36 name=__codelineno-7-36></a>    <span class=c1># check for 's' key is pressed</span>
-</span><span id=__span-7-37><a id=__codelineno-7-37 name=__codelineno-7-37></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"s"</span><span class=p>):</span>
-</span><span id=__span-7-38><a id=__codelineno-7-38 name=__codelineno-7-38></a><span class=hll>        <span class=n>stream</span><span class=o>.</span><span class=n>color_space</span> <span class=o>=</span> <span class=kc>None</span>  <span class=c1># Now colorspace is default(ie BGR)</span>
-</span></span><span id=__span-7-39><a id=__codelineno-7-39 name=__codelineno-7-39></a>
-</span><span id=__span-7-40><a id=__codelineno-7-40 name=__codelineno-7-40></a>    <span class=c1># check for 'q' key is pressed</span>
-</span><span id=__span-7-41><a id=__codelineno-7-41 name=__codelineno-7-41></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"q"</span><span class=p>):</span>
-</span><span id=__span-7-42><a id=__codelineno-7-42 name=__codelineno-7-42></a>        <span class=k>break</span>
-</span><span id=__span-7-43><a id=__codelineno-7-43 name=__codelineno-7-43></a>
-</span><span id=__span-7-44><a id=__codelineno-7-44 name=__codelineno-7-44></a><span class=c1># close output window</span>
-</span><span id=__span-7-45><a id=__codelineno-7-45 name=__codelineno-7-45></a><span class=n>cv2</span><span class=o>.</span><span class=n>destroyAllWindows</span><span class=p>()</span>
-</span><span id=__span-7-46><a id=__codelineno-7-46 name=__codelineno-7-46></a>
-</span><span id=__span-7-47><a id=__codelineno-7-47 name=__codelineno-7-47></a><span class=c1># safely close video stream</span>
-</span><span id=__span-7-48><a id=__codelineno-7-48 name=__codelineno-7-48></a><span class=n>stream</span><span class=o>.</span><span class=n>stop</span><span class=p>()</span>
+</span><span id=__span-7-27><a id=__codelineno-7-27 name=__codelineno-7-27></a>    <span class=c1># {do something with the frame here}</span>
+</span><span id=__span-7-28><a id=__codelineno-7-28 name=__codelineno-7-28></a>
+</span><span id=__span-7-29><a id=__codelineno-7-29 name=__codelineno-7-29></a>    <span class=c1># Show output window</span>
+</span><span id=__span-7-30><a id=__codelineno-7-30 name=__codelineno-7-30></a>    <span class=n>cv2</span><span class=o>.</span><span class=n>imshow</span><span class=p>(</span><span class=s2>"Output"</span><span class=p>,</span> <span class=n>frame</span><span class=p>)</span>
+</span><span id=__span-7-31><a id=__codelineno-7-31 name=__codelineno-7-31></a>
+</span><span id=__span-7-32><a id=__codelineno-7-32 name=__codelineno-7-32></a>    <span class=c1># check for 'q' key if pressed</span>
+</span><span id=__span-7-33><a id=__codelineno-7-33 name=__codelineno-7-33></a>    <span class=n>key</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>waitKey</span><span class=p>(</span><span class=mi>1</span><span class=p>)</span> <span class=o>&amp;</span> <span class=mh>0xFF</span>
+</span><span id=__span-7-34><a id=__codelineno-7-34 name=__codelineno-7-34></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"q"</span><span class=p>):</span>
+</span><span id=__span-7-35><a id=__codelineno-7-35 name=__codelineno-7-35></a>        <span class=k>break</span>
+</span><span id=__span-7-36><a id=__codelineno-7-36 name=__codelineno-7-36></a>
+</span><span id=__span-7-37><a id=__codelineno-7-37 name=__codelineno-7-37></a><span class=c1># close output window</span>
+</span><span id=__span-7-38><a id=__codelineno-7-38 name=__codelineno-7-38></a><span class=n>cv2</span><span class=o>.</span><span class=n>destroyAllWindows</span><span class=p>()</span>
+</span><span id=__span-7-39><a id=__codelineno-7-39 name=__codelineno-7-39></a>
+</span><span id=__span-7-40><a id=__codelineno-7-40 name=__codelineno-7-40></a><span class=c1># safely close video stream</span>
+</span><span id=__span-7-41><a id=__codelineno-7-41 name=__codelineno-7-41></a><span class=n>stream</span><span class=o>.</span><span class=n>stop</span><span class=p>()</span>
+</span></code></pre></div></td></tr></table></div> <p>  </p> <h2 id=using-camgear-with-direct-colorspace-manipulation>Using Camgear with Direct Colorspace Manipulation<a class=headerlink href=#using-camgear-with-direct-colorspace-manipulation title="Permanent link">¶</a></h2> <p>CamGear API also supports <strong>Direct Colorspace Manipulation</strong>, which is ideal for changing source colorspace on the run. </p> <div class="admonition info"> <p class=admonition-title>A more detailed information on colorspace manipulation can be found <a href=../../../bonus/colorspace_manipulation/>here ➶</a></p> </div> <p>In following example code, we will start with <a href=https://en.wikipedia.org/wiki/HSL_and_HSV><strong>HSV</strong></a> as source colorspace, and then we will switch to <a href=https://en.wikipedia.org/wiki/Grayscale><strong>GRAY</strong></a> colorspace when <span class=keys><kbd>W</kbd></span> key is pressed, and then <a href=https://en.wikipedia.org/wiki/CIELAB_color_space><strong>LAB</strong></a> colorspace when <span class=keys><kbd>E</kbd></span> key is pressed, finally default colorspace <em>(i.e. <strong>BGR</strong>)</em> when <span class=keys><kbd>S</kbd></span> key is pressed. Also, quit when <span class=keys><kbd>Q</kbd></span> key is pressed:</p> <div class="admonition failure"> <p class=admonition-title>Any incorrect or None-type value, will immediately revert the colorspace to default i.e. <code>BGR</code>.</p> </div> <div class="language-python highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-8-1> 1</a></span>
+<span class=normal><a href=#__codelineno-8-2> 2</a></span>
+<span class=normal><a href=#__codelineno-8-3> 3</a></span>
+<span class=normal><a href=#__codelineno-8-4> 4</a></span>
+<span class=normal><a href=#__codelineno-8-5> 5</a></span>
+<span class=normal><a href=#__codelineno-8-6> 6</a></span>
+<span class=normal><a href=#__codelineno-8-7> 7</a></span>
+<span class=normal><a href=#__codelineno-8-8> 8</a></span>
+<span class=normal><a href=#__codelineno-8-9> 9</a></span>
+<span class=normal><a href=#__codelineno-8-10>10</a></span>
+<span class=normal><a href=#__codelineno-8-11>11</a></span>
+<span class=normal><a href=#__codelineno-8-12>12</a></span>
+<span class=normal><a href=#__codelineno-8-13>13</a></span>
+<span class=normal><a href=#__codelineno-8-14>14</a></span>
+<span class=normal><a href=#__codelineno-8-15>15</a></span>
+<span class=normal><a href=#__codelineno-8-16>16</a></span>
+<span class=normal><a href=#__codelineno-8-17>17</a></span>
+<span class=normal><a href=#__codelineno-8-18>18</a></span>
+<span class=normal><a href=#__codelineno-8-19>19</a></span>
+<span class=normal><a href=#__codelineno-8-20>20</a></span>
+<span class=normal><a href=#__codelineno-8-21>21</a></span>
+<span class=normal><a href=#__codelineno-8-22>22</a></span>
+<span class=normal><a href=#__codelineno-8-23>23</a></span>
+<span class=normal><a href=#__codelineno-8-24>24</a></span>
+<span class=normal><a href=#__codelineno-8-25>25</a></span>
+<span class=normal><a href=#__codelineno-8-26>26</a></span>
+<span class=normal><a href=#__codelineno-8-27>27</a></span>
+<span class=normal><a href=#__codelineno-8-28>28</a></span>
+<span class=normal><a href=#__codelineno-8-29>29</a></span>
+<span class=normal><a href=#__codelineno-8-30>30</a></span>
+<span class=normal><a href=#__codelineno-8-31>31</a></span>
+<span class=normal><a href=#__codelineno-8-32>32</a></span>
+<span class=normal><a href=#__codelineno-8-33>33</a></span>
+<span class=normal><a href=#__codelineno-8-34>34</a></span>
+<span class=normal><a href=#__codelineno-8-35>35</a></span>
+<span class=normal><a href=#__codelineno-8-36>36</a></span>
+<span class=normal><a href=#__codelineno-8-37>37</a></span>
+<span class=normal><a href=#__codelineno-8-38>38</a></span>
+<span class=normal><a href=#__codelineno-8-39>39</a></span>
+<span class=normal><a href=#__codelineno-8-40>40</a></span>
+<span class=normal><a href=#__codelineno-8-41>41</a></span>
+<span class=normal><a href=#__codelineno-8-42>42</a></span>
+<span class=normal><a href=#__codelineno-8-43>43</a></span>
+<span class=normal><a href=#__codelineno-8-44>44</a></span>
+<span class=normal><a href=#__codelineno-8-45>45</a></span>
+<span class=normal><a href=#__codelineno-8-46>46</a></span>
+<span class=normal><a href=#__codelineno-8-47>47</a></span>
+<span class=normal><a href=#__codelineno-8-48>48</a></span></pre></div></td><td class=code><div><pre><span></span><code><span id=__span-8-1><a id=__codelineno-8-1 name=__codelineno-8-1></a><span class=c1># import required libraries</span>
+</span><span id=__span-8-2><a id=__codelineno-8-2 name=__codelineno-8-2></a><span class=kn>from</span><span class=w> </span><span class=nn>vidgear.gears</span><span class=w> </span><span class=kn>import</span> <span class=n>CamGear</span>
+</span><span id=__span-8-3><a id=__codelineno-8-3 name=__codelineno-8-3></a><span class=kn>import</span><span class=w> </span><span class=nn>cv2</span>
+</span><span id=__span-8-4><a id=__codelineno-8-4 name=__codelineno-8-4></a>
+</span><span id=__span-8-5><a id=__codelineno-8-5 name=__codelineno-8-5></a><span class=c1># Open any source of your choice, like Webcam first index(i.e. 0)</span>
+</span><span id=__span-8-6><a id=__codelineno-8-6 name=__codelineno-8-6></a><span class=c1># and change its colorspace to `HSV`</span>
+</span><span id=__span-8-7><a id=__codelineno-8-7 name=__codelineno-8-7></a><span class=hll><span class=n>stream</span> <span class=o>=</span> <span class=n>CamGear</span><span class=p>(</span><span class=n>source</span><span class=o>=</span><span class=mi>0</span><span class=p>,</span> <span class=n>colorspace</span><span class=o>=</span><span class=s2>"COLOR_BGR2HSV"</span><span class=p>,</span> <span class=n>logging</span><span class=o>=</span><span class=kc>True</span><span class=p>)</span><span class=o>.</span><span class=n>start</span><span class=p>()</span>
+</span></span><span id=__span-8-8><a id=__codelineno-8-8 name=__codelineno-8-8></a>
+</span><span id=__span-8-9><a id=__codelineno-8-9 name=__codelineno-8-9></a><span class=c1># loop over</span>
+</span><span id=__span-8-10><a id=__codelineno-8-10 name=__codelineno-8-10></a><span class=k>while</span> <span class=kc>True</span><span class=p>:</span>
+</span><span id=__span-8-11><a id=__codelineno-8-11 name=__codelineno-8-11></a>
+</span><span id=__span-8-12><a id=__codelineno-8-12 name=__codelineno-8-12></a>    <span class=c1># read HSV frames</span>
+</span><span id=__span-8-13><a id=__codelineno-8-13 name=__codelineno-8-13></a>    <span class=n>frame</span> <span class=o>=</span> <span class=n>stream</span><span class=o>.</span><span class=n>read</span><span class=p>()</span>
+</span><span id=__span-8-14><a id=__codelineno-8-14 name=__codelineno-8-14></a>
+</span><span id=__span-8-15><a id=__codelineno-8-15 name=__codelineno-8-15></a>    <span class=c1># check for frame if Nonetype</span>
+</span><span id=__span-8-16><a id=__codelineno-8-16 name=__codelineno-8-16></a>    <span class=k>if</span> <span class=n>frame</span> <span class=ow>is</span> <span class=kc>None</span><span class=p>:</span>
+</span><span id=__span-8-17><a id=__codelineno-8-17 name=__codelineno-8-17></a>        <span class=k>break</span>
+</span><span id=__span-8-18><a id=__codelineno-8-18 name=__codelineno-8-18></a>
+</span><span id=__span-8-19><a id=__codelineno-8-19 name=__codelineno-8-19></a>    <span class=c1># {do something with the HSV frame here}</span>
+</span><span id=__span-8-20><a id=__codelineno-8-20 name=__codelineno-8-20></a>
+</span><span id=__span-8-21><a id=__codelineno-8-21 name=__codelineno-8-21></a>    <span class=c1># Show output window</span>
+</span><span id=__span-8-22><a id=__codelineno-8-22 name=__codelineno-8-22></a>    <span class=n>cv2</span><span class=o>.</span><span class=n>imshow</span><span class=p>(</span><span class=s2>"Output"</span><span class=p>,</span> <span class=n>frame</span><span class=p>)</span>
+</span><span id=__span-8-23><a id=__codelineno-8-23 name=__codelineno-8-23></a>
+</span><span id=__span-8-24><a id=__codelineno-8-24 name=__codelineno-8-24></a>    <span class=c1># check for key if pressed</span>
+</span><span id=__span-8-25><a id=__codelineno-8-25 name=__codelineno-8-25></a>    <span class=n>key</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>waitKey</span><span class=p>(</span><span class=mi>1</span><span class=p>)</span> <span class=o>&amp;</span> <span class=mh>0xFF</span>
+</span><span id=__span-8-26><a id=__codelineno-8-26 name=__codelineno-8-26></a>
+</span><span id=__span-8-27><a id=__codelineno-8-27 name=__codelineno-8-27></a>    <span class=c1># check if 'w' key is pressed</span>
+</span><span id=__span-8-28><a id=__codelineno-8-28 name=__codelineno-8-28></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"w"</span><span class=p>):</span>
+</span><span id=__span-8-29><a id=__codelineno-8-29 name=__codelineno-8-29></a>        <span class=c1># directly change colorspace at any instant</span>
+</span><span id=__span-8-30><a id=__codelineno-8-30 name=__codelineno-8-30></a><span class=hll>        <span class=n>stream</span><span class=o>.</span><span class=n>color_space</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>COLOR_BGR2GRAY</span>  <span class=c1># Now colorspace is GRAY</span>
+</span></span><span id=__span-8-31><a id=__codelineno-8-31 name=__codelineno-8-31></a>
+</span><span id=__span-8-32><a id=__codelineno-8-32 name=__codelineno-8-32></a>    <span class=c1># check for 'e' key is pressed</span>
+</span><span id=__span-8-33><a id=__codelineno-8-33 name=__codelineno-8-33></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"e"</span><span class=p>):</span>
+</span><span id=__span-8-34><a id=__codelineno-8-34 name=__codelineno-8-34></a><span class=hll>        <span class=n>stream</span><span class=o>.</span><span class=n>color_space</span> <span class=o>=</span> <span class=n>cv2</span><span class=o>.</span><span class=n>COLOR_BGR2LAB</span>  <span class=c1># Now colorspace is CieLAB</span>
+</span></span><span id=__span-8-35><a id=__codelineno-8-35 name=__codelineno-8-35></a>
+</span><span id=__span-8-36><a id=__codelineno-8-36 name=__codelineno-8-36></a>    <span class=c1># check for 's' key is pressed</span>
+</span><span id=__span-8-37><a id=__codelineno-8-37 name=__codelineno-8-37></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"s"</span><span class=p>):</span>
+</span><span id=__span-8-38><a id=__codelineno-8-38 name=__codelineno-8-38></a><span class=hll>        <span class=n>stream</span><span class=o>.</span><span class=n>color_space</span> <span class=o>=</span> <span class=kc>None</span>  <span class=c1># Now colorspace is default(ie BGR)</span>
+</span></span><span id=__span-8-39><a id=__codelineno-8-39 name=__codelineno-8-39></a>
+</span><span id=__span-8-40><a id=__codelineno-8-40 name=__codelineno-8-40></a>    <span class=c1># check for 'q' key is pressed</span>
+</span><span id=__span-8-41><a id=__codelineno-8-41 name=__codelineno-8-41></a>    <span class=k>if</span> <span class=n>key</span> <span class=o>==</span> <span class=nb>ord</span><span class=p>(</span><span class=s2>"q"</span><span class=p>):</span>
+</span><span id=__span-8-42><a id=__codelineno-8-42 name=__codelineno-8-42></a>        <span class=k>break</span>
+</span><span id=__span-8-43><a id=__codelineno-8-43 name=__codelineno-8-43></a>
+</span><span id=__span-8-44><a id=__codelineno-8-44 name=__codelineno-8-44></a><span class=c1># close output window</span>
+</span><span id=__span-8-45><a id=__codelineno-8-45 name=__codelineno-8-45></a><span class=n>cv2</span><span class=o>.</span><span class=n>destroyAllWindows</span><span class=p>()</span>
+</span><span id=__span-8-46><a id=__codelineno-8-46 name=__codelineno-8-46></a>
+</span><span id=__span-8-47><a id=__codelineno-8-47 name=__codelineno-8-47></a><span class=c1># safely close video stream</span>
+</span><span id=__span-8-48><a id=__codelineno-8-48 name=__codelineno-8-48></a><span class=n>stream</span><span class=o>.</span><span class=n>stop</span><span class=p>()</span>
 </span></code></pre></div></td></tr></table></div> <p>  </p> <form class=md-feedback name=feedback hidden> <fieldset> <legend class=md-feedback__title> Was this page helpful? </legend> <div class=md-feedback__inner> <div class=md-feedback__list> <button class="md-feedback__icon md-icon" type=submit title="This page was helpful" data-md-value=1> <svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8 8 8 0 0 0 8-8m2 0a10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2a10 10 0 0 1 10 10M10 9.5c0 .8-.7 1.5-1.5 1.5S7 10.3 7 9.5 7.7 8 8.5 8s1.5.7 1.5 1.5m7 0c0 .8-.7 1.5-1.5 1.5S14 10.3 14 9.5 14.7 8 15.5 8s1.5.7 1.5 1.5m-5 7.73c-1.75 0-3.29-.73-4.19-1.81L9.23 14c.45.72 1.52 1.23 2.77 1.23s2.32-.51 2.77-1.23l1.42 1.42c-.9 1.08-2.44 1.81-4.19 1.81"/></svg> </button> <button class="md-feedback__icon md-icon" type=submit title="This page could be improved" data-md-value=0> <svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8 8 8 0 0 0 8-8m2 0a10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2a10 10 0 0 1 10 10m-6.5-4c.8 0 1.5.7 1.5 1.5s-.7 1.5-1.5 1.5-1.5-.7-1.5-1.5.7-1.5 1.5-1.5M10 9.5c0 .8-.7 1.5-1.5 1.5S7 10.3 7 9.5 7.7 8 8.5 8s1.5.7 1.5 1.5m2 4.5c1.75 0 3.29.72 4.19 1.81l-1.42 1.42C14.32 16.5 13.25 16 12 16s-2.32.5-2.77 1.23l-1.42-1.42C8.71 14.72 10.25 14 12 14"/></svg> </button> </div> <div class=md-feedback__note> <div data-md-value=1 hidden> Thanks for your feedback! </div> <div data-md-value=0 hidden> Thanks for your feedback! Help us improve this page by using our <a href=... target=_blank rel=noopener>feedback form</a>. </div> </div> </div> </fieldset> </form> <footer class=sponsorship> <hr> <a href=https://ko-fi.com/W7W8WTYO> <span class="twemoji heart-throb-hover heart"> <svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill=currentColor d="m256 107.9-15-20.8C216 52.5 175.9 32 133.1 32 59.6 32 0 91.6 0 165.1v2.6c0 23.6 6.2 48 16.6 72.3h106c3.2 0 6.1-1.9 7.4-4.9l31.8-76.3c3.7-8.8 12.3-14.6 21.8-14.8s18.3 5.4 22.2 14.1L257.1 272l41.4-82.8c4.1-8.1 12.4-13.3 21.5-13.3s17.4 5.1 21.5 13.3l23.2 46.3c1.4 2.7 4.1 4.4 7.2 4.4h123.6c10.5-24.3 16.6-48.7 16.6-72.3V165C512 91.6 452.4 32 378.9 32 336.2 32 296 52.5 271 87.1l-15 20.7zM469.6 288h-97.8c-21.2 0-40.6-12-50.1-31l-1.7-3.4-42.5 85.1c-4.1 8.3-12.7 13.5-22 13.3s-17.6-5.7-21.4-14.1l-49.3-109.5-10.5 25.2c-8.7 20.9-29.1 34.5-51.7 34.5H42.4c47.2 73.8 123 141.7 170.4 177.9 12.4 9.4 27.6 14.1 43.1 14.1s30.8-4.6 43.1-14.1c47.6-36.3 123.4-104.2 170.6-178"/></svg> </span> </a> <hr> </footer> </article> </div> <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script> <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script> </div> <button type=button class="md-top md-icon" data-md-component=top hidden> <svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg> Back to top </button> </main> <footer class=md-footer> <div class="md-footer-meta md-typeset"> <div class="md-footer-meta__inner md-grid"> <div class=md-copyright> <div class=md-copyright__highlight> Copyright © 2019 Abhishek Thakur(@abhiTronix) </div> Made with <a href=https://zensical.org/ target=_blank rel=noopener> Zensical </a> </div> <div class=md-social> <a href=https://github.com/abhiTronix target=_blank rel=noopener title=github.com class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill=currentColor d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg> </a> <a href=https://gitter.im/vidgear/community target=_blank rel=noopener title=gitter.im class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 384 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill=currentColor d="M66.4 322.5H16V0h50.4zM166.9 76.1h-50.4V512h50.4zm100.6 0h-50.4V512h50.4zM368 76h-50.4v247H368z"/></svg> </a> <a href=https://www.linkedin.com/in/abhishek-singh-thakur-a37845a5 target=_blank rel=noopener title=www.linkedin.com class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill=currentColor d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg> </a> <a href=https://dev.to/abhitronix target=_blank rel=noopener title=dev.to class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill=currentColor d="M120.1 208.3c-3.9-2.9-7.8-4.3-11.6-4.3H91.1v104.5h17.4c3.9 0 7.8-1.4 11.6-4.3s5.8-7.3 5.8-13.1v-69.7c0-5.8-2-10.2-5.8-13.1M404.1 32H43.9C19.7 32 .1 51.6 0 75.8v360.4C.1 460.4 19.7 480 43.9 480h360.2c24.2 0 43.8-19.6 43.9-43.8V75.8c-.1-24.2-19.7-43.8-43.9-43.8M154.2 291.2c0 18.8-11.6 47.3-48.4 47.3H59.4V173h47.4c35.4 0 47.4 28.5 47.4 47.3zm100.7-88.7h-53.3v38.4h32.6v29.6h-32.6v38.4h53.3v29.6h-62.2c-11.2.3-20.4-8.5-20.7-19.7V193.7c-.3-11.1 8.6-20.4 19.7-20.7h63.2zm103.6 115.3c-13.2 30.7-36.8 24.6-47.4 0L272.6 173h32.6l29.7 113.7L364.5 173h32.6l-38.5 144.8z"/></svg> </a> </div> </div> </div> </footer> </div> <div class=md-dialog data-md-component=dialog role=status aria-atomic=true> <div class="md-dialog__inner md-typeset"></div> </div> <script id=__config type=application/json>{"annotate":null,"base":"../../..","features":["announce.dismiss","navigation.indexes","navigation.prune","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","navigation.instant","search.suggest","search.highlight","search.share","content.code.annotate","content.code.copy","content.tabs.link","content.footnote.tooltips","content.action.view","content.action.edit","content.tooltips","toc.follow"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":"latest","provider":"mike"}}</script> <script src=../../../assets/javascripts/bundle.ef37db6d.min.js></script> <script src=../../../assets/javascripts/extra.js></script> <script src=https://cdn.jsdelivr.net/npm/@clappr/player@0.14.7/dist/clappr.min.js></script> <script src=https://cdn.jsdelivr.net/npm/@clappr/level-selector@1.1.2/dist/level-selector.min.js></script> <script src=https://cdn.jsdelivr.net/npm/shaka-player@4.16.53/dist/shaka-player.compiled.js></script> <script src=https://cdn.jsdelivr.net/npm/dash-shaka-playback@4.1.8/dist/dash-shaka-playback.min.js></script> </body> </html>
