@@ -148,7 +148,6 @@ async def test_netgear_async_pubsub():
     client = NetGear_Async(port=port, pattern=2, receive_mode=True, timeout=3.0)
     server = NetGear_Async(port=port, pattern=2, timeout=3.0)
     server.config["generator"] = slow_frames()
-    server.launch()
     received = []
 
     async def subscriber():
@@ -160,6 +159,10 @@ async def test_netgear_async_pubsub():
 
     try:
         sub = asyncio.ensure_future(subscriber())
+        # bind SUB before PUB connects: on Windows a connect to an unbound port stalls ~2s,
+        # longer than the generator's head start, so PUB drops every frame
+        await asyncio.sleep(0)
+        server.launch()
         await asyncio.wait_for(server.task, 30)
         await server.aclose()
         await asyncio.wait_for(sub, 10)
