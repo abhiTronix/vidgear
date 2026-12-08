@@ -95,7 +95,7 @@ limitations under the License.
         * Fixed spurious "isn't a valid system path" warnings for GStreamer pipelines in GStreamer Pipeline Mode.
     - [x] **ScreenGear:**
         * Fixed capture area passed as `(top, left, width, height)`/`(left, top, width, height)` instead of `(left, top, right, bottom)` to `pyscreenshot` and `dxcam`, giving wrong size and position.
-        * Fixed `dxcam` capture thread dying on every `start()`, which froze `read()` on the first frame.
+        * Fixed `dxcam` capture thread dying on every `start()`, which froze `read()` on the first frame; it now uses paced one-shot grabs, so a static screen no longer blocks the thread or `stop()`.
         * Fixed `dxcam` camera not being released, so a new ScreenGear reused the old region.
         * Fixed `monitor=0` being rejected and out-of-range indexes raising `IndexError`.
         * Fixed `AttributeError` from `get_error_details()` _(removed in mss 8.0)_ hiding `ScreenShotError`, and `NameError` from `ScreenShotError` without mss installed.
