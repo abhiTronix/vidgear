@@ -1,0 +1,63 @@
+# Copyright (c) 2019 Abhishek Thakur(@abhiTronix) <abhi.una12@gmail.com>
+
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+
+#    http://www.apache.org/licenses/LICENSE-2.0
+
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: Run Frontend CI-Tests for WebGear & WebGear_RTC themes
+
+on:
+  push:
+    branches:
+      - testing
+    paths:
+      - "vidgear/gears/asyncio/**"
+      - "tests/frontend/**"
+      - "pyproject.toml"
+      - ".github/workflows/ci_frontend.yml"
+  pull_request:
+    branches:
+      - testing
+    paths:
+      - "vidgear/gears/asyncio/**"
+      - "tests/frontend/**"
+      - "pyproject.toml"
+      - ".github/workflows/ci_frontend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Playwright Test bundled themes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: install apt_dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -qq ffmpeg -y
+      - name: install pip_dependencies
+        run: |
+          python -m pip install -U pip
+          python -m pip install opencv-python-headless .[asyncio] pytest-playwright
+      - name: install playwright browsers
+        run: python -m playwright install --with-deps chromium
+      - name: Run playwright tests
+        run: python -m pytest tests/frontend -v --tracing=retain-on-failure
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-traces
+          path: test-results/
