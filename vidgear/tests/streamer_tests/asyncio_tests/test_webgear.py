@@ -25,7 +25,6 @@ import logging as log
 
 import cv2
 import pytest
-import requests
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import PlainTextResponse
@@ -168,8 +167,6 @@ def test_webgear_options(options):
     except Exception as e:
         if isinstance(e, (AssertionError, PermissionError)):
             pytest.xfail(str(e))
-        elif isinstance(e, requests.exceptions.Timeout):
-            logger.error(str(e))
         else:
             pytest.fail(str(e))
 
