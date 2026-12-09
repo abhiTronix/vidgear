@@ -164,7 +164,7 @@ def test_usb_camera_skips_framerate(fake2):
     stream = pigear_mod.PiGear(camera_num=1, framerate=10, colorspace="COLOR_RGB2BGR")
     try:
         assert "FrameRate" not in stream.stream.controls
-        assert 30 < stream.framerate < 70  # measured (fake runs ~60 fps), not the requested 10
+        assert stream.framerate == pytest.approx(60)  # measured, not requested 10
     finally:
         _close(stream)
 
