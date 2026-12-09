@@ -104,6 +104,8 @@ exclude = ["vidgear.tests*", "docs*"]
 
 [tool.setuptools.package-data]
 vidgear = ["py.typed"]
+# WebGear & WebGear_RTC default themes
+"vidgear.gears.asyncio" = ["webdata/**/*"]
 
 [tool.setuptools.dynamic]
 version = {attr = "vidgear.version.__version__"}

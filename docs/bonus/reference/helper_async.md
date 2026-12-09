@@ -30,10 +30,6 @@ limitations under the License.
 
 &nbsp;
 
-::: vidgear.gears.asyncio.helper.download_webdata
-
-&nbsp;
-
 ::: vidgear.gears.asyncio.helper.validate_webdata
 
 &nbsp;

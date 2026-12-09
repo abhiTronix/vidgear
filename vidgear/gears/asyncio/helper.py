@@ -23,46 +23,21 @@ limitations under the License.
 # import the necessary packages
 import logging as log
 import os
+import shutil
+from importlib.resources import files
 
 import cv2
 import numpy as np
-import requests
 from numpy.typing import NDArray
-from requests.adapters import HTTPAdapter
-from requests.packages.urllib3.util.retry import Retry
-from tqdm import tqdm
 
 # import helper packages
-from ..helper import logger_handler, mkdir_safe
+from ..helper import logger_handler
 
 # define logger
 logger = log.getLogger("Helper_Async")
 logger.propagate = False
 logger.addHandler(logger_handler())
 logger.setLevel(log.DEBUG)
-
-
-# set default timer for download requests
-DEFAULT_TIMEOUT = 3
-
-
-class TimeoutHTTPAdapter(HTTPAdapter):
-    """
-    A custom Transport Adapter with default timeouts
-    """
-
-    def __init__(self, *args, **kwargs):
-        self.timeout = DEFAULT_TIMEOUT
-        if "timeout" in kwargs:
-            self.timeout = kwargs["timeout"]
-            del kwargs["timeout"]
-        super().__init__(*args, **kwargs)
-
-    def send(self, request, **kwargs):
-        timeout = kwargs.get("timeout")
-        if timeout is None:
-            kwargs["timeout"] = self.timeout
-        return super().send(request, **kwargs)
 
 
 def create_blank_frame(frame: NDArray = None, text: str = "", logging: bool = False) -> NDArray:
@@ -197,7 +172,8 @@ def generate_webdata(
     logging: bool = False,
 ) -> str:
     """
-    Auto-Generates, and Auto-validates default data for WebGear and WebGear_RTC APIs.
+    Auto-Generates, and Auto-validates default data for WebGear and WebGear_RTC APIs,
+    by copying data-files bundled with vidgear package to given path.
 
     Parameters:
         path (string): path for generating data
@@ -211,23 +187,10 @@ def generate_webdata(
     if os.path.basename(path) != ".vidgear":
         path = os.path.join(path, ".vidgear")
 
-    # generate parent directory
+    # parent directory, and its critical HTML templates & js static subdirs
     path = os.path.join(path, c_name)
-    mkdir_safe(path, logging=logging)
-
-    # self-generate dirs
-    template_dir = os.path.join(path, "templates")  # generates HTML templates dir
-    static_dir = os.path.join(path, "static")  # generates static dir
-    # generate js & css static and favicon img subdirs
-    js_static_dir = os.path.join(static_dir, "js")
-    css_static_dir = os.path.join(static_dir, "css")
-    favicon_dir = os.path.join(static_dir, "img")
-
-    mkdir_safe(static_dir, logging=logging)
-    mkdir_safe(template_dir, logging=logging)
-    mkdir_safe(js_static_dir, logging=logging)
-    mkdir_safe(css_static_dir, logging=logging)
-    mkdir_safe(favicon_dir, logging=logging)
+    template_dir = os.path.join(path, "templates")
+    js_static_dir = os.path.join(path, "static", "js")
 
     # WebGear additionally needs its H.264 WebCodecs decoder worker
     js_files = ["custom.js", "videoFrameDecoderWorker.js"] if c_name == "webgear" else ["custom.js"]
@@ -239,32 +202,21 @@ def generate_webdata(
         or not validate_webdata(js_static_dir, js_files)
     ):
         logger.critical(
-            "Overwriting existing {} data-files with default data-files from the server!".format(
+            "Overwriting existing {} data-files with bundled default data-files!".format(
                 c_name.capitalize()
             )
             if overwrite_default
             else "Failed to detect critical {} data-files!".format(c_name.capitalize())
         )
-        # download default files
-        logging and logger.info(
-            "Downloading default data-files from the Gitlab Server: {}".format(
-                "https://gitlab.com/abhiTronix/vidgear-vitals"
-            )
+        # copy default files bundled with vidgear, other files in `path` are left untouched
+        logging and logger.info("Copying bundled default data-files to `{}`".format(path))
+        # (`copyfile` skips permission bits, as read-only installs would make copies read-only too)
+        shutil.copytree(
+            files(__package__) / "webdata" / c_name,
+            path,
+            copy_function=shutil.copyfile,
+            dirs_exist_ok=True,
         )
-        download_webdata(
-            template_dir,
-            c_name=c_name,
-            files=["index.html", "404.html", "500.html", "base.html"],
-            logging=logging,
-        )
-        download_webdata(css_static_dir, c_name=c_name, files=["custom.css"], logging=logging)
-        download_webdata(
-            js_static_dir,
-            c_name=c_name,
-            files=js_files,
-            logging=logging,
-        )
-        download_webdata(favicon_dir, c_name=c_name, files=["favicon-32x32.png"], logging=logging)
     else:
         # validate important data-files
         if logging:
@@ -273,111 +225,12 @@ def generate_webdata(
     return path
 
 
-def download_webdata(
-    path: str, c_name: str = "webgear", files: list | None = None, logging: bool = False
-) -> str:
-    """
-    Downloads given list of files for WebGear and WebGear_RTC APIs(if not available) from GitHub/Gitlab Servers,
-    and also Validates them.
-
-    Parameters:
-        path (string): path for downloading data
-        c_name (string): class name that is generating files
-        files (list): list of files to be downloaded
-        logging (bool): enables logging for its operations
-
-    **Returns:** A valid path as string.
-    """
-    if files is None:
-        files = []
-    basename = os.path.basename(path)
-    if logging:
-        logger.debug("Downloading {} data-files at `{}`".format(basename, path))
-
-    # list all registered urls
-    reg_urls = [
-        "https://gitlab.com/abhiTronix/vidgear-vitals/-/raw/main",
-        "https://raw.githubusercontent.com/abhiTronix/vidgear-vitals/main",
-    ]
-
-    # create session
-    with requests.Session() as http:
-        for url in reg_urls:
-            try:
-                for file in files:
-                    # get filename
-                    file_name = os.path.join(path, file)
-                    # get URL
-                    file_url = "{}/{}{}/{}/{}".format(
-                        url,
-                        c_name,
-                        "/static" if basename != "templates" else "",
-                        basename,
-                        file,
-                    )
-                    # download and write file to the given path
-                    logging and logger.debug("Downloading {} data-file: {}.".format(basename, file))
-
-                    with open(file_name, "wb") as f:
-                        # setup retry strategy
-                        retries = Retry(
-                            total=3,
-                            backoff_factor=1,
-                            status_forcelist=[429, 500, 502, 503, 504],
-                        )
-                        # Mount it for https usage
-                        adapter = TimeoutHTTPAdapter(timeout=2.0, max_retries=retries)
-                        http.mount("https://", adapter)
-                        response = http.get(file_url, stream=True)
-                        response.raise_for_status()
-                        total_length = (
-                            response.headers.get("content-length")
-                            if "content-length" in response.headers
-                            else len(response.content)
-                        )
-                        assert total_length is not None, (
-                            "[Helper:ERROR] :: Failed to retrieve files, check your Internet connectivity!"
-                        )
-                        bar = tqdm(total=int(total_length), unit="B", unit_scale=True)
-                        for data in response.iter_content(chunk_size=256):
-                            f.write(data)
-                            if len(data) > 0:
-                                bar.update(len(data))
-                        bar.close()
-            except AssertionError as e:
-                # raise if connection error
-                raise e
-            except Exception as e:
-                # log error
-                logger.exception(str(e))
-                # log event if necessary
-                url != reg_urls[1] and logger.error(
-                    "Download failed for Gitlab Server! Retrying from GitHub Server: {}".format(url)
-                )
-            else:
-                # break otherwise
-                break
-
-    if logging:
-        logger.debug("Verifying downloaded data:")
-    if validate_webdata(path, files=files, logging=logging):
-        if logging:
-            logger.info("Successful!")
-        return path
-    else:
-        raise RuntimeError(
-            "[Helper:ERROR] :: Failed to download required {} data-files at: {}, Check your Internet connectivity!".format(
-                basename, path
-            )
-        )
-
-
 def validate_webdata(path: str, files: list | None = None, logging: bool = False) -> bool:
     """
-    Validates, and also maintains downloaded list of files.
+    Validates given list of data-files at given path.
 
     Parameters:
-        path (string): path of downloaded files
+        path (string): path of data-files
         files (list): list of files to be validated
         logging (bool): enables logging for its operations
 
