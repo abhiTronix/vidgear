@@ -99,7 +99,7 @@ WebGear primarily operates in following modes, selectable with its [`streaming_m
 
 ??? tip "Disabling Auto-Generation process in WebGear"
 
-    Starting with vidgear `v0.3.0`, you can now completely disable Auto-Generation process in WebGear API using [`skip_generate_webdata`](params/#webgear-specific-attributes) optional boolean attribute. When `{skip_generate_webdata:True}`, no default data files will be downloaded or validated during initialization.
+    Starting with vidgear `v0.3.0`, you can now completely disable Auto-Generation process in WebGear API using [`skip_generate_webdata`](params/#webgear-specific-attributes) optional boolean attribute. When `{skip_generate_webdata:True}`, no default data files will be copied or validated during initialization.
 
     !!! warning "Only `/video` route is available when `{skip_generate_webdata:True}` in WebGear API. All other default routes will be JSONResponses with `404`/`500` status codes."
 
@@ -126,7 +126,7 @@ On initializing WebGear API, it automatically checks for three critical **data f
 
 ### Default Location
 
-- A _default location_ is the path of the directory where data files/folders are downloaded/generated/saved.
+- A _default location_ is the path of the directory where data files/folders are generated/saved.
 - By default, the `.vidgear` the folder at the home directory of your machine _(for e.g `/home/foo/.vidgear` on Linux :material-linux:)_ serves as the _default location_.
 - But you can also use WebGear's [`custom_data_location`](params/#webgear-specific-attributes) dictionary attribute to change/alter _default location_ path to somewhere else.
 
@@ -142,12 +142,15 @@ On initializing WebGear API, it automatically checks for three critical **data f
 
 !!! info
 
-    * You can also force trigger the Auto-generation process to overwrite existing data-files using [`overwrite_default_files`](params/#webgear-specific-attributes) dictionary attribute. Remember, only downloaded default data files(given above) will be overwritten in this process but any other file/folder will NOT be affected.
+    * You can also force trigger the Auto-generation process to overwrite existing data-files using [`overwrite_default_files`](params/#webgear-specific-attributes) dictionary attribute. Remember, only bundled default data files(given below) will be overwritten in this process but any other file/folder will NOT be affected.
 
     * It is advised to enable logging(`logging=True`) on the first run for easily identifying any runtime errors.
 
-- On triggering this process, WebGear API creates `webgear` directory, and `templates` and `static` folders inside along with `js`, `css`, `img` sub-folders at the assigned [_default location_](#default-location).
-- Thereby at this [_default location_](#default-location), the necessary default data files will be downloaded from a dedicated [**Github Server**](https://github.com/abhiTronix/vidgear-vitals) inside respective folders in the following order:
+??? new "New in v0.3.9"
+    Default data files are now bundled with vidgear package itself, and copied locally instead of being downloaded from [vidgear-vitals](https://github.com/abhiTronix/vidgear-vitals) repository. Hence, WebGear works fully offline _(e.g. air-gapped devices & containers)_, and its data files always match the installed vidgear version.
+
+- On triggering this process, WebGear API creates `webgear` directory at the assigned [_default location_](#default-location).
+- Thereby at this [_default location_](#default-location), the necessary default data files bundled with vidgear package will be copied inside respective folders in the following order:
 
 	```sh
 	.vidgear
@@ -168,7 +171,7 @@ On initializing WebGear API, it automatically checks for three critical **data f
 	6 directories, 8 files
 	```
 
-- Finally these downloaded files thereby are verified for errors and API proceeds for instantiating the Starlette application normally.
+- Finally these copied files thereby are verified for errors and API proceeds for instantiating the Starlette application normally.
 
 &thinsp;
 
@@ -177,7 +180,7 @@ On initializing WebGear API, it automatically checks for three critical **data f
 ??? new "Modernized in v0.3.7"
     WebGear's Default Theme `v0.2.0` adds the H.264 WebCodecs streaming engine with automatic MJPEG fallback, a live telemetry HUD _(status, codec, resolution, FPS, bandwidth & decode latency)_, and a modern dark UI with **zero external dependencies** _(no CDN fonts, icons or scripts)_.
 
-The WebGear API by default uses simple & elegant [**WebGear's Default Theme**](https://github.com/abhiTronix/vidgear-vitals#webgear-default-theme) which looks like something as follows:
+The WebGear API by default uses simple & elegant [**WebGear's Default Theme**](https://github.com/abhiTronix/vidgear/tree/master/vidgear/gears/asyncio/webdata/webgear) which looks like something as follows:
 
 ### Index.html
 

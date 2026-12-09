@@ -42,7 +42,7 @@ limitations under the License.
 
 ## Can WebGear always need Active Internet Connection?
 
-**Answer:** No, it just need internet only once during its [Auto-Generation Process ➶](../gears/webgear/#auto-generation-process) to download default data-files and it takes few seconds. You can also download files manually from [**Github Server**](https://github.com/abhiTronix/vidgear-vitals), otherwise you can also add [your own custom files](../gears/webgear/advanced/#rules-for-altering-webgear-files-and-folders). _For more information see [Data-Files Auto-Generation WorkFlow ➶](../gears/webgear/#data-files-auto-generation-workflow-for-webgear)_
+**Answer:** No. Since vidgear `v0.3.9`, default data-files are bundled with vidgear package itself, and its [Auto-Generation Process ➶](../gears/webgear/#auto-generation-process) just copies them locally, so WebGear works fully offline. You can also copy files manually from [**vidgear repository**](https://github.com/abhiTronix/vidgear/tree/master/vidgear/gears/asyncio/webdata/webgear), otherwise you can also add [your own custom files](../gears/webgear/advanced/#rules-for-altering-webgear-files-and-folders). _For more information see [Data-Files Auto-Generation WorkFlow ➶](../gears/webgear/#data-files-auto-generation-workflow-for-webgear)_
 
 &thinsp;
 
@@ -56,7 +56,7 @@ For accessing WebGear on different Client Devices on the network, use `"0.0.0.0"
 
 ## Can I manually place default files for WebGear?
 
-**Answer:** Yes, you can either download default files from [Github Server](https://github.com/abhiTronix/webgear_data), and manually place at [default location](../gears/webgear/#default-location), OR, you can yourself create the require three critical files _(i.e `index.html`, `404.html` & `500.html`)_  inside `templates` folder, and two script files _(i.e `custom.js` & `videoFrameDecoderWorker.js`)_ inside `static/js` folder at the [default location](../gears/webgear/#default-location), thereby you don't need any internet connection at all. _For more information see [Data-Files Auto-Generation WorkFlow ➶](../gears/webgear/#data-files-auto-generation-workflow-for-webgear)_
+**Answer:** Yes, you can either copy default files from [vidgear repository](https://github.com/abhiTronix/vidgear/tree/master/vidgear/gears/asyncio/webdata/webgear), and manually place at [default location](../gears/webgear/#default-location), OR, you can yourself create the require three critical files _(i.e `index.html`, `404.html` & `500.html`)_  inside `templates` folder, and two script files _(i.e `custom.js` & `videoFrameDecoderWorker.js`)_ inside `static/js` folder at the [default location](../gears/webgear/#default-location). _For more information see [Data-Files Auto-Generation WorkFlow ➶](../gears/webgear/#data-files-auto-generation-workflow-for-webgear)_
 
 &thinsp;
 

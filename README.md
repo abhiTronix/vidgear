@@ -603,6 +603,8 @@ WebGear API operates in two modes: **MJPEG Mode** _(default)_ uses an intraframe
 
 In layman's terms, WebGear acts as a powerful **Video Broadcaster** that transmits live video-frames to any web-browser in the network. Additionally, WebGear API also provides a special internal wrapper around [VideoGear](#videogear), which itself provides internal access to [CamGear](#camgear), [PiGear](#pigear), and [FFGear](#ffgear) APIs _(via the `api` parameter)_, thereby granting it exclusive power of broadcasting frames from any incoming stream. It also allows us to define our custom Server as source to transform frames easily before sending them across the network _(see this [doc][webgear-cs] example)_.
 
+WebGear ships its default web theme inside the vidgear package itself, so it works fully offline _(e.g. on air-gapped devices and containers)_, with no internet connection needed even on first run.
+
 **Below is a snapshot of a WebGear Video Server in action on Chrome browser:**
 
 <p align="center">
@@ -652,6 +654,8 @@ WebGear_RTC can handle [multiple consumers][webgear_rtc-mc] seamlessly and provi
 WebGear_RTC API works in conjunction with [**Starlette**][starlette]'s ASGI application and provides easy access to its complete framework. WebGear_RTC can also flexibly interact with Starlette's ecosystem of shared middleware, mountable applications, [Response classes](https://www.starlette.io/responses/), [Routing tables](https://www.starlette.io/routing/), [Static Files](https://www.starlette.io/staticfiles/), [Templating engine(with Jinja2)](https://www.starlette.io/templates/), etc.
 
 Additionally, WebGear_RTC API also provides a special internal wrapper around [VideoGear](#videogear), which itself provides internal access to [CamGear](#camgear), [PiGear](#pigear), and [FFGear](#ffgear) APIs, selectable via the `api` parameter.
+
+WebGear_RTC ships its default web theme inside the vidgear package itself, so it works fully offline _(e.g. on air-gapped devices and containers)_, with no internet connection needed even on first run.
 
 **Below is a snapshot of a WebGear_RTC Media Server in action on Chrome browser:**
 
