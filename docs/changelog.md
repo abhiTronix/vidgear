@@ -38,6 +38,10 @@ limitations under the License.
         * `monitor=0` captures all monitors combined with `mss`.
 
     - [x] 🚩 **PiGear:** Added `read(return_metadata=True)`, returning a `(frame, metadata)` tuple from the same Picamera2 capture, and a read-only `metadata` attribute with the latest frame's metadata _(e.g. `SensorTimestamp`, `ExposureTime`, and Raspberry Pi AI Camera (IMX500) output tensors)_.
+    - [x] 📦 **WebGear & WebGear_RTC: Bundled Default Themes:**
+        * Default theme data-files _(WebGear & WebGear_RTC Default Theme `v0.2.0`)_ now ship inside vidgear package _(`vidgear/gears/asyncio/webdata`)_, and Auto-Generation copies them locally instead of downloading them from `vidgear-vitals` repository.
+        * Both APIs now work fully offline _(e.g. air-gapped devices & containers)_ even on first run, and data-files always match the installed vidgear version.
+        * `custom_data_location`, `overwrite_default_files` and `skip_generate_webdata` work as before.
 
 ??? success "Updates/Improvements"
     - [x] **CamGear:**
@@ -46,6 +50,8 @@ limitations under the License.
         * Stream Mode errors now include the underlying yt-dlp error.
     - [x] **YT_backend:** `std_headers` mapped to per-instance `http_headers` instead of mutating yt-dlp's global headers; removed no-op `dump_single_json`.
     - [x] **Helper:** `capPropId` returns `None` for non-integer `cv2` attributes _(e.g. `VideoCapture`)_.
+    - [x] **Asyncio Helper:** `generate_webdata` copies bundled data-files via `importlib.resources`, without copying permission bits _(so read-only installs don't make copies read-only)_, and leaves other files at given path untouched.
+    - [x] **Setup:** Bundled theme data-files declared as package-data in `pyproject.toml`, adding ~24KB to the wheel.
     - [x] **PiGear/ScreenGear:** Colorspaces must be `COLOR_*` names.
     - [x] **PiGear:**
         * Picamera2 backend detects hardware failures with Picamera2's own capture timeout _(`capture_request(wait=...)`)_ instead of a watchdog thread; the legacy watchdog now sleeps instead of busy-spinning.
@@ -64,6 +70,9 @@ limitations under the License.
         * Init errors now keep their cause _(`raise ... from e`)_; on Wayland, the error suggests a pyscreenshot `backend`.
         * Grab code merged into one private method.
     - [x] **CI:** Linux tests run under `xvfb-run`, so ScreenGear is tested on all CI platforms; `pyscreenshot` installed explicitly.
+    - [x] **CI:**
+        * Added GitHub Actions workflow running Playwright frontend tests of bundled themes in real Chromium _(moved from `vidgear-vitals`)_, triggered by asyncio or theme changes only.
+        * Ruff now also lints and format-checks `tests/`.
     - [x] **Tests:**
         * Rewrote ScreenGear tests to check frame shape, channels and capture-area size per backend, monitor indexes, errors, `read()` after `stop()` and `dxcam`; re-enabled them on Windows.
         * Rewrote CamGear Stream Mode tests to check frames and resolutions, with `pytest.raises` for invalid URLs and playlists; added mocked yt-dlp resolution-label and header tests.
@@ -72,6 +81,8 @@ limitations under the License.
         * Added CamGear tests for open-time properties, invalid options/colorspaces, context manager, `stop()` without `start()`, and GStreamer pipelines _(when OpenCV is built with GStreamer)_; added `capPropId` tests.
         * GStreamer support test now checks against OpenCV's build information.
         * Added WriteGear Non-Compression test for `VIDEOWRITER_PROP_*` properties, including one the backend rejects.
+        * Added Playwright frontend tests for WebGear _(H.264, MJPEG fallbacks, fullscreen, error pages, static assets)_ and WebGear_RTC _(stream & performance overlay, multiple viewers, offer failures, reload, reconnect, fullscreen, error pages, static assets, zero third-party requests)_ themes under `tests/frontend`, served from bundled data-files.
+        * Added test for bundled data-files being copied byte-identical, kept unless overwritten, and extra files left untouched; dropped obsolete download-timeout handling from WebGear data-files tests.
         * Added a fake `picamera2` and PiGear tests for its Picamera2 backend _(framerate, USB cameras, sensor mode, option validation, invalid config, init and capture failures, backend choice, `stop()`, watchdog CPU, hardware failure, metadata, format warnings)_, plus hardware tests that run on a Raspberry Pi; `pytest.raises` replaces `xfail` in existing cases; `pigear.py` is no longer excluded from coverage.
     - [x] **Docs:**
         * Documented open-time properties, hardware-accelerated decoding, `format_sort`/`js_runtimes` in `STREAM_PARAMS`, YouTube codec/JavaScript runtime requirements, and approximate resolution labels.
@@ -79,6 +90,7 @@ limitations under the License.
         * Added CamGear FAQs for GPU decoding and `certificate verify failed` errors; noted `-1` from `get()` on OpenCV 5.x.
         * Updated OpenCV requirement to 4.5.2+ in installation docs and README, fixed OpenCV `3.4` links, mislabelled VideoWriter links and `cv2.write()` references.
         * Documented `VIDEOWRITER_PROP_*` properties in WriteGear Non-Compression Mode.
+        * WebGear & WebGear_RTC: Updated Auto-Generation process, FAQs, README and default theme links for bundled data-files; removed `download_webdata` from helper reference.
         * Fixed WriteGear GStreamer examples: the `output_params` snippet didn't enable GStreamer Pipeline Mode, and `avenc_mpeg4` ignored its `bitrate`, so the examples now use `x264enc bitrate=1000` _(1 Mbps)_ with `I420` frames.
         * ScreenGear: fixed `(gpu_idx, monitor_idx)` tuple order, `0` _(not `-1`)_ for all monitors, `pyscreenshot` link and backend list _(now Wayland-focused)_; documented `dxcam_target_fps`, default `monitor`, and that `monitor` selects a `dxcam` output on Windows; retitled the dual-GPU `dxcam` FAQ.
         * PiGear: fixed `SyntaxError` examples, `auto_align_output_config` → `auto_align_output_size`, `exposure_compensation` in Picamera2 examples, `COLOR_YUV420p2BGR` tip, USB camera example _(`MJPEG` + `COLOR_RGB2BGR`)_ and `AnalogueGain` value.
@@ -87,7 +99,8 @@ limitations under the License.
 
 ??? danger "Breaking Updates/Changes"
     - [ ] 💥 **OpenCV:** Dropped OpenCV 3.x support; VidGear now requires OpenCV 4.5.2 or newer _(4.x and 5.x)_.
-    - [ ] 💥 **Helper:** Removed `check_CV_version`.
+    - [ ] 💥 **Helper:** Removed `check_CV_version`, and unused `dimensions_to_resolutions`.
+    - [ ] 💥 **Asyncio Helper:** Removed `download_webdata` and `TimeoutHTTPAdapter` from `vidgear.gears.asyncio.helper`, as WebGear & WebGear_RTC no longer download data-files.
     - [ ] 💥 **ScreenGear:**
         * `mss` replaces `pyscreenshot` as the default backend; on multi-monitor X11, use `monitor=0` to keep capturing all screens.
         * `pyscreenshot` removed from the `core` and `asyncio` extras; install it yourself to use `backend`.

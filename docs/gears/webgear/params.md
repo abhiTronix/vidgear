@@ -177,7 +177,7 @@ This parameter can be used to pass user-defined parameter to WebGear API by form
 
 * **`overwrite_default_files`** _(boolean)_ : Can be used to force trigger the [Auto-generation process](./#auto-generation-process) to overwrite existing data-files. Its usage is as follows:
 
-    !!! danger "Remember only [downloaded files](./#auto-generation-process) will be overwritten in this process, and any other file/folder will NOT be affected/overwritten."
+    !!! danger "Remember only [bundled default files](./#auto-generation-process) will be overwritten in this process, and any other file/folder will NOT be affected/overwritten."
 
     ```python
     # force trigger the Auto-generation process
@@ -257,7 +257,7 @@ This parameter can be used to pass user-defined parameter to WebGear API by form
     WebGear(logging=True, **options)
     ```
 
-* **`skip_generate_webdata`** _(boolean)_ : Can be used to completely disable Data-Files Auto-Generation WorkFlow in WebGear API, and thereby no default data files will be downloaded or validated during its initialization. Its default value is `False`. Its usage is as follows:
+* **`skip_generate_webdata`** _(boolean)_ : Can be used to completely disable Data-Files Auto-Generation WorkFlow in WebGear API, and thereby no default data files will be copied or validated during its initialization. Its default value is `False`. Its usage is as follows:
 
     ??? new "New in v0.3.0"
         `skip_generate_webdata` attribute was added in `v0.3.0`.
