@@ -1,0 +1,40 @@
+<!--
+===============================================
+vidgear library source-code is deployed under the Apache 2.0 License:
+
+Copyright (c) 2019 Abhishek Thakur(@abhiTronix) <abhi.una12@gmail.com>
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+===============================================
+
+-->
+{% extends "base.html" %}
+{% block content %}
+<h1 class="glow">WebGear_RTC Video Feed</h1>
+<div id="player" class="player" title="click once to toggle fullscreen"
+    data-offer="offer"
+    data-close="close_connection"
+    data-ice-servers='{{ ice_servers | default([]) | tojson }}'>
+    <video id="video" aria-label="Live video feed" autoplay playsinline muted></video>
+    <div class="hud" aria-live="polite">
+        <span id="hud-status" class="pill status" data-state="connecting">connecting</span>
+        <span id="hud-codec" class="pill"></span>
+        <span id="hud-res" class="pill"></span>
+        <span id="hud-fps" class="pill"></span>
+        <span id="hud-rate" class="pill"></span>
+        <span id="hud-rtt" class="pill"></span>
+        <span id="hud-buffer" class="pill"></span>
+        <span id="hud-loss" class="pill"></span>
+    </div>
+</div>
+{% endblock %}
