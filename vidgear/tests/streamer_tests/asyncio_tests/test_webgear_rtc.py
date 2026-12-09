@@ -29,8 +29,8 @@ import pytest
 
 try:
     import av  # noqa: F401  # aiortc dependency
-except ValueError as e:
-    # PyAV wheels on Windows intermittently raise "av.frame.Frame size changed, may indicate binary incompatibility"
+except (ValueError, AttributeError, ImportError) as e:
+    # PyAV wheels on Windows intermittently load mixed-version binaries: "size changed" ValueError or circular-import AttributeError
     pytest.skip(f"PyAV unusable: {e}", allow_module_level=True)
 from aiortc import RTCPeerConnection, RTCSessionDescription
 from aiortc.mediastreams import MediaStreamError
