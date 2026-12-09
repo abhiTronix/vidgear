@@ -20,7 +20,7 @@ limitations under the License.
 
 # Release Notes
 
-## v0.3.9 (In-progress)
+## v0.3.9 (2026-12-10)
 
 ???+ tip "New Features"
     - [x] ⚡️ **CamGear: Open-time properties:**
@@ -36,7 +36,6 @@ limitations under the License.
     - [x] 🚩 **ScreenGear:**
         * `mss` is now the default backend when `dxcam` isn't used, capturing the primary monitor.
         * `monitor=0` captures all monitors combined with `mss`.
-
     - [x] 🚩 **PiGear:** Added `read(return_metadata=True)`, returning a `(frame, metadata)` tuple from the same Picamera2 capture, and a read-only `metadata` attribute with the latest frame's metadata _(e.g. `SensorTimestamp`, `ExposureTime`, and Raspberry Pi AI Camera (IMX500) output tensors)_.
     - [x] 📦 **WebGear & WebGear_RTC: Bundled Default Themes:**
         * Default theme data-files _(WebGear & WebGear_RTC Default Theme `v0.2.0`)_ now ship inside vidgear package _(`vidgear/gears/asyncio/webdata`)_, and Auto-Generation copies them locally instead of downloading them from `vidgear-vitals` repository.
@@ -69,10 +68,12 @@ limitations under the License.
         * Incomplete capture-area dimensions are ignored with a warning; `backend` given with `monitor` warns.
         * Init errors now keep their cause _(`raise ... from e`)_; on Wayland, the error suggests a pyscreenshot `backend`.
         * Grab code merged into one private method.
-    - [x] **CI:** Linux tests run under `xvfb-run`, so ScreenGear is tested on all CI platforms; `pyscreenshot` installed explicitly.
+    - [x] **Dependencies:** Raised minimum versions: `yt-dlp>=2026.12.6`, `simplejpeg>=1.10.1`, `msgspec>=0.23.0`, `aiortc>=1.17.2`, `uvicorn>=0.55.0`, and `paramiko>=5.1.0`/`tornado>=6.6.2` _(Windows)_; updated `poetry.lock`.
     - [x] **CI:**
+        * Linux tests run under `xvfb-run`, so ScreenGear is tested on all CI platforms; `pyscreenshot` installed explicitly.
         * Added GitHub Actions workflow running Playwright frontend tests of bundled themes in real Chromium _(moved from `vidgear-vitals`)_, triggered by asyncio or theme changes only.
-        * Ruff now also lints and format-checks `tests/`.
+        * Ruff now also lints and format-checks `tests/`; applied `ruff format` repo-wide, CI fails on format drift, and `ruff` is pinned to `0.17.6`.
+        * CircleCI: `testing` pushes are diffed against the previous pipeline's commit _(falling back to `HEAD~1`)_, so multi-commit pushes ending in a docs-only commit no longer skip tests; PR path-filter now skips the same docs/theme-only changes as the push filter.
     - [x] **Tests:**
         * Rewrote ScreenGear tests to check frame shape, channels and capture-area size per backend, monitor indexes, errors, `read()` after `stop()` and `dxcam`; re-enabled them on Windows.
         * Rewrote CamGear Stream Mode tests to check frames and resolutions, with `pytest.raises` for invalid URLs and playlists; added mocked yt-dlp resolution-label and header tests.
@@ -83,6 +84,7 @@ limitations under the License.
         * Added WriteGear Non-Compression test for `VIDEOWRITER_PROP_*` properties, including one the backend rejects.
         * Added Playwright frontend tests for WebGear _(H.264, MJPEG fallbacks, fullscreen, error pages, static assets)_ and WebGear_RTC _(stream & performance overlay, multiple viewers, offer failures, reload, reconnect, fullscreen, error pages, static assets, zero third-party requests)_ themes under `tests/frontend`, served from bundled data-files.
         * Added test for bundled data-files being copied byte-identical, kept unless overwritten, and extra files left untouched; dropped obsolete download-timeout handling from WebGear data-files tests.
+        * WebGear_RTC tests skip when PyAV import fails on binary incompatibility _(intermittent with Windows wheels)_; fixed NetGear_Async PUB/SUB test race on Windows _(subscriber now binds before PUB connects)_.
         * Added a fake `picamera2` and PiGear tests for its Picamera2 backend _(framerate, USB cameras, sensor mode, option validation, invalid config, init and capture failures, backend choice, `stop()`, watchdog CPU, hardware failure, metadata, format warnings)_, plus hardware tests that run on a Raspberry Pi; `pytest.raises` replaces `xfail` in existing cases; `pigear.py` is no longer excluded from coverage.
     - [x] **Docs:**
         * Documented open-time properties, hardware-accelerated decoding, `format_sort`/`js_runtimes` in `STREAM_PARAMS`, YouTube codec/JavaScript runtime requirements, and approximate resolution labels.
@@ -90,6 +92,8 @@ limitations under the License.
         * Added CamGear FAQs for GPU decoding and `certificate verify failed` errors; noted `-1` from `get()` on OpenCV 5.x.
         * Updated OpenCV requirement to 4.5.2+ in installation docs and README, fixed OpenCV `3.4` links, mislabelled VideoWriter links and `cv2.write()` references.
         * Documented `VIDEOWRITER_PROP_*` properties in WriteGear Non-Compression Mode.
+        * Added CamGear context manager example; restructured README WebGear modes into MJPEG/H.264 list.
+        * Updated citation to VidGear v0.3.8 with new Zenodo DOI.
         * WebGear & WebGear_RTC: Updated Auto-Generation process, FAQs, README and default theme links for bundled data-files; removed `download_webdata` from helper reference.
         * Fixed WriteGear GStreamer examples: the `output_params` snippet didn't enable GStreamer Pipeline Mode, and `avenc_mpeg4` ignored its `bitrate`, so the examples now use `x264enc bitrate=1000` _(1 Mbps)_ with `I420` frames.
         * ScreenGear: fixed `(gpu_idx, monitor_idx)` tuple order, `0` _(not `-1`)_ for all monitors, `pyscreenshot` link and backend list _(now Wayland-focused)_; documented `dxcam_target_fps`, default `monitor`, and that `monitor` selects a `dxcam` output on Windows; retitled the dual-GPU `dxcam` FAQ.
@@ -141,6 +145,12 @@ limitations under the License.
         * Fixed camera never being closed, so reopening it failed with `Device or resource busy`; also on failed init.
         * Fixed `stop()` hanging forever on a blocked capture after a hardware failure.
         * Fixed `camera_num` warning printing a literal `{}`.
+
+??? question "Pull Requests"
+    * PR #492
+    * PR #490
+    * PR #489
+    * PR #488
 
 ## v0.3.8 (2026-11-23)
 
