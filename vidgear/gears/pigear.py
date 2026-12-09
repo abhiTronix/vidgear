@@ -64,7 +64,7 @@ class PiGear:
     control and functionality for Raspberry Pi camera modules.
 
     PiGear handles common configuration parameters and non-standard settings for various camera types, simplifying the integration process. PiGear currently supports picamera2 API parameters such as
-    `sensor`, `controls`, `transform`, and `stride`, with internal type and sanity checks for robust performance.
+    `sensor`, `controls`, `transform`, `format`, `buffer_count` and `queue`, with internal type and sanity checks for robust performance.
 
     While primarily focused on Raspberry Pi camera modules, PiGear also provides basic functionality for USB webcams only with Picamera2 API, along with the ability to accurately differentiate between
     USB and Raspberry Pi cameras using metadata.
@@ -76,11 +76,11 @@ class PiGear:
 
     Furthermore, PiGear supports the use of multiple camera modules, including those found on Raspberry Pi Compute Module IO boards and USB cameras _(only with Picamera2 API)_.
 
-    ??? new "Threaded Internal Timer :material-camera-timer:"
-        PiGear ensures proper resource release during the termination of the API, preventing potential issues or resource leaks. PiGear API internally implements a
-        ==Threaded Internal Timer== that silently keeps active track of any frozen-threads or hardware-failures and exits safely if any do occur. This means that if
-        you're running the PiGear API in your script and someone accidentally pulls the Camera-Module cable out, instead of going into a possible kernel panic,
-        the API will exit safely to save resources.
+    ??? new "Hardware-failure detection :material-camera-timer:"
+        PiGear ensures proper resource release during the termination of the API, preventing potential issues or resource leaks. PiGear API silently keeps active
+        track of any frozen-threads or hardware-failures _(through picamera2's own capture timeout, or a ==Threaded Internal Timer== on legacy picamera)_ and exits
+        safely if any do occur. This means that if you're running the PiGear API in your script and someone accidentally pulls the Camera-Module cable out,
+        instead of going into a possible kernel panic, the API will exit safely to save resources.
 
     !!! failure "Make sure to [enable Raspberry Pi hardware-specific settings](https://picamera.readthedocs.io/en/release-1.13/quickstart.html) prior using this API, otherwise nothing will work."
     """
@@ -113,55 +113,63 @@ class PiGear:
         # print current version
         logcurr_vidgear_ver(logging=self.__logging)
 
+        # reformat dict
+        options = {str(k).strip(): v for k, v in options.items()}
+
+        # backend is chosen per instance, never by mutating the module global
+        self.__picamera2 = picamera2 is not None
+        enforce_legacy_picamera = options.pop("enforce_legacy_picamera", False)
+        if isinstance(enforce_legacy_picamera, bool) and enforce_legacy_picamera:
+            if picamera is None:
+                logger.error(
+                    "`picamera` is unavailable or unsupported on this system, `enforce_legacy_picamera` cannot be honoured!"
+                )
+                import_dependency_safe("picamera")
+            logger.critical(
+                "Enforcing legacy picamera API for this run. picamera2 API access will be disabled!"
+            )
+            self.__picamera2 = False
+
         # raise error(s) for critical Class imports
-        global picamera2
-        if picamera2:
+        if self.__picamera2:
             # log if picamera2
             self.__logging and logger.info("picamera2 API is currently being accessed.")
         elif picamera:
             # switch to picamera otherwise
-            logger.critical(
+            picamera2 is None and logger.critical(
                 "picamera2 library not installed on this system. Defaulting to legacy picamera API."
+            )
+            logger.warning(
+                "Legacy picamera is unmaintained and unsupported on 64-bit/Bookworm+ OS. Kindly migrate to picamera2!"
             )
         else:
             # raise error if none
             import_dependency_safe("picamera")
 
-        assert isinstance(framerate, (int, float)) and framerate > 0.0, (
-            "[PiGear:ERROR] :: Input framerate value `{}` is a Invalid! Kindly read docs.".format(
-                framerate
+        # `assert` is stripped under `python -O`, so validate explicitly
+        if not (isinstance(framerate, (int, float)) and framerate > 0.0):
+            raise ValueError(
+                "[PiGear:ERROR] :: Input framerate value `{}` is invalid! Kindly read docs.".format(
+                    framerate
+                )
             )
-        )
-        assert isinstance(resolution, (tuple, list)) and len(resolution) == 2, (
-            "[PiGear:ERROR] :: Input resolution value `{}` is a Invalid! Kindly read docs.".format(
-                resolution
+        if not (
+            isinstance(resolution, (tuple, list))
+            and len(resolution) == 2
+            and all(isinstance(x, int) and x > 0 for x in resolution)
+        ):
+            raise ValueError(
+                "[PiGear:ERROR] :: Input resolution value `{}` is invalid! Kindly read docs.".format(
+                    resolution
+                )
             )
-        )
         if not (isinstance(camera_num, int) and camera_num >= 0):
+            logger.warning(
+                "Input camera_num value `{}` is invalid, Defaulting to index 0!".format(camera_num)
+            )
             camera_num = 0
-            logger.warning("Input camera_num value `{}` is invalid, Defaulting to index 0!")
 
-        # reformat dict
-        options = {str(k).strip(): v for k, v in options.items()}
-
-        # check if legacy picamera backend is enforced
-        enforce_legacy_picamera = options.pop("enforce_legacy_picamera", False)
-        if isinstance(enforce_legacy_picamera, bool) and enforce_legacy_picamera:
-            # check if picamera library is available.
-            if picamera:
-                logger.critical(
-                    "Enforcing legacy picamera API for this run. picamera2 API access will be disabled!"
-                )
-                # disable picamera2
-                picamera2 = None
-            else:
-                # raise error otherwise
-                logger.error(
-                    "`picamera` is unavailable or unsupported on this system, `enforce_legacy_picamera` will be discarded!"
-                )
-                import_dependency_safe("picamera")
-
-        if picamera2:
+        if self.__picamera2:
             # handle logging
             not (self.__logging) and not os.getenv("LIBCAMERA_LOG_LEVELS", False) and logger.info(
                 "Kindly set `LIBCAMERA_LOG_LEVELS=2` environment variable to disable common libcamera API messages."
@@ -174,10 +182,8 @@ class PiGear:
             camera_metadata = next(x for x in cameras_metadata if x["Num"] == camera_num)
             # check connected camera is USB or I2C
             self.__camera_is_usb = "usb" in camera_metadata["Id"]
-            # handle framerate control
-            if not self.__camera_is_usb:
-                self.__camera.set_controls({"FrameRate": framerate})
-            else:
+            # framerate is applied via config controls (configure() discards earlier set_controls)
+            if self.__camera_is_usb:
                 logger.warning(
                     "USB camera detected. Setting input framerate is NOT supported with Picamera2 API!"
                 )
@@ -210,7 +216,7 @@ class PiGear:
         # define timeout variable default value(handles hardware failures)
         self.__failure_timeout = options.pop("HWFAILURE_TIMEOUT", 2.0)
         if isinstance(self.__failure_timeout, (int, float)):
-            if not (10.0 > self.__failure_timeout > 1.0):
+            if not (1.0 <= self.__failure_timeout <= 10.0):
                 raise ValueError(
                     "[PiGear:ERROR] :: `HWFAILURE_TIMEOUT` value can only be between 1.0 ~ 10.0"
                 )
@@ -220,9 +226,14 @@ class PiGear:
         else:
             # reset improper values
             self.__failure_timeout = 2.0
+        # never time out between two legitimately slow frames
+        self.__failure_timeout = max(self.__failure_timeout, 2.0 / framerate)
+
+        # latest `(frame, metadata)`, swapped in one assignment so the pair always matches
+        self.__latest = (None, None)
 
         try:
-            if picamera2:
+            if self.__picamera2:
                 # define common supported picamera2 config parameters
                 valid_config_options = [
                     "auto_align_output_size",  # internal
@@ -279,23 +290,16 @@ class PiGear:
                         )
                         del options["format"]
                     else:
-                        # `colorspace` parameter must define with  `format` optional parameter
-                        # unless format is MPEG (tested)
-                        (colorspace is not None or options["format"] == "MPEG") and logger.warning(
-                            "Custom Output frames `format={}` detected. It is advised to define `colorspace` parameter or handle this format manually in your code!".format(
+                        # no USB format is BGR: MJPEG decodes to RGB, YUYV is packed 2-channel
+                        colorspace is None and logger.warning(
+                            "USB camera `format={}` frames are NOT BGR (MJPEG -> RGB, YUYV -> packed 2-channel). It is advised to define `colorspace` parameter or handle this format manually in your code!".format(
                                 options["format"]
                             )
                         )
                 else:
-                    # `colorspace` parameter must define with  `format` optional parameter
-                    # unless format is either BGR or BGRA
+                    # warn unless format is already BGR (RGB888) or BGRA (XRGB8888)
                     (
-                        colorspace is not None
-                        or options["format"]
-                        in [
-                            "RGB888",
-                            "XRGB8888",
-                        ]
+                        colorspace is None and options["format"] not in ["RGB888", "XRGB8888"]
                     ) and logger.warning(
                         "Custom Output frames `format={}` detected. It is advised to define `colorspace` parameter or handle this format manually in your code!".format(
                             options["format"]
@@ -305,10 +309,10 @@ class PiGear:
                 # enable verbose logging mode (handled by Picamera2 API)
                 verbose = options.pop("enable_verbose_logs", False)
                 if self.__logging and isinstance(verbose, bool) and verbose:
-                    self.__camera.set_logging(Picamera2.DEBUG)
+                    Picamera2.set_logging(log.DEBUG)
                 else:
                     # setup logging
-                    self.__camera.set_logging(Picamera2.WARNING)
+                    Picamera2.set_logging(log.WARNING)
 
                 # handle transformations, if specified
                 transform = options.pop("transform", Transform())
@@ -331,14 +335,12 @@ class PiGear:
                     )
                     # delete all unsupported control keys
                     sensor = {x: y for x, y in sensor.items() if x in valid_sensor}
-                    # remove size if output size is defined
-                    if "output_size" in sensor:
-                        del options["size"]
-                        logger.critical(
-                            "Overriding output frame size with `output_size={}!".format(
-                                sensor["output_size"]
-                            )
+                    # `output_size` picks the sensor mode; the ISP still scales to `resolution`
+                    "output_size" in sensor and self.__logging and logger.debug(
+                        "Selecting sensor mode `output_size={}`; output frames stay at `{}`.".format(
+                            sensor["output_size"], options["size"]
                         )
+                    )
                 else:
                     logger.warning("`sensor` value is of invalid type, Discarding!")
                     sensor = {}
@@ -381,7 +383,11 @@ class PiGear:
                 # check if auto-align camera configuration is specified
                 auto_align_output_size = options.pop("auto_align_output_size", False)
 
-                # create default configuration for camera
+                # `FrameRate` is picamera2's virtual control for `FrameDurationLimits`
+                if not self.__camera_is_usb:
+                    controls = {"FrameRate": framerate} | controls
+
+                # create default configuration for camera (keeps the raw stream: IMX500 helpers read its size)
                 config = self.__camera.create_preview_configuration(
                     main=options,
                     transform=transform,
@@ -417,8 +423,9 @@ class PiGear:
                     )
                     setattr(self.__camera, key, value)
         except Exception as e:
-            # Catch if any error occurred
-            logger.exception(str(e))
+            # fail loudly: a silent fallback runs picamera2's 640x480 XBGR8888 default
+            self.__camera.close()
+            raise ValueError("[PiGear:ERROR] :: Invalid camera configuration: {}".format(e)) from e
 
         # separately handle colorspace value to int conversion
         if colorspace is not None:
@@ -431,8 +438,8 @@ class PiGear:
                 )
 
         # enable rgb capture array thread and capture stream
-        if not picamera2:
-            self.__rawCapture = PiRGBArray(self.__camera, size=resolution)
+        if not self.__picamera2:
+            self.__rawCapture = PiRGBArray(self.__camera)
             self.stream = self.__camera.capture_continuous(
                 self.__rawCapture, format="bgr", use_video_port=True
             )
@@ -440,26 +447,39 @@ class PiGear:
         # initialize frame variable
         # with captured frame
         try:
-            if picamera2:
+            if self.__picamera2:
                 # start camera thread
                 self.__camera.start()
-                # capture frame array
-                self.frame = self.__camera.capture_array("main")
+                # capture frame array; libcamera drops ~7 startup frames (AE/AWB), so wait longer
+                frame, metadata = self.__capture(wait=self.__failure_timeout + 10.0 / framerate)
+                # USB cameras ignore `framerate` and report no `FrameDuration`: measure it
+                if self.__camera_is_usb:
+                    ts = [
+                        self.__camera.capture_metadata(wait=self.__failure_timeout)[
+                            "SensorTimestamp"
+                        ]
+                        for _ in range(5)
+                    ]
+                    self.framerate = 4e9 / (ts[-1] - ts[0])
+                    self.__logging and logger.debug(
+                        "USB camera framerate measured: {:.2f}".format(self.framerate)
+                    )
                 # assign camera as stream for setting
                 # parameters after starting the camera
                 self.stream = self.__camera
             else:
                 # capture frame array from stream
                 stream = next(self.stream)
-                self.frame = stream.array
+                frame, metadata = stream.array, None
                 self.__rawCapture.seek(0)
                 self.__rawCapture.truncate()
             # render colorspace if defined
-            if self.frame is not None and self.color_space is not None:
-                self.frame = cv2.cvtColor(self.frame, self.color_space)
+            if frame is not None and self.color_space is not None:
+                frame = cv2.cvtColor(frame, self.color_space)
+            self.__latest = (frame, metadata)
         except Exception as e:
-            logger.exception(str(e))
-            raise RuntimeError("[PiGear:ERROR] :: Camera Module failed to initialize!")
+            self.__camera.close()
+            raise RuntimeError("[PiGear:ERROR] :: Camera Module failed to initialize!") from e
 
         # applying time delay to warm-up picamera only if specified
         if time_delay and isinstance(time_delay, (int, float)):
@@ -489,16 +509,17 @@ class PiGear:
         self.__thread.daemon = True
         self.__thread.start()
 
-        # Start internal timer thread
-        self.__timer = Thread(target=self.__timeit, name="PiTimer", args=())
-        self.__timer.daemon = True
-        self.__timer.start()
+        # picamera2 times out natively (`capture_request(wait=...)`), legacy needs a watchdog
+        if not self.__picamera2:
+            self.__timer = Thread(target=self.__timeit, name="PiTimer", args=())
+            self.__timer.daemon = True
+            self.__timer.start()
 
         return self
 
     def __timeit(self):
         """
-        Threaded Internal Timer that keep checks on thread execution timing
+        Threaded Internal Timer that keep checks on thread execution timing (legacy picamera only)
         """
         # assign current time
         self.__t_elapsed = time.time()
@@ -512,15 +533,28 @@ class PiGear:
                 # prepare for clean exit
                 self.__exceptions = True
                 self.__terminate = True  # self-terminate
+            # sleep, a busy loop holds the GIL and starves the capture thread
+            time.sleep(0.1)
 
     def __update(self):
         """
-        A **Threaded Frames Extractor**, that keep iterating frames from PiCamera API to a internal monitored deque,
-        until the thread is terminated, or frames runs out.
+        A **Threaded Frames Extractor**, that keeps grabbing the latest frame from the camera API
+        until the thread is terminated, or frames run out.
         """
         # keep looping infinitely until the thread is terminated
         while not (self.__terminate):
-            if not picamera2:
+            if self.__picamera2:
+                try:
+                    frame, metadata = self.__capture()
+                except TimeoutError:
+                    self.__logging and logger.critical("Camera Module Disconnected!")
+                    self.__camera.cancel_all_and_flush()
+                    self.__exceptions = True
+                    break
+                except Exception:
+                    self.__exceptions = sys.exc_info()
+                    break
+            else:
                 try:
                     # Try to iterate next frame from generator
                     stream = next(self.stream)
@@ -528,15 +562,9 @@ class PiGear:
                     # catch and save any exceptions
                     self.__exceptions = sys.exc_info()
                     break  # exit
-
-            # __update timer
-            self.__t_elapsed = time.time()
-
-            # grab the frame from the stream
-            if picamera2:
-                frame = self.__camera.capture_array("main")
-            else:
-                frame = stream.array
+                # __update timer
+                self.__t_elapsed = time.time()
+                frame, metadata = stream.array, None
                 # clear the stream in preparation
                 # for the next frame
                 self.__rawCapture.seek(0)
@@ -554,51 +582,63 @@ class PiGear:
                     self.color_space = None
                     self.__logging and logger.exception(str(e))
                     logger.warning("Assigned colorspace value is invalid. Discarding!")
-                self.frame = color_frame if color_frame is not None else frame
-            else:
-                self.frame = frame
+                frame = color_frame if color_frame is not None else frame
+            self.__latest = (frame, metadata)
 
         # terminate processes
-        if not (self.__terminate):
-            self.__terminate = True
+        self.__terminate = True
 
-        # release resources
-        if picamera2:
-            self.__camera.stop()
-        else:
-            self.__rawCapture.close()
-            self.__camera.close()
-
-    def read(self) -> NDArray:
+    def __capture(self, wait: float | None = None) -> tuple:
         """
-        Extracts frames synchronously from monitored deque, while maintaining a fixed-length frame buffer in the memory,
-        and blocks the thread if the deque is full.
+        Captures one `(frame, metadata)` pair from the same Picamera2 request.
+        """
+        request = self.__camera.capture_request(wait=wait or self.__failure_timeout)
+        try:
+            return request.make_array("main"), request.get_metadata()
+        finally:
+            request.release()
 
-        **Returns:** A n-dimensional numpy array.
+    @property
+    def frame(self) -> NDArray | None:
+        """Latest frame grabbed (Read-only)."""
+        return self.__latest[0]
+
+    @property
+    def metadata(self) -> dict | None:
+        """Latest frame's Picamera2 metadata, e.g. IMX500 `CnnOutputTensor` (Read-only). `None` on legacy picamera."""
+        return self.__latest[1]
+
+    def read(self, return_metadata: bool = False) -> NDArray | tuple | None:
+        """
+        Returns the latest frame grabbed by the extractor thread. Non-blocking: consecutive calls
+        may return the same frame. Returns `None` once the API is stopped.
+
+        Parameters:
+            return_metadata (bool): also return the frame's metadata, as a `(frame, metadata)` pair from the same capture.
+
+        **Returns:** A n-dimensional numpy array, or a `(frame, metadata)` tuple if `return_metadata=True`.
         """
         # check if there are any thread exceptions
         if self.__exceptions is not None:
+            # clear frame
+            self.__latest = (None, None)
             if isinstance(self.__exceptions, bool):
-                # clear frame
-                self.frame = None
                 # notify user about hardware failure
                 raise SystemError(
                     "[PiGear:ERROR] :: Hardware failure occurred, Kindly reconnect Camera Module and restart your Pi!"
                 )
             else:
-                # clear frame
-                self.frame = None
                 # re-raise error for debugging
                 error_msg = "[PiGear:ERROR] :: Camera Module API failure occurred: {}".format(
                     self.__exceptions[1]
                 )
                 raise RuntimeError(error_msg).with_traceback(self.__exceptions[2])
         # return the frame
-        return self.frame
+        return self.__latest if return_metadata else self.__latest[0]
 
     def stop(self) -> None:
         """
-        Safely terminates the thread, and release the multi-threaded resources.
+        Safely terminates the threads, and releases the camera (also when `start()` was never called).
         """
         # log termination
         self.__logging and logger.debug("Terminating PiGear Processes.")
@@ -606,25 +646,13 @@ class PiGear:
         # make sure that the threads should be terminated
         self.__terminate = True
 
-        # stop timer thread
-        if self.__timer is not None:
-            self.__timer.join()
-            self.__timer = None
+        # wait for threads; capture is bounded by the failure timeout
+        for thread in (self.__timer, self.__thread):
+            thread is not None and thread.join(timeout=self.__failure_timeout + 1.0)
+        self.__timer = self.__thread = None
 
-        # handle camera thread
-        if self.__thread is not None:
-            # check if hardware failure occurred
-            if self.__exceptions is not None and isinstance(self.__exceptions, bool):
-                if picamera2:
-                    # release picamera2 resources
-                    self.__camera.stop()
-                else:
-                    # force release picamera resources
-                    self.__rawCapture.close()
-                    self.__camera.close()
-            # properly handle thread exit
-            # wait if still process is still
-            # processing some information
-            self.__thread.join()
-            # remove any threads
-            self.__thread = None
+        # release camera resources exactly once, here
+        if not self.__picamera2:
+            self.__rawCapture.close()
+        self.__camera.close()
+        self.__latest = (None, None)
