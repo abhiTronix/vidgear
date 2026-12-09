@@ -172,7 +172,7 @@ class PiRGBArray(Warn):
     Fake PiRGBArray Class
     """
 
-    def __init__(self, camera, size):
+    def __init__(self, camera, size=None):
         self.camera = camera
         self.size = size
         self.array = None
@@ -197,7 +197,7 @@ class array:
     """
 
     @staticmethod
-    def PiRGBArray(camera, size):
+    def PiRGBArray(camera, size=None):
         """
         Call to Fake PiRGBArray class
         """
