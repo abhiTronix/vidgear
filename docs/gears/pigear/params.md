@@ -24,7 +24,7 @@ limitations under the License.
 
 ## **`camera_num`** 
 
-This parameter selects the camera index to be used as the source, allowing you to drive these multiple cameras simultaneously from within a single Python session. Its value can only be zero or greater, otherwise, PiGear API will throw `ValueError` for any negative value.
+This parameter selects the camera index to be used as the source, allowing you to drive these multiple cameras simultaneously from within a single Python session. Its value can only be zero or greater, otherwise, PiGear API will log a warning and use index `0` instead.
 
 **Data-Type:** Integer
 
@@ -47,9 +47,9 @@ PiGear(camera_num=1)
 
 This parameter controls the **resolution** - a tuple _(i.e. `(width,height)`)_ of two values giving the width and height of the output frames. 
 
-!!! warning "Make sure both width and height values should be at least `64`."
+!!! warning "Make sure both width and height values are integers, at least `64`, and even _(required by the Picamera2 backend)_. Invalid values raise `ValueError`."
 
-!!! danger "When using the Picamera2 backend, the `resolution` parameter will be **OVERRIDDEN**, if the user explicitly defines the `output_size` property of the [`sensor`](#a-configurational-camera-parameters) configurational parameter in PiGear API."
+!!! info "With the Picamera2 backend, the `output_size` property of the [`sensor`](#a-configurational-camera-parameters) configurational parameter only selects the sensor mode _(field of view, binning, max framerate)_. Output frames are still scaled to `resolution`."
 
 **Data-Type:** Tuple
 
@@ -67,6 +67,10 @@ PiGear(resolution=(1280,720)) # sets 1280x720 resolution
 
 
 This parameter controls the framerate of the source.
+
+!!! warning "With the Picamera2 backend, `framerate` is NOT applied to USB cameras _(they run at their own default rate)_. For USB cameras, PiGear measures the actual rate at startup and reports it in its `framerate` attribute."
+
+!!! info "Invalid values _(non-numeric or not greater than `0`)_ raise `ValueError`."
 
 **Data-Type:** integer/float
 
@@ -153,7 +157,7 @@ This dictionary parameter in the PiGear API allows you to control various camera
         ```
        **Explanation:** In the example code, Picamera2 adjusts the requested output resolution of `(808, 606)` to the more efficient `(800, 606)` size.
 
-    * **`HWFAILURE_TIMEOUT`** (float): PiGear API provides a ==**Threaded Internal Timer**== that silently keeps track of any frozen threads/hardware failures and exits safely if any occur at a timeout value. This parameter controls the timeout value, which is the maximum waiting time _(in seconds)_ after which API exits itself with a `SystemError` to save resources. Its value can only be set between `1.0` _(min)_ and `10.0` _(max)_, with a default value of `2.0`. Its usage is as follows:
+    * **`HWFAILURE_TIMEOUT`** (float): PiGear API silently keeps track of any frozen threads/hardware failures _(through Picamera2's own capture timeout, or a ==**Threaded Internal Timer**== on legacy Picamera)_ and exits safely if any occur at a timeout value. This parameter controls the timeout value, which is the maximum waiting time _(in seconds)_ for a new frame, after which API exits itself with a `SystemError` to save resources. Its value can only be set between `1.0` _(min)_ and `10.0` _(max)_ _(both inclusive)_, with a default value of `2.0`. The effective timeout is never shorter than two frame intervals _(i.e. `2/framerate` seconds)_, so slow framerates _(long exposures, timelapses)_ aren't reported as hardware failures. Its usage is as follows:
 
         ```python
         options = {"HWFAILURE_TIMEOUT": 2.5}  # sets timeout to 2.5 seconds
@@ -178,8 +182,7 @@ You can format these user-defined and configurational parameters as attributes o
         "queue": True,
         "buffer_count": 4,
         "controls": {"Brightness": 0.5, "ExposureValue": 2.0},
-        "exposure_compensation": 15,
-        "sensor": {"output_size": (480, 320)},  # !!! will override `resolution` !!!
+        "sensor": {"output_size": (480, 320)},  # picks sensor mode, frames still scaled to `resolution`
     }
 
     # open pi video stream with defined parameters
@@ -225,7 +228,7 @@ PiGear(logging=True)
 
 This parameter set the time delay _(in seconds)_ before the PiGear API start reading the frames. This delay is only required if the source required some warm-up delay before starting up. 
 
-**Data-Type:** Integer
+**Data-Type:** Integer/Float
 
 **Default Value:** Its default value is `0`.
 

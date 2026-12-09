@@ -313,7 +313,7 @@ Now, Open the terminal on another Server System _(a Raspberry Pi with Camera Mod
         "buffer_count": 4,
         "controls": {"Brightness": 0.5, "ExposureValue": 2.0},
         "transform": Transform(hflip=1),
-        "auto_align_output_config": True,  # auto-align camera configuration
+        "auto_align_output_size": True,  # auto-align camera configuration
     }
 
     # open pi video stream with defined parameters

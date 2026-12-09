@@ -105,6 +105,8 @@ cv2.destroyAllWindows()
 stream.stop()
 ```
 
+!!! info "`read()` returns the latest frame without blocking, so consecutive calls may return the same frame. It returns `None` once `stop()` is called. With the Picamera2 backend, `read(return_metadata=True)` returns a `(frame, metadata)` tuple instead, see [this Bonus Example ➶](../../help/pigear_ex/#accessing-per-frame-metadata-in-pigear-api-with-picamera2-backend)."
+
 &nbsp; 
 
 ## Using PiGear with Variable Camera Properties
@@ -123,18 +125,19 @@ stream.stop()
             - These PiCamera2 parameters must be formatted as PiGear API's [`options`](params/#options) dictionary parameter keys, and their values **MUST** strictly adhere to the specified data types _(see table below)_. If the values do not follow the specified data types, they will be discarded.
             - PiGear API only defines the default `main` stream configuration that is delivered to the PiCamera2 API. You **CANNOT** define other streams _(such as `lores`, `raw`)_ manually.
             -  The `FrameDuration` and `FrameDurationLimits` properties of [`control` configurational parameter](params/#a-configurational-camera-parameters) are **NOT** supported and will be discarded, since camera FPS is handled by [`framerate`](params/#framerate) parameter in PiGear API. 
-            - The [`resolution`](params/#resolution) parameter will be **OVERRIDDEN**, if the user explicitly defines the `output_size` property of the [`sensor` configurational parameter](params/#a-configurational-camera-parameters) in PiGear API.
+            - The `output_size` property of the [`sensor` configurational parameter](params/#a-configurational-camera-parameters) only selects the sensor mode _(field of view, binning, max framerate)_, output frames are still scaled to [`resolution`](params/#resolution). Sensor modes differ per camera, list them with `stream.stream.sensor_modes` or `rpicam-hello --list-cameras`; Picamera2 picks the nearest mode.
+            - Any invalid configuration _(e.g. an unsupported `format`, odd frame size or out-of-range control value)_ makes PiGear raise `ValueError`, instead of silently running Picamera2's default `640x480` 4-channel stream.
 
         | Parameters | Datatype | Description | Supported | Supported on USB Cameras| Remarks |
         |:----------:|:-----:|:-------------:|:-----------:|:--------:|:-------:|
-        | `buffer_count` | `int`, `>=1` | number of sets of buffers to allocate for the camera system | :white_check_mark: | :x: | Read Docs [here ➶](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf) |
-        | `queue` |  `bool` | whether the system is allowed to queue up a frame ready for a capture request | :white_check_mark: | :x: | Read Docs [here ➶](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf)|
-        | `controls` | `dict` | specify a set of runtime controls that can be regarded as part of the camera configuration | :white_check_mark: | :x: | Read Docs [here ➶](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf) |
-        | `sensor` | `dict` | allow to select a particular mode of operation for the sensor | :white_check_mark: | :white_check_mark: | Read Docs [here ➶](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf) |
-        | `format` | `str` | Pixel formats | :white_check_mark: | :white_check_mark: | Read Docs [here ➶](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf) and see [Bonus Example ➶](../../help/pigear_ex/#changing-output-pixel-format-in-pigear-api-with-picamera2-backend) |
-        | `transform` | `Transform`[^1] | The 2D plane transform that is applied to all images from all the configured streams.  | :white_check_mark: | :x: | Read Docs [here ➶](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf) |
-        | `colour_space` | :octicons-dash-16: | colour space of the output images |  :x: | :no_entry_sign: | Handled by [`colorspace`](params/#colorspace) parameter of PiGear API |
-        | `size` | :octicons-dash-16: | A tuple of two values giving the width and height of the output image. _(Both numbers should be no less than 64)_ | :x: | :no_entry_sign: | Handled by [`resolution`](params/#resolution)  parameter of PiGear API |
+        | `buffer_count` | `int`, `>=1` | number of sets of buffers to allocate for the camera system | :white_check_mark: | :x: | Read Docs [here ➶](https://pip.raspberrypi.com/documents/RP-008156-DS) |
+        | `queue` |  `bool` | whether the system is allowed to queue up a frame ready for a capture request | :white_check_mark: | :x: | Read Docs [here ➶](https://pip.raspberrypi.com/documents/RP-008156-DS)|
+        | `controls` | `dict` | specify a set of runtime controls that can be regarded as part of the camera configuration | :white_check_mark: | :x: | Read Docs [here ➶](https://pip.raspberrypi.com/documents/RP-008156-DS) |
+        | `sensor` | `dict` | allow to select a particular mode of operation for the sensor | :white_check_mark: | :white_check_mark: | Read Docs [here ➶](https://pip.raspberrypi.com/documents/RP-008156-DS) |
+        | `format` | `str` | Pixel formats | :white_check_mark: | :white_check_mark: | Read Docs [here ➶](https://pip.raspberrypi.com/documents/RP-008156-DS) and see [Bonus Example ➶](../../help/pigear_ex/#changing-output-pixel-format-in-pigear-api-with-picamera2-backend) |
+        | `transform` | `Transform`[^1] | The 2D plane transform that is applied to all images from all the configured streams.  | :white_check_mark: | :x: | Read Docs [here ➶](https://pip.raspberrypi.com/documents/RP-008156-DS) |
+        | `colour_space` | :octicons-dash-16: | YCbCr encoding of the output images _(e.g. `Sycc`, `Rec709`)_ |  :x: | :no_entry_sign: | Not Supported _(for OpenCV conversions, use [`colorspace`](params/#colorspace) parameter instead)_ |
+        | `size` | :octicons-dash-16: | A tuple of two values giving the width and height of the output image. _(Both numbers should be even and no less than 64)_ | :x: | :no_entry_sign: | Handled by [`resolution`](params/#resolution)  parameter of PiGear API |
         | `display` | :octicons-dash-16: | name of the stream that will be displayed in the preview window.  | :x: | :no_entry_sign: | Not-Required |
         | `encode` | :octicons-dash-16: | name of the stream that will be used for video recording.   | :x: | :no_entry_sign: | Not-Required |
 
@@ -163,7 +166,7 @@ stream.stop()
         "buffer_count": 4,
         "controls": {"Brightness": 0.5, "ExposureValue": 2.0},
         "transform": Transform(hflip=1),
-        "sensor": {"output_size": (480, 320)},  # !!! will override `resolution` !!!
+        "sensor": {"output_size": (480, 320)},  # picks sensor mode, frames still scaled to `resolution`
         "auto_align_output_size": True,  # auto-align output size
     }
 
@@ -351,8 +354,8 @@ PiGear can be easily used with WriteGear API directly without any compatibility 
         "buffer_count": 4,
         "controls": {"Brightness": 0.5, "ExposureValue": 2.0},
         "transform": Transform(hflip=1),
-        "sensor": {"output_size": (480, 320)},  # will override `resolution`
-        "auto_align_output_config": True,  # auto-align camera configuration
+        "sensor": {"output_size": (480, 320)},  # picks sensor mode, frames still scaled to `resolution`
+        "auto_align_output_size": True,  # auto-align camera configuration
     }
 
     # open pi video stream with defined parameters
