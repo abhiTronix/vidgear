@@ -29,7 +29,9 @@ import subprocess
 import tempfile
 import threading
 import time
+from importlib.resources import files
 from os.path import expanduser
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -315,14 +317,30 @@ def test_generate_webdata(paths, overwrite_default, results):
     """
     Testing auto-Generation and auto-validation of WebGear data files
     """
-    try:
-        output = generate_webdata(paths, overwrite_default=overwrite_default, logging=True)
-        assert bool(output) == results
-    except Exception as e:
-        if isinstance(e, requests.exceptions.Timeout):
-            logger.error(str(e))
-        else:
-            pytest.fail(str(e))
+    output = generate_webdata(paths, overwrite_default=overwrite_default, logging=True)
+    assert bool(output) == results
+
+
+@pytest.mark.parametrize("c_name", ["webgear", "webgear_rtc"])
+def test_generate_webdata_bundled(tmp_path, c_name):
+    """
+    Testing bundled data files are copied offline, kept unless overwritten, and extra files left untouched
+    """
+    path = generate_webdata(str(tmp_path), c_name=c_name, logging=True)
+    bundled = Path(str(files("vidgear.gears.asyncio") / "webdata" / c_name))
+    names = [p.relative_to(bundled) for p in bundled.rglob("*") if p.is_file()]
+    assert len(names) >= 7
+    for name in names:
+        assert (Path(path) / name).read_bytes() == (bundled / name).read_bytes()
+    index = Path(path, "templates", "index.html")
+    extra = index.with_name("extra.html")
+    index.write_text("custom")
+    extra.write_text("extra")
+    generate_webdata(str(tmp_path), c_name=c_name)
+    assert index.read_text() == "custom"
+    generate_webdata(str(tmp_path), c_name=c_name, overwrite_default=True)
+    assert index.read_bytes() == (bundled / "templates" / "index.html").read_bytes()
+    assert extra.read_text() == "extra"
 
 
 @pytest.mark.xfail(raises=Exception)
