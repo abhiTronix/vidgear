@@ -87,8 +87,8 @@ jobs:
       - name: Lint with ruff
         run: |
           echo "Using Ruff = $(python -m ruff --version)"
-          python -m ruff check vidgear
-          python -m ruff format --check vidgear
+          python -m ruff check vidgear tests
+          python -m ruff format --check vidgear tests
       - name: Run pytest tests
         run: |
           PYTHONBINARYPATH=$(which python)
