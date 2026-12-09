@@ -1,0 +1,223 @@
+/*--
+===============================================
+vidgear library source-code is deployed under the Apache 2.0 License:
+Copyright (c) 2019 Abhishek Thakur(@abhiTronix) <abhi.una12@gmail.com>
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+http://www.apache.org/licenses/LICENSE-2.0
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+===============================================
+--*/
+
+/* Theme tokens */
+:root {
+    --bg: #070b1a;
+    --surface: rgba(255, 255, 255, 0.06);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #e8ecf8;
+    --muted: #8b93b0;
+    --accent: #ff4da6;
+    --accent-2: #5b8cff;
+    --live: #2ee6a0;
+    --radius: 14px;
+}
+
+/* Base */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(60rem 40rem at 10% -10%, rgba(91, 140, 255, 0.22), transparent 60%),
+        radial-gradient(50rem 35rem at 110% 110%, rgba(255, 77, 166, 0.18), transparent 60%),
+        var(--bg);
+    background-attachment: fixed;
+    scrollbar-width: none;
+}
+
+body::-webkit-scrollbar {
+    display: none;
+}
+
+main {
+    flex: 1;
+    width: min(100%, 1280px);
+    margin: 0 auto;
+    padding: clamp(1rem, 3vw, 2.5rem) 16px;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    text-align: center;
+    font-size: clamp(1.75rem, 5vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+    text-transform: uppercase;
+}
+
+p {
+    text-align: center;
+    color: var(--muted);
+}
+
+a {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+a:hover {
+    color: var(--accent);
+}
+
+/* Glow title */
+.glow {
+    background: linear-gradient(90deg, #fff, #ffb3d9 50%, #b3c8ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+    from {
+        filter: drop-shadow(0 0 6px rgba(255, 77, 166, 0.45));
+    }
+
+    to {
+        filter: drop-shadow(0 0 18px rgba(255, 77, 166, 0.8));
+    }
+}
+
+/* Player: canvas (H.264) & img (MJPEG) share responsive styling */
+.player {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(12px);
+    cursor: zoom-in;
+}
+
+.player canvas,
+.player img {
+    display: block;
+    max-width: 100%;
+    max-height: 75vh;
+    height: auto;
+    margin: 0 auto;
+    border-radius: calc(var(--radius) - 6px);
+    background: #000;
+}
+
+.player [hidden] {
+    display: none;
+}
+
+.player:fullscreen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #000;
+    cursor: zoom-out;
+}
+
+.player:fullscreen canvas,
+.player:fullscreen img {
+    max-height: 100vh;
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0;
+}
+
+/* Telemetry HUD */
+.hud {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    pointer-events: none;
+}
+
+.pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font: 600 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(6px);
+}
+
+.pill:empty {
+    display: none;
+}
+
+.status::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 8px var(--live);
+    vertical-align: 1px;
+}
+
+/* Footer */
+footer {
+    padding: 1rem 16px 1.5rem;
+    font-size: 0.85rem;
+}
+
+.social {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.social svg {
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+    transition: transform 0.2s;
+}
+
+.social a:hover svg {
+    transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .glow {
+        animation: none;
+    }
+}
