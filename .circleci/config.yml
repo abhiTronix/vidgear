@@ -25,9 +25,24 @@ workflows:
       # Matches: on: push: branches: [testing]
       - path-filtering/filter:
           name: filter-push-testing
-          # pipeline.git.base_revision is unset on GitHub App pipelines (orb then defaults to `main`)
-          # ponytail: diffs only the push's last commit (merge commits cover the whole PR)
-          base-revision: HEAD~1
+          # pipeline.git.base_revision is unset on GitHub App pipelines (orb then defaults to `main`),
+          # so diff against the commit of the previous `testing` pipeline (falls back to HEAD~1)
+          pre-steps:
+            - checkout:
+                method: blobless
+            - run:
+                name: Find previous testing pipeline commit
+                command: |
+                  PREV=$(curl -sf -H "Circle-Token: ${CIRCLE_TOKEN}" \
+                    "https://circleci.com/api/v2/project/gh/abhiTronix/vidgear/pipeline?branch=testing" \
+                    | jq -r --arg cur "$CIRCLE_SHA1" \
+                      '[.items[] | .vcs.revision // .trigger_parameters.git.checkout_sha // empty | select(. != $cur)][0] // empty' \
+                    || true)
+                  git cat-file -e "${PREV}^{commit}" 2>/dev/null || PREV=HEAD~1
+                  echo "Base revision: ${PREV}"
+                  echo "export PREV_SHA=${PREV}" >> "$BASH_ENV"
+          checkout: false
+          base-revision: ${PREV_SHA}
           config-path: .circleci/continue_config.yml
           exclude: |
             .*\.md
