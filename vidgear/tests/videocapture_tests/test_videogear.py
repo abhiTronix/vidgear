@@ -44,28 +44,20 @@ logger.setLevel(log.DEBUG)
 _windows = os.name == "nt"
 
 
-@pytest.mark.skipif((platform.system() != "Linux"), reason="Not Implemented")
-def test_PiGear_import():
+def test_PiGear_import(monkeypatch):
     """
-    Testing VideoGear Import -> assign to fail when PiGear class is imported
-    via the new `api=Backend.PIGEAR` selector.
+    Testing VideoGear Import -> `api=Backend.PIGEAR` must raise ImportError
+    when neither picamera2 nor picamera is available.
     """
-    # cleanup environment
+    from vidgear.gears import pigear
 
-    try:
-        del sys.modules["picamera"]
-        del sys.modules["picamera.array"]
-    except KeyError:
-        pass
-
-    try:
-        stream = VideoGear(api=Backend.PIGEAR, logging=True).start()
-        stream.stop()
-    except Exception as e:
-        if isinstance(e, ImportError):
-            pytest.xfail(str(e))
-        else:
-            pytest.fail(str(e))
+    # hide both backends (restored after the test)
+    monkeypatch.setattr(pigear, "picamera2", None)
+    monkeypatch.setattr(pigear, "picamera", None)
+    monkeypatch.delitem(sys.modules, "picamera", raising=False)
+    monkeypatch.delitem(sys.modules, "picamera.array", raising=False)
+    with pytest.raises(ImportError):
+        VideoGear(api=Backend.PIGEAR, logging=True)
 
 
 @pytest.mark.skipif((platform.system() != "Linux"), reason="Not Implemented")
