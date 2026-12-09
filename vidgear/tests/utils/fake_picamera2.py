@@ -150,7 +150,7 @@ class Picamera2:
         frame = self._frame()
         if wait is not None and time.time() - t0 > wait:
             raise TimeoutError()
-        metadata = {"SensorTimestamp": time.monotonic_ns()}
+        metadata = {"SensorTimestamp": self.captures * 1_000_000_000 // 60}  # 60 fps sensor clock
         # upstream: USB (uvcvideo) cameras report only `SensorTimestamp`
         self.is_usb or metadata.update({"FrameDuration": 33333})
         return _Request(frame, metadata)
