@@ -46,7 +46,12 @@ workflows:
           config-path: .circleci/continue_config.yml
           exclude: |
             .*\.md
+            .*\.html
+            .*\.js
+            .*\.css
             docs/.*
+            mkdocs\.yml
+            README\.md
           mapping: |
             .* run-tests true
           filters: pipeline.event.name == "pull_request" and pipeline.event.github.pull_request.base.ref == "testing"
