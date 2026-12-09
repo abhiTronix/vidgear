@@ -26,7 +26,7 @@ workflows:
       - path-filtering/filter:
           name: filter-push-testing
           # pipeline.git.base_revision is unset on GitHub App pipelines (orb then defaults to `main`),
-          # so diff against the commit of the previous `testing` pipeline (falls back to HEAD~1)
+          # so diff against the commit of the previous `testing` pipeline (unresolvable → root commit, so all tests run)
           pre-steps:
             - checkout:
                 method: blobless
@@ -38,7 +38,7 @@ workflows:
                     | jq -r --arg cur "$CIRCLE_SHA1" \
                       '[.items[] | .vcs.revision // .trigger_parameters.git.checkout_sha // empty | select(. != $cur)][0] // empty' \
                     || true)
-                  git cat-file -e "${PREV}^{commit}" 2>/dev/null || PREV=HEAD~1
+                  git cat-file -e "${PREV}^{commit}" 2>/dev/null || PREV=$(git rev-list --max-parents=0 HEAD | tail -1)
                   echo "Base revision: ${PREV}"
                   echo "export PREV_SHA=${PREV}" >> "$BASH_ENV"
           checkout: false

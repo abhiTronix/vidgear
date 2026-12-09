@@ -68,7 +68,8 @@ function toggleFullScreen(id) {
     };
     worker.onerror = (e) => (live ? hud("status", "error") : (ws.close(), mjpeg(e.message)));
     worker.onmessage = ({ data }) => {
-        if (data.type === "error") return console.error("WebGear decoder:", data.message);
+        // unsupported codec config before first frame: fall back (ws.onclose terminates worker)
+        if (data.type === "error") return live ? console.error("WebGear decoder:", data.message) : (ws.close(), mjpeg(data.message));
         const frame = data.frame;
         if (!live) {
             live = true;

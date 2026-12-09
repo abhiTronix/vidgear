@@ -23,11 +23,15 @@ import logging as log
 import os
 import sys
 import time
+from contextlib import suppress
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as pkg_version
 from threading import Thread
 from typing import Self
 
 import cv2
 from numpy.typing import NDArray
+from packaging.version import parse
 
 # import helper packages
 from .helper import (
@@ -132,6 +136,12 @@ class PiGear:
 
         # raise error(s) for critical Class imports
         if self.__picamera2:
+            # numeric `capture_request(wait=secs)` timeouts (replacing the watchdog) need picamera2>=0.3.20
+            with suppress(PackageNotFoundError):
+                if parse(pkg_version("picamera2")) < parse("0.3.20"):
+                    raise ImportError(
+                        "[PiGear:ERROR] :: picamera2 `0.3.20` or newer is required. Update it with `sudo apt install -y python3-picamera2` command."
+                    )
             # log if picamera2
             self.__logging and logger.info("picamera2 API is currently being accessed.")
         elif picamera:

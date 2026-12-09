@@ -68,12 +68,12 @@ limitations under the License.
         * Incomplete capture-area dimensions are ignored with a warning; `backend` given with `monitor` warns.
         * Init errors now keep their cause _(`raise ... from e`)_; on Wayland, the error suggests a pyscreenshot `backend`.
         * Grab code merged into one private method.
-    - [x] **Dependencies:** Raised minimum versions: `yt-dlp>=2026.12.6`, `simplejpeg>=1.10.1`, `msgspec>=0.23.0`, `aiortc>=1.17.2`, `uvicorn>=0.55.0`, and `paramiko>=5.1.0`/`tornado>=6.6.2` _(Windows)_; updated `poetry.lock`.
+    - [x] **Dependencies:** Raised minimum versions: `yt-dlp>=2026.12.6`, `simplejpeg>=1.10.1`, `msgspec>=0.23.0`, `aiortc>=1.17.2`, `uvicorn>=0.55.0`, `picamera2>=0.3.20` _(PiGear: native capture timeouts)_, and `paramiko>=5.1.0`/`tornado>=6.6.2` _(Windows)_; updated `poetry.lock`.
     - [x] **CI:**
         * Linux tests run under `xvfb-run`, so ScreenGear is tested on all CI platforms; `pyscreenshot` installed explicitly.
         * Added GitHub Actions workflow running Playwright frontend tests of bundled themes in real Chromium _(moved from `vidgear-vitals`)_, triggered by asyncio or theme changes only.
         * Ruff now also lints and format-checks `tests/`; applied `ruff format` repo-wide, CI fails on format drift, and `ruff` is pinned to `0.17.6`.
-        * CircleCI: `testing` pushes are diffed against the previous pipeline's commit _(falling back to `HEAD~1`)_, so multi-commit pushes ending in a docs-only commit no longer skip tests; PR path-filter now skips the same docs/theme-only changes as the push filter.
+        * CircleCI: `testing` pushes are diffed against the previous pipeline's commit _(running all tests when it can't be resolved)_, so multi-commit pushes ending in a docs-only commit no longer skip tests; PR path-filter now skips the same docs/theme-only changes as the push filter.
     - [x] **Tests:**
         * Rewrote ScreenGear tests to check frame shape, channels and capture-area size per backend, monitor indexes, errors, `read()` after `stop()` and `dxcam`; re-enabled them on Windows.
         * Rewrote CamGear Stream Mode tests to check frames and resolutions, with `pytest.raises` for invalid URLs and playlists; added mocked yt-dlp resolution-label and header tests.
