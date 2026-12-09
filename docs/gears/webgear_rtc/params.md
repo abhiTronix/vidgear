@@ -123,7 +123,7 @@ This parameter can be used to pass user-defined parameter to WebGear_RTC API by 
 
 * **`overwrite_default_files`** _(boolean)_ : Can be used to force trigger the [Auto-generation process](./#auto-generation-process) to overwrite existing data-files. Its usage is as follows:
 
-    !!! danger "Remember only [downloaded files](./#auto-generation-process) will be overwritten in this process, and any other file/folder will NOT be affected/overwritten."
+    !!! danger "Remember only [bundled default files](./#auto-generation-process) will be overwritten in this process, and any other file/folder will NOT be affected/overwritten."
 
     ```python
     # force trigger the Auto-generation process

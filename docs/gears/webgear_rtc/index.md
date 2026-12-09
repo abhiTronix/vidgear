@@ -51,7 +51,7 @@ Same as [WebGear](../webgear/), WebGear_RTC API automatically checks for critica
 
 ### Default Location
 
-* A _default location_ is the path of the directory where data files/folders are downloaded/generated/saved.
+* A _default location_ is the path of the directory where data files/folders are generated/saved.
 * By default, the `.vidgear` the folder at the home directory of your machine _(for e.g `/home/foo/.vidgear` on Linux :material-linux:)_ serves as the _default location_.
 * But you can also use WebGear_RTC's [`custom_data_location`](params/#webgear_rtc-specific-attributes) dictionary attribute to change/alter *default location* path to somewhere else.
 
@@ -67,13 +67,16 @@ Same as [WebGear](../webgear/), WebGear_RTC API automatically checks for critica
 
 !!! info
 
-	* You can also force trigger the Auto-generation process to overwrite existing data-files using [`overwrite_default_files`](params/#webgear_rtc-specific-attributes) dictionary attribute. Remember, only downloaded default data files(given above) will be overwritten in this process but any other file/folder will NOT be affected.
+	* You can also force trigger the Auto-generation process to overwrite existing data-files using [`overwrite_default_files`](params/#webgear_rtc-specific-attributes) dictionary attribute. Remember, only bundled default data files(given below) will be overwritten in this process but any other file/folder will NOT be affected.
 
 	* It is advised to enable logging(`logging=True`) on the first run for easily identifying any runtime errors.
 
 
-* On triggering this process, WebGear_RTC API creates `webgear_rtc` directory, and `templates` and `static` folders inside along with `js`, `css`, `img` sub-folders at the assigned [*default location*](#default-location).
-* Thereby at this [*default location*](#default-location), the necessary default data files will be downloaded from dedicated [**vidgear-vitals**](https://github.com/abhiTronix/vidgear-vitals) repository _(GitLab mirror first, GitHub as fallback)_ inside respective folders in the following order:
+??? new "New in v0.3.9"
+    Default data files are now bundled with vidgear package itself, and copied locally instead of being downloaded from [vidgear-vitals](https://github.com/abhiTronix/vidgear-vitals) repository. Hence, WebGear_RTC works fully offline _(e.g. air-gapped devices & containers)_, and its data files always match the installed vidgear version.
+
+* On triggering this process, WebGear_RTC API creates `webgear_rtc` directory at the assigned [*default location*](#default-location).
+* Thereby at this [*default location*](#default-location), the necessary default data files bundled with vidgear package will be copied inside respective folders in the following order:
 
 	```sh
 		.vidgear
@@ -93,13 +96,13 @@ Same as [WebGear](../webgear/), WebGear_RTC API automatically checks for critica
 		6 directories, 7 files
 	```
 
-* Finally these downloaded files thereby are verified for errors and API proceeds for instantiating the Starlette application normally.
+* Finally these copied files thereby are verified for errors and API proceeds for instantiating the Starlette application normally.
 
 &thinsp;
 
 ## WebGear_RTC's Default Template
 
-The WebGear_RTC API by default uses simple & elegant [**WebGear_RTC's Default Theme**](https://github.com/abhiTronix/vidgear-vitals#webgear_rtc-default-theme) which looks like something as follows:
+The WebGear_RTC API by default uses simple & elegant [**WebGear_RTC's Default Theme**](https://github.com/abhiTronix/vidgear/tree/master/vidgear/gears/asyncio/webdata/webgear_rtc) which looks like something as follows:
 
 ??? new "New in Default Theme v0.2.0"
     - [x] **Real-time Performance Overlay:** live status, codec, resolution, FPS, bitrate, round-trip time, jitter-buffer delay and packet-loss pills, read from browser's WebRTC `getStats()`.
