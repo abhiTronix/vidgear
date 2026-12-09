@@ -25,7 +25,9 @@ workflows:
       # Matches: on: push: branches: [testing]
       - path-filtering/filter:
           name: filter-push-testing
-          base-revision: << pipeline.git.base_revision >>
+          # pipeline.git.base_revision is unset on GitHub App pipelines (orb then defaults to `main`)
+          # ponytail: diffs only the push's last commit (merge commits cover the whole PR)
+          base-revision: HEAD~1
           config-path: .circleci/continue_config.yml
           exclude: |
             .*\.md
