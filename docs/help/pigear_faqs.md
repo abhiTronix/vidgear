@@ -48,7 +48,7 @@ limitations under the License.
 
 ## Why PiGear is throwing `SystemError`?
 
-**Answer:** This means your Raspberry Pi CSI ribbon-cable is not connected properly to your Camera Module, or damaged, or even both. 
+**Answer:** PiGear raises `SystemError` when no new frame arrives within [`HWFAILURE_TIMEOUT`](../gears/pigear/params/#b-user-defined-parameters) seconds. This usually means your Raspberry Pi CSI ribbon-cable is not connected properly to your Camera Module, or damaged, or even both. The timeout is never shorter than two frame intervals, so slow framerates _(long exposures, timelapses)_ don't trigger it.
 
 &thinsp;
 
@@ -60,7 +60,7 @@ limitations under the License.
 
 ## "Video output is too dark with PiGear", Why?
 
-**Answer:** The camera configuration settings might be incorrect. Check [this usage example ➶](../gears/pigear/usage/#using-pigear-with-variable-camera-properties) and try tinkering parameters like `sensor_mode`, `shutter_speed`, and `exposure_mode`. Additionally, if your `framerate` parameter value is too high, try lowering it.
+**Answer:** The camera configuration settings might be incorrect. Check [this usage example ➶](../gears/pigear/usage/#using-pigear-with-variable-camera-properties) and try tinkering parameters like `"controls": {"ExposureTime": ..., "AnalogueGain": ...}`, `"AeExposureMode"`, `"ExposureValue"` and `sensor` mode with the Picamera2 backend _(or `sensor_mode`, `shutter_speed`, and `exposure_mode` with the legacy Picamera backend)_. Additionally, if your `framerate` parameter value is too high, try lowering it.
 
 &thinsp;
 
@@ -78,3 +78,14 @@ limitations under the License.
 
 &thinsp;
 
+## How to get per-frame metadata _(or AI Camera outputs)_ in PiGear API?
+
+**Answer:** With Picamera2 Backend, use `read(return_metadata=True)` to get a `(frame, metadata)` tuple from the same capture. See [this Bonus Example ➶](../help/pigear_ex/#accessing-per-frame-metadata-in-pigear-api-with-picamera2-backend)
+
+&thinsp;
+
+## How to use Raspberry Pi AI Camera or AI Kit with PiGear API?
+
+**Answer:** With Picamera2 Backend, the AI Camera _(IMX500)_ returns its network outputs in each frame's metadata, while the AI Kit/HAT+ _(Hailo)_ runs inference on the frames. See [AI Camera Bonus Examples ➶](../help/pigear_ex/#using-pigear-api-with-raspberry-pi-ai-camera-imx500) and [AI Kit Bonus Example ➶](../help/pigear_ex/#using-pigear-api-with-raspberry-pi-ai-kithat-hailo)
+
+&thinsp;

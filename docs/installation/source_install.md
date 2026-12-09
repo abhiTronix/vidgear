@@ -175,7 +175,7 @@ When installing VidGear from source, following are Critical and some API specifi
 
         If Picamera2 is not already installed, then your image is presumably older and you should start with system upgrade:
         ```sh
-        sudo apt update && upgrade
+        sudo apt update && sudo apt full-upgrade
         ```
 
         !!! failure "If you have installed Picamera2 previously using pip, then you should also uninstall this (`pip3 uninstall picamera2`)."

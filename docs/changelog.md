@@ -37,6 +37,8 @@ limitations under the License.
         * `mss` is now the default backend when `dxcam` isn't used, capturing the primary monitor.
         * `monitor=0` captures all monitors combined with `mss`.
 
+    - [x] 🚩 **PiGear:** Added `read(return_metadata=True)`, returning a `(frame, metadata)` tuple from the same Picamera2 capture, and a read-only `metadata` attribute with the latest frame's metadata _(e.g. `SensorTimestamp`, `ExposureTime`, and Raspberry Pi AI Camera (IMX500) output tensors)_.
+
 ??? success "Updates/Improvements"
     - [x] **CamGear:**
         * Unsupported, invalid or non-`CAP_PROP_*` options and invalid colorspaces are discarded with a warning instead of silently.
@@ -45,6 +47,14 @@ limitations under the License.
     - [x] **YT_backend:** `std_headers` mapped to per-instance `http_headers` instead of mutating yt-dlp's global headers; removed no-op `dump_single_json`.
     - [x] **Helper:** `capPropId` returns `None` for non-integer `cv2` attributes _(e.g. `VideoCapture`)_.
     - [x] **PiGear/ScreenGear:** Colorspaces must be `COLOR_*` names.
+    - [x] **PiGear:**
+        * Picamera2 backend detects hardware failures with Picamera2's own capture timeout _(`capture_request(wait=...)`)_ instead of a watchdog thread; the legacy watchdog now sleeps instead of busy-spinning.
+        * `HWFAILURE_TIMEOUT` accepts `1.0` and `10.0`, and is never shorter than two frame intervals, so slow framerates aren't reported as hardware failures.
+        * `stop()` always closes the camera _(even without `start()`)_, so it can be reopened in the same process; threads join with a timeout; `read()` returns `None` after `stop()`.
+        * Picamera2 logging uses `logging` levels instead of deprecated `Picamera2.DEBUG`/`WARNING`.
+        * `framerate` attribute reports the measured rate for USB cameras, which ignore the requested `framerate`.
+        * Custom `format` warning now fires when `colorspace` is missing _(was inverted)_; USB cameras warn that `MJPEG` frames are RGB and `YUYV` frames are packed.
+        * Legacy `picamera` backend logs a deprecation warning.
     - [x] **Stabilizer:** Always uses `cv2.estimateAffinePartial2D`.
     - [x] **ScreenGear:**
         * All backends now output contiguous 3-channel `BGR` frames _(`dxcam` captures `BGR` directly)_.
@@ -58,9 +68,11 @@ limitations under the License.
         * Rewrote ScreenGear tests to check frame shape, channels and capture-area size per backend, monitor indexes, errors, `read()` after `stop()` and `dxcam`; re-enabled them on Windows.
         * Rewrote CamGear Stream Mode tests to check frames and resolutions, with `pytest.raises` for invalid URLs and playlists; added mocked yt-dlp resolution-label and header tests.
         * Network playback test now serves the test video locally with FFmpeg.
+        * Tests point `SSL_CERT_FILE` to `certifi`'s CA bundle when unset, so `https://` sources work with `opencv-python` wheels _(their bundled FFmpeg looks for CA certificates in a build-host path)_.
         * Added CamGear tests for open-time properties, invalid options/colorspaces, context manager, `stop()` without `start()`, and GStreamer pipelines _(when OpenCV is built with GStreamer)_; added `capPropId` tests.
         * GStreamer support test now checks against OpenCV's build information.
         * Added WriteGear Non-Compression test for `VIDEOWRITER_PROP_*` properties, including one the backend rejects.
+        * Added a fake `picamera2` and PiGear tests for its Picamera2 backend _(framerate, USB cameras, sensor mode, option validation, invalid config, init and capture failures, backend choice, `stop()`, watchdog CPU, hardware failure, metadata, format warnings)_, plus hardware tests that run on a Raspberry Pi; `pytest.raises` replaces `xfail` in existing cases; `pigear.py` is no longer excluded from coverage.
     - [x] **Docs:**
         * Documented open-time properties, hardware-accelerated decoding, `format_sort`/`js_runtimes` in `STREAM_PARAMS`, YouTube codec/JavaScript runtime requirements, and approximate resolution labels.
         * Added Deep Learning examples with CamGear _(YuNet face detection, YOLOX object detection, VitTrack tracking, MOG2 motion detection)_ that work with OpenCV 4.x and 5.x, and notes on APIs removed in OpenCV 5.x.
@@ -69,6 +81,9 @@ limitations under the License.
         * Documented `VIDEOWRITER_PROP_*` properties in WriteGear Non-Compression Mode.
         * Fixed WriteGear GStreamer examples: the `output_params` snippet didn't enable GStreamer Pipeline Mode, and `avenc_mpeg4` ignored its `bitrate`, so the examples now use `x264enc bitrate=1000` _(1 Mbps)_ with `I420` frames.
         * ScreenGear: fixed `(gpu_idx, monitor_idx)` tuple order, `0` _(not `-1`)_ for all monitors, `pyscreenshot` link and backend list _(now Wayland-focused)_; documented `dxcam_target_fps`, default `monitor`, and that `monitor` selects a `dxcam` output on Windows; retitled the dual-GPU `dxcam` FAQ.
+        * PiGear: fixed `SyntaxError` examples, `auto_align_output_config` → `auto_align_output_size`, `exposure_compensation` in Picamera2 examples, `COLOR_YUV420p2BGR` tip, USB camera example _(`MJPEG` + `COLOR_RGB2BGR`)_ and `AnalogueGain` value.
+        * PiGear: corrected `output_size` _(selects the sensor mode, doesn't override `resolution`)_, `camera_num` _(negative values warn)_, `HWFAILURE_TIMEOUT` and `colour_space` descriptions.
+        * PiGear: documented `read(return_metadata=True)` and `metadata`, with AI Camera _(IMX500)_ object detection and classification and AI Kit _(Hailo)_ object detection examples adapted from `picamera2-examples`, `read()` semantics, USB `framerate` limitation and legacy `picamera` deprecation; updated FAQs, Picamera2 manual links and `apt full-upgrade` install step.
 
 ??? danger "Breaking Updates/Changes"
     - [ ] 💥 **OpenCV:** Dropped OpenCV 3.x support; VidGear now requires OpenCV 4.5.2 or newer _(4.x and 5.x)_.
@@ -79,6 +94,11 @@ limitations under the License.
         * `monitor=` frames are now 3-channel `BGR` instead of 4-channel `BGRA`/`ARGB`.
         * An integer `monitor` with `dxcam` now selects the output _(monitor)_ on GPU `0`, not the GPU; the tuple is `(gpu_idx, monitor_idx)`.
         * Invalid values raise `ValueError` _(including bad `dxcam` GPU/output indexes)_, and `dxcam` on non-Windows raises `RuntimeError`, instead of `AssertionError`.
+    - [ ] 💥 **PiGear:**
+        * Invalid Picamera2 configuration _(e.g. unsupported `format`, odd size, out-of-range control)_ or legacy Picamera option now raises `ValueError`, instead of silently running a 640x480 4-channel default stream.
+        * `sensor={"output_size": ...}` only selects the sensor mode, output frames keep `resolution` _(previously fell back to 640x480)_.
+        * Invalid `framerate` or `resolution` now raises `ValueError` instead of `AssertionError` _(which `python -O` skipped)_.
+        * `frame` and `metadata` attributes are now read-only.
 
 ??? bug "Bug-fixes"
     - [x] **CamGear:**
@@ -101,6 +121,13 @@ limitations under the License.
         * Fixed `AttributeError` from `get_error_details()` _(removed in mss 8.0)_ hiding `ScreenShotError`, and `NameError` from `ScreenShotError` without mss installed.
         * Fixed bare `ScreenGear()` failing on WSLg by forcing pyscreenshot's `pil` backend.
         * Fixed RGBA images from some `pyscreenshot` backends.
+    - [x] **PiGear:**
+        * Fixed `framerate` being ignored with Picamera2 _(overwritten by `configure()`)_.
+        * Fixed watchdog thread busy-spinning a full CPU core, starving the capture thread _(~12 of 42 fps delivered on a Pi 3)_.
+        * Fixed `enforce_legacy_picamera` switching every later PiGear instance in the process to legacy `picamera`.
+        * Fixed camera never being closed, so reopening it failed with `Device or resource busy`; also on failed init.
+        * Fixed `stop()` hanging forever on a blocked capture after a hardware failure.
+        * Fixed `camera_num` warning printing a literal `{}`.
 
 ## v0.3.8 (2026-11-23)
 

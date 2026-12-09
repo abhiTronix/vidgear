@@ -533,7 +533,7 @@ Now, Open the terminal on a Server System _(with a webcam connected to it at ind
         "buffer_count": 4,
         "controls": {"Brightness": 0.5, "ExposureValue": 2.0},
         "transform": Transform(hflip=1),
-        "auto_align_output_config": True,  # auto-align camera configuration
+        "auto_align_output_size": True,  # auto-align camera configuration
     }
 
     # open pi video stream with defined parameters
@@ -851,7 +851,7 @@ Now, Open the terminal on a Server System _(with a webcam connected to it at ind
         "buffer_count": 4,
         "controls": {"Brightness": 0.5, "ExposureValue": 2.0},
         "transform": Transform(hflip=1),
-        "auto_align_output_config": True,  # auto-align camera configuration
+        "auto_align_output_size": True,  # auto-align camera configuration
     }
 
     # open pi video stream with defined parameters

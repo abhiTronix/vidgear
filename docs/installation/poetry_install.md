@@ -111,7 +111,7 @@ When installing VidGear with Poetry, you need to manually install the following 
 
         If Picamera2 is not already installed, then your image is presumably older and you should start with system upgrade:
         ```sh
-        sudo apt update && upgrade
+        sudo apt update && sudo apt full-upgrade
         ```
 
         !!! failure "If you have installed Picamera2 previously using pip, then you should also uninstall this (`#!sh python3 -m pip uninstall picamera2`)."

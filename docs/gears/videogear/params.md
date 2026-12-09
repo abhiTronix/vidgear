@@ -340,7 +340,7 @@ VideoGear(source=0, **options)
 
 ### **`camera_num`** 
 
-This parameter selects the camera index to be used as the source, allowing you to drive these multiple cameras simultaneously from within a single Python session. Its value can only be zero or greater, otherwise, VideoGear API will throw `ValueError` for any negative value.
+This parameter selects the camera index to be used as the source, allowing you to drive these multiple cameras simultaneously from within a single Python session. Its value can only be zero or greater, otherwise, VideoGear API will log a warning and use index `0` instead.
 
 **Data-Type:** Integer
 
@@ -366,7 +366,7 @@ This parameter controls the **resolution** - a tuple _(i.e. `(width,height)`)_ o
 
 !!! warning "Make sure both width and height values should be at least `64`."
 
-!!! danger "When using the Picamera2 backend, the `resolution` parameter will be **OVERRIDDEN**, if the user explicitly defines the `output_size` property of the [`sensor`](#a-configurational-camera-parameters) configurational parameter."
+!!! info "With the Picamera2 backend, the `output_size` property of the [`sensor`](#a-configurational-camera-parameters) configurational parameter only selects the sensor mode _(field of view, binning, max framerate)_. Output frames are still scaled to `resolution`."
 
 **Data-Type:** Tuple
 
@@ -385,6 +385,8 @@ VideoGear(api=Backend.PIGEAR, resolution=(1280,720)) # sets 1280x720 resolution
 
 
 This parameter controls the framerate of the source.
+
+!!! warning "With the Picamera2 backend, `framerate` is NOT applied to USB cameras _(they run at their own default rate)_."
 
 **Data-Type:** integer/float
 
@@ -433,8 +435,7 @@ You can format these user-defined and configurational parameters as attributes o
         "queue": True,
         "buffer_count": 4,
         "controls": {"Brightness": 0.5, "ExposureValue": 2.0},
-        "exposure_compensation": 15,
-        "sensor": {"output_size": (480, 320)},  # !!! will override `resolution` !!!
+        "sensor": {"output_size": (480, 320)},  # picks sensor mode, frames still scaled to `resolution`
     }
 
     # open pi video stream with defined parameters
