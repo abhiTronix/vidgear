@@ -467,29 +467,6 @@ def get_supported_resolution(value: str, logging: bool = False) -> str:
     return stream_resolution
 
 
-def dimensions_to_resolutions(value: list[str]) -> list[str]:
-    """
-    Convert list of dimensions to list of resolutions.
-
-    Parameters:
-        value (list): list of dimensions (e.g. `640x360`)
-
-    **Returns:** list of resolutions (e.g. `360p`)
-    """
-    supported_resolutions = {
-        "256x144": "144p",
-        "426x240": "240p",
-        "640x360": "360p",
-        "854x480": "480p",
-        "1280x720": "720p",
-        "1920x1080": "1080p",
-        "2560x1440": "1440p",
-        "3840x2160": "2160p",
-        "7680x4320": "4320p",
-    }
-    return list(map(supported_resolutions.get, value, value)) if isinstance(value, list) else []
-
-
 @cache
 def get_supported_vencoders(path: str) -> list[str]:
     """

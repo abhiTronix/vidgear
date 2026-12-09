@@ -47,7 +47,6 @@ from vidgear.gears.helper import (
     delete_ext_safe,
     delete_file_safe,
     dict2Args,
-    dimensions_to_resolutions,
     download_ffmpeg_binaries,
     extract_time,
     generate_auth_certificates,
@@ -576,25 +575,6 @@ def test_extract_time(value, result):
     try:
         results = extract_time(value)
         assert results == result, "Extract time function test Failed!"
-    except Exception as e:
-        pytest.fail(str(e))
-
-
-@pytest.mark.parametrize(
-    "value, result",
-    [
-        (["256x144", "1280x720", "3840x2160"], ["144p", "720p", "2160p"]),
-        (["480p", "1920x1080"], ["480p", "1080p"]),
-        ("invalid", []),
-    ],
-)
-def test_dimensions_to_resolutions(value, result):
-    """
-    Testing dimensions_to_resolutions function
-    """
-    try:
-        results = dimensions_to_resolutions(value)
-        assert results == result, "dimensions_to_resolutions function Failed!"
     except Exception as e:
         pytest.fail(str(e))
 
