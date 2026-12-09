@@ -41,15 +41,17 @@ While primarily focused on Raspberry Pi camera modules, PiGear also provides bas
 
     !!! note "You could also enforce the legacy picamera API backend in PiGear by using the [`enforce_legacy_picamera`](params/#b-user-defined-parameters) user-defined optional parameter boolean attribute."
 
+    !!! warning "The legacy `picamera` library is unmaintained and doesn't work on 64-bit or Bookworm+ Raspberry Pi OS. Its support in PiGear is deprecated, kindly migrate to `picamera2`."
+
 Furthermore, PiGear supports the use of multiple camera modules, including those found on Raspberry Pi Compute Module IO boards and USB cameras _(only with Picamera2 API)_.
 
-???+ new "Threaded Internal Timer :material-camera-timer:"
-	PiGear ensures proper resource release during the termination of the API, preventing potential issues or resource leaks. PiGear API internally implements a ==Threaded Internal Timer== that silently keeps active track of any frozen-threads or hardware-failures and exits safely if any do occur. This means that if you're running the PiGear API in your script and someone accidentally pulls the Camera-Module cable out, instead of going into a possible kernel panic, the API will exit safely to save resources.
+???+ new "Hardware-failure detection :material-camera-timer:"
+	PiGear ensures proper resource release during the termination of the API, preventing potential issues or resource leaks. PiGear API silently keeps active track of any frozen-threads or hardware-failures _(through Picamera2's own capture timeout, or a ==Threaded Internal Timer== on legacy Picamera)_ and exits safely if any do occur. This means that if you're running the PiGear API in your script and someone accidentally pulls the Camera-Module cable out, instead of going into a possible kernel panic, the API will exit safely to save resources.
 
 !!! failure "Make sure to [complete Raspberry Pi Camera Hardware-specific settings](https://www.raspberrypi.com/documentation/accessories/camera.html#installing-a-raspberry-pi-camera) prior using this API, otherwise nothing will work."
 
 !!! tip "Helpful Tips"
-    * Follow [PiCamera2 documentation](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf) and [Picamera documentation](https://picamera.readthedocs.io/en/release-1.13/) which should help you quickly get started.
+    * Follow [PiCamera2 documentation](https://pip.raspberrypi.com/documents/RP-008156-DS) and [Picamera documentation](https://picamera.readthedocs.io/en/release-1.13/) which should help you quickly get started.
 
     * If you're already familiar with [OpenCV](https://github.com/opencv/opencv) library, then see [Switching from OpenCV ➶](../../switch_from_cv/#switching-the-videocapture-apis).
   

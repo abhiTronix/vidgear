@@ -378,11 +378,11 @@ PiGear handles common configuration parameters and non-standard settings for var
 
 While primarily focused on Raspberry Pi camera modules, PiGear also provides **basic functionality for USB webcams** only with Picamera2 API, along with the ability to accurately differentiate between USB and Raspberry Pi cameras using metadata. 
 
-PiGear seamlessly switches to the legacy [picamera][picamera] library if the `picamera2` library is unavailable, ensuring seamless backward compatibility. For this, PiGear also provides a flexible multi-threaded framework around complete `picamera` API, allowing developers to effortlessly exploit a wide range of parameters, such as `brightness`, `saturation`, `sensor_mode`, `iso`, `exposure`, and more. 
+PiGear seamlessly switches to the legacy [picamera][picamera] library _(deprecated)_ if the `picamera2` library is unavailable, ensuring seamless backward compatibility. For this, PiGear also provides a flexible multi-threaded framework around complete `picamera` API, allowing developers to effortlessly exploit a wide range of parameters, such as `brightness`, `saturation`, `sensor_mode`, `iso`, `exposure`, and more. 
 
 Furthermore, PiGear supports the use of multiple camera modules, including those found on Raspberry Pi Compute Module IO boards and USB cameras _(only with Picamera2 API)_.
 
-Best of all, PiGear contains **Threaded Internal Timer** - that silently keeps active track of any frozen-threads/hardware-failures and exit safely, if any does occur. That means that if you're running PiGear API in your script and someone accidentally pulls the Camera-Module cable out, instead of going into possible kernel panic, API will exit safely to save resources.
+Best of all, PiGear contains **Hardware-failure detection** - that silently keeps active track of any frozen-threads/hardware-failures _(through Picamera2's own capture timeout)_ and exit safely, if any does occur. That means that if you're running PiGear API in your script and someone accidentally pulls the Camera-Module cable out, instead of going into possible kernel panic, API will exit safely to save resources.
 
 **Code to open picamera2 stream with variable parameters in PiGear API:**
 
@@ -397,7 +397,7 @@ import cv2
 options = {
     "controls": {"Brightness": 0.5, "ExposureValue": 2.0},
     "transform": Transform(hflip=1),
-    "sensor": {"output_size": (480, 320)},  # will override `resolution`
+    "sensor": {"output_size": (480, 320)},  # picks sensor mode, frames still scaled to `resolution`
     "format": "RGB888", # 8-bit BGR
 }
 

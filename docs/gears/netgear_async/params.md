@@ -480,7 +480,7 @@ NetGear_Async(source=0, **options)
 
 ### **`camera_num`** 
 
-This parameter selects the camera index to be used as the source, allowing you to drive these multiple cameras simultaneously from within a single Python session. Its value can only be zero or greater, otherwise, NetGear_Async API will throw `ValueError` for any negative value.
+This parameter selects the camera index to be used as the source, allowing you to drive these multiple cameras simultaneously from within a single Python session. Its value can only be zero or greater, otherwise, NetGear_Async API will log a warning and use index `0` instead.
 
 **Data-Type:** Integer
 
@@ -506,7 +506,7 @@ This parameter controls the **resolution** - a tuple _(i.e. `(width,height)`)_ o
 
 !!! warning "Make sure both width and height values should be at least `64`."
 
-!!! danger "When using the Picamera2 backend, the `resolution` parameter will be **OVERRIDDEN**, if the user explicitly defines the `output_size` property of the [`sensor`](#a-configurational-camera-parameters) configurational parameter."
+!!! info "With the Picamera2 backend, the `output_size` property of the [`sensor`](#a-configurational-camera-parameters) configurational parameter only selects the sensor mode _(field of view, binning, max framerate)_. Output frames are still scaled to `resolution`."
 
 **Data-Type:** Tuple
 

@@ -52,7 +52,7 @@ Here's a bare-minimum example of using WebGear_RTC API with the Raspberry Pi cam
         "buffer_count": 4,
         "controls": {"Brightness": 0.5, "ExposureValue": 2.0},
         "transform": Transform(hflip=1),
-        "auto_align_output_config": True,  # auto-align camera configuration
+        "auto_align_output_size": True,  # auto-align camera configuration
     }
 
     # initialize WebGear app
