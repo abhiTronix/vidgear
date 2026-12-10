@@ -21,16 +21,6 @@
     ]
   },
   {
-    "version": "v0.3.9-dev",
-    "title": "dev",
-    "aliases": []
-  },
-  {
-    "version": "v0.3.8-stable",
-    "title": "latest",
-    "aliases": []
-  },
-  {
     "version": "v0.3.8-release",
     "title": "0.3.8",
     "aliases": [
@@ -49,13 +39,6 @@
     "title": "0.3.6",
     "aliases": [
       "0.3.6"
-    ]
-  },
-  {
-    "version": "v0.3.5-release",
-    "title": "0.3.5",
-    "aliases": [
-      "0.3.5"
     ]
   }
 ]
