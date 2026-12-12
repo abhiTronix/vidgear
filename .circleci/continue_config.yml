@@ -37,6 +37,8 @@ jobs:
           name: Install << parameters.python-package >>
           command: |
             choco install << parameters.python-package >> -y --no-progress
+            # FFmpeg is no longer auto-downloaded on Windows (#479), so install it on system `PATH`
+            choco install ffmpeg -y --no-progress
             refreshenv
 
       # Restore only download caches (do NOT cache .venv on Windows)
@@ -76,6 +78,11 @@ jobs:
       - run:
           name: Run Tests
           command: |
+            # Chocolatey's `ffmpeg` is a shim: killing it leaves the real FFmpeg holding the
+            # pipe (stalls `stop()`), so put the real binary first on `PATH`
+            $ff = Get-ChildItem C:\ProgramData\chocolatey\lib\ffmpeg\tools -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+            $env:PATH = "$($ff.DirectoryName);$env:PATH"
+            Get-Command ffmpeg | Select-Object -ExpandProperty Source
             poetry run pytest --verbose --capture=no --cov-report=term-missing --cov-report=xml --cov=vidgear vidgear/tests/
 
       # Upload Coverage

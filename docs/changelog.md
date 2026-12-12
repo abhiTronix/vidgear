@@ -20,9 +20,27 @@ limitations under the License.
 
 # Release Notes
 
+## v0.4.0 (In-progress)
+
+??? success "Updates/Improvements"
+    - [x] **WriteGear:** `-input_pixfmt` with planar/semi-planar YUV formats _(`yuv*`/`nv*`/`p0*`/`p2*`/`p4*`, 8 to 16-bit, e.g. `yuv420p9le`/`yuv420p10le`/`p010le`/`nv20le`)_ accepts 2D `uint8`/`uint16` frames with stacked planes _(`(H*1.5, W)` for 4:2:0, `(H*2, W)` for 4:2:2, `(H*3, W)` for 4:4:4)_, as yielded by FFdecoder/FFGear with `-enforce_cv_patch` or `frame_format="null"`, and derives the real height from them.
+    - [x] **Dependencies:** Raised minimum versions: `deffcode>=0.3.1` _(whole stacked-plane YUV frames)_, `uvicorn>=0.56.0` and `uvloop>=0.24.0`; updated `poetry.lock`.
+    - [x] **CI:**
+        * Azure macOS jobs install brew dependencies from Intelbrew bottles, as Homebrew no longer ships Intel macOS bottles.
+        * Azure fetches the Codecov CLI signing key from `codecovsecops`; bumped `codecov/codecov-action` to v7 on Linux.
+        * CircleCI Windows pipeline now installs FFmpeg on system `PATH` via Chocolatey, since FFmpeg is no longer auto-downloaded on Windows by `deffcode>=0.3.1` _(#479)_.
+    - [x] **Tests:** WriteGear `test_write` covers stacked-plane `yuv420p`, `nv12`, `yuv422p`, `yuv420p9le`, `yuv420p10le`, `p010le`, `yuv420p12le` and `frame_format="null"` frames, and 2D YUV frames declared with a packed or 10-bit `-input_pixfmt`; it now fails when mismatched frames aren't rejected.
+    - [x] **Docs:** Documented stacked-plane YUV frames for `-input_pixfmt`; updated FFGear's `deffcode` install requirement.
+
+??? danger "Breaking Updates/Changes"
+    - [ ] 💥 **FFGear:** Requires `deffcode>=0.3.1`.
+
+??? bug "Bug-fixes"
+    - [x] **WriteGear:** Fixed `-input_pixfmt` rejecting YUV 4:2:0/4:2:2 frames from FFdecoder/FFGear _(e.g. FFGear's "Transcoding NV12 frames" recipe)_ with `Frames (1 channels, uint8) don't match`, and silently writing wrong-sized video from 10-bit ones _(#494)_.
+
 ## v0.3.9 (2026-12-10)
 
-???+ tip "New Features"
+??? tip "New Features"
     - [x] ⚡️ **CamGear: Open-time properties:**
         * `CAP_PROP_HW_ACCELERATION`, `CAP_PROP_HW_DEVICE`, `CAP_PROP_HW_ACCELERATION_USE_OPENCL`, `CAP_PROP_OPEN_TIMEOUT_MSEC`, `CAP_PROP_READ_TIMEOUT_MSEC`, `CAP_PROP_N_THREADS`, `CAP_PROP_VIDEO_STREAM`, `CAP_PROP_AUDIO_STREAM` and `CAP_PROP_IMAGE_SEQ_START` in `options` are now passed to `cv2.VideoCapture` at open time, enabling hardware-accelerated decoding and timeouts.
         * If the selected backend rejects them _(e.g. MSMF, GStreamer)_, CamGear warns and reopens the source without them.
@@ -154,7 +172,7 @@ limitations under the License.
 
 ## v0.3.8 (2026-11-23)
 
-???+ tip "New Features"
+??? tip "New Features"
     - [x] 🔀 **NetGear: PUSH/PULL pattern:**
         * Added `pattern=3` _(`zmq.PUSH/zmq.PULL`)_, matching NetGear_Async. Multi-Client mode load-balances frames between clients, Multi-Server mode fair-queues them.
         * Added `send_hwm` attribute _(sender queue length, default `4`)_; `send()` raises `RuntimeError` after `request_timeout` when no client takes frames.

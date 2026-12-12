@@ -23,6 +23,7 @@ import logging as log
 import os
 import pathlib
 import platform
+import re
 import subprocess as sp
 import time
 from collections import deque
@@ -120,6 +121,7 @@ class WriteGear:
         # initialize various important class variables
         self.__output_parameters = {}  # handles output parameters
         self.__inputheight = None  # handles input frames height
+        self.__inputrows = None  # handles input frames rows (differs for stacked YUV planes)
         self.__inputwidth = None  # handles input frames width
         self.__inputchannels = None  # handles input frames channels
         self.__inputdtype = None  # handles input frames dtype
@@ -378,7 +380,7 @@ class WriteGear:
                     "[WriteGear:ERROR] :: Frames must be `uint8` or `uint16`, not `{}`. Convert them first,"
                     " e.g. `(frame * 255).astype(np.uint8)`.".format(dtype)
                 )
-            self.__inputheight = height
+            self.__inputheight = self.__inputrows = height
             self.__inputwidth = width
             self.__inputchannels = channels
             self.__inputdtype = dtype
@@ -392,7 +394,7 @@ class WriteGear:
             )
 
         # validate frame size
-        if height != self.__inputheight or width != self.__inputwidth:
+        if height != self.__inputrows or width != self.__inputwidth:
             raise ValueError("[WriteGear:ERROR] :: All video-frames must have same size!")
         # validate number of channels in frame
         if channels != self.__inputchannels:
@@ -445,17 +447,35 @@ class WriteGear:
         """
         # turn off initiate flag
         self.__initiate_process = False
+        pixfmts = get_supported_pixfmts(self.__ffmpeg)
+        bpp = pixfmts.get(self.__inputpixfmt)
+        # sample depth from pixfmt name (e.g. `9` for `yuv420p9le`, `10` for `p010le`), else 8-bit
+        depth = re.search(r"(\d{1,2})[lb]e$", str(self.__inputpixfmt))
+        depth = 10 if str(self.__inputpixfmt).startswith("nv20") else int(depth[1]) if depth else 8
+        # samples per pixel in eighths, rounded as `-pix_fmts` floors bpp (13 for `yuv420p9le`)
+        spp8 = round((bpp or 0) * 8 / depth)
+        padding = 1  # stored bits per sample over real depth, as `-pix_fmts` bpp excludes padding
+        # 2D planar/semi-planar YUV frames stack their planes as rows (e.g. `(H*1.5, W)` for
+        # 4:2:0, deffcode's `-enforce_cv_patch` layout), so derive the real height from them
+        if (
+            spp8
+            and channels == 1
+            and dtype.itemsize == -(-depth // 8)
+            and self.__inputpixfmt.startswith(("yuv", "nv", "p0", "p2", "p4"))
+            and (self.__inputheight * 8) % spp8 == 0
+        ):
+            self.__inputheight = self.__inputheight * 8 // spp8
+            padding = dtype.itemsize * 8 / depth
         # input size is always the real frame size (`-output_dimensions` scales on output)
         input_parameters = {"-s": "{}x{}".format(self.__inputwidth, self.__inputheight)}
 
         # handles user-defined and auto-assigned input pixel-formats
-        pixfmts = get_supported_pixfmts(self.__ffmpeg)
         if self.__inputpixfmt in pixfmts:
             # frame bytes must match the declared pixel-format, else FFmpeg mis-slices the pipe
             # ponytail: 10% tolerance absorbs chroma rounding on odd sizes; real mismatches are >= 25%
             pixels = self.__inputwidth * self.__inputheight
-            frame_bits = pixels * channels * dtype.itemsize * 8
-            expected_bits = pixels * pixfmts[self.__inputpixfmt]
+            frame_bits = self.__inputwidth * self.__inputrows * channels * dtype.itemsize * 8
+            expected_bits = pixels * pixfmts[self.__inputpixfmt] * padding
             if expected_bits and abs(frame_bits - expected_bits) > expected_bits / 10:
                 raise ValueError(
                     "[WriteGear:ERROR] :: Frames ({} channels, {}) don't match `-input_pixfmt` `{}`!".format(
