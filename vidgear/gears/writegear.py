@@ -120,6 +120,7 @@ class WriteGear:
         # initialize various important class variables
         self.__output_parameters = {}  # handles output parameters
         self.__inputheight = None  # handles input frames height
+        self.__inputrows = None  # handles input frames rows (differs for stacked YUV planes)
         self.__inputwidth = None  # handles input frames width
         self.__inputchannels = None  # handles input frames channels
         self.__inputdtype = None  # handles input frames dtype
@@ -378,7 +379,7 @@ class WriteGear:
                     "[WriteGear:ERROR] :: Frames must be `uint8` or `uint16`, not `{}`. Convert them first,"
                     " e.g. `(frame * 255).astype(np.uint8)`.".format(dtype)
                 )
-            self.__inputheight = height
+            self.__inputheight = self.__inputrows = height
             self.__inputwidth = width
             self.__inputchannels = channels
             self.__inputdtype = dtype
@@ -392,7 +393,7 @@ class WriteGear:
             )
 
         # validate frame size
-        if height != self.__inputheight or width != self.__inputwidth:
+        if height != self.__inputrows or width != self.__inputwidth:
             raise ValueError("[WriteGear:ERROR] :: All video-frames must have same size!")
         # validate number of channels in frame
         if channels != self.__inputchannels:
@@ -445,16 +446,27 @@ class WriteGear:
         """
         # turn off initiate flag
         self.__initiate_process = False
+        pixfmts = get_supported_pixfmts(self.__ffmpeg)
+        bpp = pixfmts.get(self.__inputpixfmt)
+        # 2D 8-bit planar/semi-planar YUV frames stack their planes as rows (e.g. `(H*1.5, W)`
+        # for 4:2:0, deffcode's `-enforce_cv_patch` layout), so derive the real height from bpp
+        if (
+            bpp
+            and channels == 1
+            and dtype.itemsize == 1
+            and self.__inputpixfmt.startswith(("yuv", "nv"))
+            and (self.__inputheight * 8) % bpp == 0
+        ):
+            self.__inputheight = self.__inputheight * 8 // bpp
         # input size is always the real frame size (`-output_dimensions` scales on output)
         input_parameters = {"-s": "{}x{}".format(self.__inputwidth, self.__inputheight)}
 
         # handles user-defined and auto-assigned input pixel-formats
-        pixfmts = get_supported_pixfmts(self.__ffmpeg)
         if self.__inputpixfmt in pixfmts:
             # frame bytes must match the declared pixel-format, else FFmpeg mis-slices the pipe
             # ponytail: 10% tolerance absorbs chroma rounding on odd sizes; real mismatches are >= 25%
             pixels = self.__inputwidth * self.__inputheight
-            frame_bits = pixels * channels * dtype.itemsize * 8
+            frame_bits = self.__inputwidth * self.__inputrows * channels * dtype.itemsize * 8
             expected_bits = pixels * pixfmts[self.__inputpixfmt]
             if expected_bits and abs(frame_bits - expected_bits) > expected_bits / 10:
                 raise ValueError(
