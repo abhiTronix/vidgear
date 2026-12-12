@@ -75,34 +75,51 @@ def test_input_framerate(tmp_path, framerate, expected):
     assert probe_video(output_path)["source_video_framerate"] == expected
 
 
-@pytest.mark.parametrize("pixfmts", ["bgr24", "rgba", "invalid", "invalid2", "yuv444p", "bgr48be"])
-def test_write(tmp_path, pixfmts):
+@pytest.mark.parametrize(
+    "frame_format, ffparams, pixfmt, valid",
+    [
+        ("bgr24", {}, "bgr24", True),
+        ("rgba", {}, "rgba", True),
+        ("invalid", {}, "invalid", True),
+        ("yuv444p", {}, "yuv444p", True),
+        ("bgr48be", {}, "bgr48be", True),
+        # 2D stacked-plane YUV frames `(H*r, W)` (deffcode>=0.3.1)
+        ("yuv420p", {"-enforce_cv_patch": True}, "yuv420p", True),
+        ("nv12", {"-enforce_cv_patch": True}, "nv12", True),
+        ("yuv422p", {"-enforce_cv_patch": True}, "yuv422p", True),
+        ("null", {"-vf": "format=nv12"}, "nv12", True),
+        # `bgr24` frames declared as `yuvj422p`, and 2D YUV frames declared packed, must be rejected
+        (None, {}, "yuvj422p", False),
+        ("yuv420p", {"-enforce_cv_patch": True}, "bgr24", False),
+    ],
+)
+def test_write(tmp_path, frame_format, ffparams, pixfmt, valid):
     """
-    Testing `-input_pixfmt` with different pixel formats.
+    Testing `-input_pixfmt` with different pixel formats and frame layouts.
     """
-    source = return_testvideo_path(fmt="vo")
-    if pixfmts != "invalid2":
-        decoder = FFdecoder(
-            source, frame_format=pixfmts, custom_ffmpeg=return_static_ffmpeg()
-        ).formulate()
-        output_params = {"-input_pixfmt": pixfmts}
-    else:
-        # `rgb24` frames declared as `yuvj422p`, which must be rejected
-        decoder = FFdecoder(source, custom_ffmpeg=return_static_ffmpeg()).formulate()
-        output_params = {"-input_pixfmt": "yuvj422p"}
+    decoder = FFdecoder(
+        return_testvideo_path(fmt="vo"),
+        frame_format=frame_format,
+        custom_ffmpeg=return_static_ffmpeg(),
+        **ffparams,
+    ).formulate()
     output_path = str(tmp_path / "Output_tw.mp4")
-    writer = WriteGear(output=output_path, custom_ffmpeg=return_static_ffmpeg(), **output_params)
+    writer = WriteGear(
+        output=output_path, custom_ffmpeg=return_static_ffmpeg(), **{"-input_pixfmt": pixfmt}
+    )
     count = 0
     try:
         for frame in decoder.generateFrame():
             writer.write(frame)
             count += 1
     except ValueError as e:
-        assert pixfmts == "invalid2" and "don't match" in str(e)
+        assert not valid and "don't match" in str(e)
+        count = None
     finally:
         decoder.terminate()
         writer.close()
-    if pixfmts != "invalid2":
+    assert valid or count is None, "mismatched frames weren't rejected"
+    if valid:
         meta = probe_video(output_path)
         assert meta["source_video_resolution"] == [1280, 720]
         assert meta["approx_video_nframes"] == count
