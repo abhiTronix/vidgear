@@ -28,6 +28,7 @@ limitations under the License.
     - [x] **CI:**
         * Azure macOS jobs install brew dependencies from Intelbrew bottles, as Homebrew no longer ships Intel macOS bottles.
         * Azure fetches the Codecov CLI signing key from `codecovsecops`; bumped `codecov/codecov-action` to v7 on Linux.
+        * CircleCI Windows pipeline now installs FFmpeg on system `PATH` via Chocolatey, since FFmpeg is no longer auto-downloaded on Windows by `deffcode>=0.3.1` _(#479)_.
     - [x] **Tests:** WriteGear `test_write` covers stacked-plane `yuv420p`, `nv12`, `yuv422p`, `yuv420p9le`, `yuv420p10le`, `p010le`, `yuv420p12le` and `frame_format="null"` frames, and 2D YUV frames declared with a packed or 10-bit `-input_pixfmt`; it now fails when mismatched frames aren't rejected.
     - [x] **Docs:** Documented stacked-plane YUV frames for `-input_pixfmt`; updated FFGear's `deffcode` install requirement.
 

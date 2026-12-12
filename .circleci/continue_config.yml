@@ -37,6 +37,8 @@ jobs:
           name: Install << parameters.python-package >>
           command: |
             choco install << parameters.python-package >> -y --no-progress
+            # FFmpeg is no longer auto-downloaded on Windows (#479), so install it on system `PATH`
+            choco install ffmpeg -y --no-progress
             refreshenv
 
       # Restore only download caches (do NOT cache .venv on Windows)
