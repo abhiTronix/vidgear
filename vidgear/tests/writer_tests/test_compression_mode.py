@@ -88,9 +88,14 @@ def test_input_framerate(tmp_path, framerate, expected):
         ("nv12", {"-enforce_cv_patch": True}, "nv12", True),
         ("yuv422p", {"-enforce_cv_patch": True}, "yuv422p", True),
         ("null", {"-vf": "format=nv12"}, "nv12", True),
-        # `bgr24` frames declared as `yuvj422p`, and 2D YUV frames declared packed, must be rejected
+        ("yuv420p10le", {"-enforce_cv_patch": True}, "yuv420p10le", True),
+        ("p010le", {"-enforce_cv_patch": True}, "p010le", True),
+        ("yuv420p12le", {"-enforce_cv_patch": True}, "yuv420p12le", True),
+        # `bgr24` frames declared as `yuvj422p`, 2D YUV frames declared packed, and 8-bit frames
+        # declared 10-bit must be rejected
         (None, {}, "yuvj422p", False),
         ("yuv420p", {"-enforce_cv_patch": True}, "bgr24", False),
+        ("yuv420p", {"-enforce_cv_patch": True}, "yuv420p10le", False),
     ],
 )
 def test_write(tmp_path, frame_format, ffparams, pixfmt, valid):
