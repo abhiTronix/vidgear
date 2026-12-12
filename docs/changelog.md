@@ -23,12 +23,12 @@ limitations under the License.
 ## v0.4.0 (In-progress)
 
 ??? success "Updates/Improvements"
-    - [x] **WriteGear:** `-input_pixfmt` with planar/semi-planar YUV formats _(`yuv*`/`nv*`/`p0*`/`p2*`/`p4*`, 8 to 16-bit, e.g. `yuv420p10le`/`p010le`)_ accepts 2D `uint8`/`uint16` frames with stacked planes _(`(H*1.5, W)` for 4:2:0, `(H*2, W)` for 4:2:2, `(H*3, W)` for 4:4:4)_, as yielded by FFdecoder/FFGear with `-enforce_cv_patch` or `frame_format="null"`, and derives the real height from them.
+    - [x] **WriteGear:** `-input_pixfmt` with planar/semi-planar YUV formats _(`yuv*`/`nv*`/`p0*`/`p2*`/`p4*`, 8 to 16-bit, e.g. `yuv420p9le`/`yuv420p10le`/`p010le`/`nv20le`)_ accepts 2D `uint8`/`uint16` frames with stacked planes _(`(H*1.5, W)` for 4:2:0, `(H*2, W)` for 4:2:2, `(H*3, W)` for 4:4:4)_, as yielded by FFdecoder/FFGear with `-enforce_cv_patch` or `frame_format="null"`, and derives the real height from them.
     - [x] **Dependencies:** Raised minimum versions: `deffcode>=0.3.1` _(whole stacked-plane YUV frames)_, `uvicorn>=0.56.0` and `uvloop>=0.24.0`; updated `poetry.lock`.
     - [x] **CI:**
         * Azure macOS jobs install brew dependencies from Intelbrew bottles, as Homebrew no longer ships Intel macOS bottles.
         * Azure fetches the Codecov CLI signing key from `codecovsecops`; bumped `codecov/codecov-action` to v7 on Linux.
-    - [x] **Tests:** WriteGear `test_write` covers stacked-plane `yuv420p`, `nv12`, `yuv422p`, `yuv420p10le`, `p010le`, `yuv420p12le` and `frame_format="null"` frames, and 2D YUV frames declared with a packed or 10-bit `-input_pixfmt`; it now fails when mismatched frames aren't rejected.
+    - [x] **Tests:** WriteGear `test_write` covers stacked-plane `yuv420p`, `nv12`, `yuv422p`, `yuv420p9le`, `yuv420p10le`, `p010le`, `yuv420p12le` and `frame_format="null"` frames, and 2D YUV frames declared with a packed or 10-bit `-input_pixfmt`; it now fails when mismatched frames aren't rejected.
     - [x] **Docs:** Documented stacked-plane YUV frames for `-input_pixfmt`; updated FFGear's `deffcode` install requirement.
 
 ??? danger "Breaking Updates/Changes"
