@@ -91,6 +91,7 @@ def test_input_framerate(tmp_path, framerate, expected):
         ("yuv420p10le", {"-enforce_cv_patch": True}, "yuv420p10le", True),
         ("p010le", {"-enforce_cv_patch": True}, "p010le", True),
         ("yuv420p12le", {"-enforce_cv_patch": True}, "yuv420p12le", True),
+        ("yuv420p9le", {"-enforce_cv_patch": True}, "yuv420p9le", True),
         # `bgr24` frames declared as `yuvj422p`, 2D YUV frames declared packed, and 8-bit frames
         # declared 10-bit must be rejected
         (None, {}, "yuvj422p", False),
