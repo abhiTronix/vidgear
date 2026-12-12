@@ -449,21 +449,22 @@ class WriteGear:
         self.__initiate_process = False
         pixfmts = get_supported_pixfmts(self.__ffmpeg)
         bpp = pixfmts.get(self.__inputpixfmt)
-        # sample depth from pixfmt name (e.g. `10` for `yuv420p10le`/`p010le`), else 8-bit
-        # ponytail: 9-bit and `nv20le` names not parsed, so their 2D frames stay rejected
-        depth = re.search(r"(\d\d)[lb]e$", str(self.__inputpixfmt))
-        depth = int(depth[1]) if depth else 8
+        # sample depth from pixfmt name (e.g. `9` for `yuv420p9le`, `10` for `p010le`), else 8-bit
+        depth = re.search(r"(\d{1,2})[lb]e$", str(self.__inputpixfmt))
+        depth = 10 if str(self.__inputpixfmt).startswith("nv20") else int(depth[1]) if depth else 8
+        # samples per pixel in eighths, rounded as `-pix_fmts` floors bpp (13 for `yuv420p9le`)
+        spp8 = round((bpp or 0) * 8 / depth)
         padding = 1  # stored bits per sample over real depth, as `-pix_fmts` bpp excludes padding
         # 2D planar/semi-planar YUV frames stack their planes as rows (e.g. `(H*1.5, W)` for
-        # 4:2:0, deffcode's `-enforce_cv_patch` layout), so derive the real height from bpp
+        # 4:2:0, deffcode's `-enforce_cv_patch` layout), so derive the real height from them
         if (
-            bpp
+            spp8
             and channels == 1
             and dtype.itemsize == -(-depth // 8)
             and self.__inputpixfmt.startswith(("yuv", "nv", "p0", "p2", "p4"))
-            and (self.__inputheight * depth) % bpp == 0
+            and (self.__inputheight * 8) % spp8 == 0
         ):
-            self.__inputheight = self.__inputheight * depth // bpp
+            self.__inputheight = self.__inputheight * 8 // spp8
             padding = dtype.itemsize * 8 / depth
         # input size is always the real frame size (`-output_dimensions` scales on output)
         input_parameters = {"-s": "{}x{}".format(self.__inputwidth, self.__inputheight)}
