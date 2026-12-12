@@ -188,6 +188,9 @@ This parameter allows us to exploit almost all FFmpeg supported parameters effor
         output_params = {"-input_pixfmt": "yuv444p"} # frames are `yuv444p` (3-channel `uint8`)
         ```
 
+        !!! new "Stacked-plane YUV frames _(New in v0.4.0)_"
+            8-bit planar/semi-planar YUV formats _(names starting `yuv`/`nv`, e.g. `yuv420p`, `nv12`, `yuv422p`)_ also accept 2D `uint8` frames with their planes stacked as rows, i.e. `(H*1.5, W)` for 4:2:0, `(H*2, W)` for 4:2:2 and `(H*3, W)` for 4:4:4. WriteGear derives the real height `H` from them. This is the layout FFdecoder yields with `-enforce_cv_patch` or `frame_format="null"` _(`deffcode>=0.3.1`)_. 10-bit formats _(e.g. `yuv420p10le`)_ aren't supported in this layout.
+
     * **`-clones`** _(list)_: required to set special FFmpeg parameters that are repeated more than once in the command _(For more info., see [this issue](https://github.com/abhiTronix/vidgear/issues/141))_ or in cases where you want to preserve order of multiple FFmpeg parameters. This attribute only accepts **list** datatype as value. Its usage is as follows:
 
         !!! tip "Turn on logging([`logging = True`](#logging)) to see the FFmpeg command that is being executed in WriteGear's pipeline. This helps you debug/address any issues and make adjustments accordingly."
