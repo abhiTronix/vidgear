@@ -23,6 +23,7 @@ import logging as log
 import os
 import pathlib
 import platform
+import re
 import subprocess as sp
 import time
 from collections import deque
@@ -448,16 +449,22 @@ class WriteGear:
         self.__initiate_process = False
         pixfmts = get_supported_pixfmts(self.__ffmpeg)
         bpp = pixfmts.get(self.__inputpixfmt)
-        # 2D 8-bit planar/semi-planar YUV frames stack their planes as rows (e.g. `(H*1.5, W)`
-        # for 4:2:0, deffcode's `-enforce_cv_patch` layout), so derive the real height from bpp
+        # sample depth from pixfmt name (e.g. `10` for `yuv420p10le`/`p010le`), else 8-bit
+        # ponytail: 9-bit and `nv20le` names not parsed, so their 2D frames stay rejected
+        depth = re.search(r"(\d\d)[lb]e$", str(self.__inputpixfmt))
+        depth = int(depth[1]) if depth else 8
+        padding = 1  # stored bits per sample over real depth, as `-pix_fmts` bpp excludes padding
+        # 2D planar/semi-planar YUV frames stack their planes as rows (e.g. `(H*1.5, W)` for
+        # 4:2:0, deffcode's `-enforce_cv_patch` layout), so derive the real height from bpp
         if (
             bpp
             and channels == 1
-            and dtype.itemsize == 1
-            and self.__inputpixfmt.startswith(("yuv", "nv"))
-            and (self.__inputheight * 8) % bpp == 0
+            and dtype.itemsize == -(-depth // 8)
+            and self.__inputpixfmt.startswith(("yuv", "nv", "p0", "p2", "p4"))
+            and (self.__inputheight * depth) % bpp == 0
         ):
-            self.__inputheight = self.__inputheight * 8 // bpp
+            self.__inputheight = self.__inputheight * depth // bpp
+            padding = dtype.itemsize * 8 / depth
         # input size is always the real frame size (`-output_dimensions` scales on output)
         input_parameters = {"-s": "{}x{}".format(self.__inputwidth, self.__inputheight)}
 
@@ -467,7 +474,7 @@ class WriteGear:
             # ponytail: 10% tolerance absorbs chroma rounding on odd sizes; real mismatches are >= 25%
             pixels = self.__inputwidth * self.__inputheight
             frame_bits = self.__inputwidth * self.__inputrows * channels * dtype.itemsize * 8
-            expected_bits = pixels * pixfmts[self.__inputpixfmt]
+            expected_bits = pixels * pixfmts[self.__inputpixfmt] * padding
             if expected_bits and abs(frame_bits - expected_bits) > expected_bits / 10:
                 raise ValueError(
                     "[WriteGear:ERROR] :: Frames ({} channels, {}) don't match `-input_pixfmt` `{}`!".format(
