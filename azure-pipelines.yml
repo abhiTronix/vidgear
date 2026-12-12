@@ -50,7 +50,30 @@ steps:
       versionSpec: "$(python.version)"
     displayName: "Using Python $(python.version)"
 
+  # Homebrew no longer bottles for Intel macOS, so use Intelbrew (https://intelbrew.sh)
+  # bottles instead of building formulae from source.
+  - bash: echo "##vso[task.setvariable variable=cacheMonth]$(date +%Y-%m)"
+    displayName: "Set cache month"
+
+  # Cache the ~1.3 GB Intelbrew homebrew/core clone; installer then only fetches new commits.
+  # Monthly key re-saves the cache so that fetch stays small.
+  - task: Cache@2
+    inputs:
+      key: 'intelbrew-core | "$(Agent.OS)" | "$(cacheMonth)"'
+      restoreKeys: |
+        intelbrew-core | "$(Agent.OS)"
+      path: /usr/local/Homebrew/Library/Taps/homebrew/homebrew-core
+    displayName: "Cache Intelbrew homebrew/core"
+
   - bash: |
+      set -e
+      # agent's brew counts as developer, so update would track the fork's stale default branch
+      export HOMEBREW_UPDATE_TO_TAG=1
+      curl -fsSL https://intelbrew.sh | bash -s -- --yes
+      export HOMEBREW_NO_INSTALL_FROM_API=1
+      export HOMEBREW_CORE_GIT_REMOTE=https://github.com/d4rkwyng/intelbrew-core
+      export HOMEBREW_BREW_GIT_REMOTE=https://github.com/d4rkwyng/brew
+      export HOMEBREW_NO_AUTO_UPDATE=1 # installer already ran brew update
       brew install swig
       brew install ffmpeg
       brew reinstall openssl
