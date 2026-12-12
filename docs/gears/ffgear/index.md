@@ -51,7 +51,7 @@ Similar to CamGear, FFGear also supports the `yt_dlp` backend for seamlessly pip
     Install via pip:
 
     ```sh
-    pip install "deffcode>=0.3.0"
+    pip install "deffcode>=0.3.1"
     ```
 
     For FFmpeg installation, see [FFmpeg Installation ➶](advanced/ffmpeg_install/)
