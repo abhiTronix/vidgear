@@ -22,7 +22,7 @@ limitations under the License.
 
 ## v0.3.9 (2026-12-10)
 
-???+ tip "New Features"
+??? tip "New Features"
     - [x] ⚡️ **CamGear: Open-time properties:**
         * `CAP_PROP_HW_ACCELERATION`, `CAP_PROP_HW_DEVICE`, `CAP_PROP_HW_ACCELERATION_USE_OPENCL`, `CAP_PROP_OPEN_TIMEOUT_MSEC`, `CAP_PROP_READ_TIMEOUT_MSEC`, `CAP_PROP_N_THREADS`, `CAP_PROP_VIDEO_STREAM`, `CAP_PROP_AUDIO_STREAM` and `CAP_PROP_IMAGE_SEQ_START` in `options` are now passed to `cv2.VideoCapture` at open time, enabling hardware-accelerated decoding and timeouts.
         * If the selected backend rejects them _(e.g. MSMF, GStreamer)_, CamGear warns and reopens the source without them.
@@ -154,7 +154,7 @@ limitations under the License.
 
 ## v0.3.8 (2026-11-23)
 
-???+ tip "New Features"
+??? tip "New Features"
     - [x] 🔀 **NetGear: PUSH/PULL pattern:**
         * Added `pattern=3` _(`zmq.PUSH/zmq.PULL`)_, matching NetGear_Async. Multi-Client mode load-balances frames between clients, Multi-Server mode fair-queues them.
         * Added `send_hwm` attribute _(sender queue length, default `4`)_; `send()` raises `RuntimeError` after `request_timeout` when no client takes frames.
