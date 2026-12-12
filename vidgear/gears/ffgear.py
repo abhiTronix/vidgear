@@ -109,7 +109,7 @@ class FFGear:
                             and FFGear queue tweaks.
         """
         # raise error for critical import
-        import_dependency_safe("deffcode" if deffcode is None else "", min_version="0.3.0")
+        import_dependency_safe("deffcode" if deffcode is None else "", min_version="0.3.1")
 
         self.__logging = logging if isinstance(logging, bool) else False
         logcurr_vidgear_ver(logging=self.__logging)
