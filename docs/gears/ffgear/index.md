@@ -46,7 +46,7 @@ Similar to CamGear, FFGear also supports the `yt_dlp` backend for seamlessly pip
 
 !!! warning "FFGear requires the `deffcode` library"
 
-    FFGear API **MUST** have the [`deffcode`][deffcode] library _(`v0.3.0` or newer)_ installed, along with a valid FFmpeg executable. Any failure in detection will raise `ImportError`/`RuntimeError` immediately.
+    FFGear API **MUST** have the [`deffcode`][deffcode] library _(`v0.3.1` or newer)_ installed, along with a valid FFmpeg executable. Any failure in detection will raise `ImportError`/`RuntimeError` immediately.
 
     Install via pip:
 

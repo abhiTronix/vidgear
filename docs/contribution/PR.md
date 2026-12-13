@@ -221,10 +221,10 @@ All tests live in the top-level `tests/` folder: Python tests in `tests/backend`
     pytest -sv  #-sv for verbose output.
     ```
 
-- [x] **Frontend tests:** WebGear & WebGear_RTC browser tests need [Playwright](https://playwright.dev/python/) and Chromium:
+- [x] **Frontend tests:** WebGear & WebGear_RTC browser tests need [Playwright](https://playwright.dev/python/), Chromium, VidGear's `asyncio` extra and `ffmpeg` on system `PATH` _(see [FFmpeg Installation ➶](../installation/ffmpeg_install.md))_:
 
     ```sh
-    pip install pytest-playwright
+    pip install ".[asyncio]" pytest-playwright
     playwright install chromium
     pytest -sv tests/frontend
     ```
