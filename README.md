@@ -782,7 +782,7 @@ _Thanks a million! 💖_
 
 Here is a Bibtex entry you can use to cite this project in a publication:
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24453033.svg)](https://doi.org/10.5281/zenodo.24453033)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25157905.svg)](https://doi.org/10.5281/zenodo.25157905)
 
 ```BibTeX
 @software{vidgear,
@@ -799,13 +799,13 @@ Here is a Bibtex entry you can use to cite this project in a publication:
                   Mickaël Schoentgen and
                   Renaud Bouckenooghe and
                   Ibtsam Ahmad},
-  title        = {abhiTronix/vidgear: VidGear Stable v0.3.8},
-  month        = nov,
+  title        = {abhiTronix/vidgear: VidGear Stable v0.4.0},
+  month        = dec,
   year         = 2026,
   publisher    = {Zenodo},
-  version      = {vidgear-0.3.8},
-  doi          = {10.5281/zenodo.24453033},
-  url          = {https://doi.org/10.5281/zenodo.24453033},
+  version      = {vidgear-0.4.0},
+  doi          = {10.5281/zenodo.25157905},
+  url          = {https://doi.org/10.5281/zenodo.25157905},
 }
 ```
 
