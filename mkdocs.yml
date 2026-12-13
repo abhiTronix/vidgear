@@ -221,6 +221,7 @@ nav:
           - Install using Pip: installation/pip_install.md
           - Install using Poetry: installation/poetry_install.md
           - Install from Source: installation/source_install.md
+          - FFmpeg Installation: installation/ffmpeg_install.md
       - Switching from OpenCV: switch_from_cv.md
       - Contribution Guidelines:
           - contribution.md
@@ -249,7 +250,6 @@ nav:
               - FFGear API References: bonus/reference/ffgear.md
               - FFGear Bonus Examples: help/ffgear_ex.md
               - FFGear FAQs: help/ffgear_faqs.md
-              - FFmpeg Installation: gears/ffgear/advanced/ffmpeg_install.md
       - PiGear:
           - gears/pigear/index.md
           - Usage Examples: gears/pigear/usage.md
@@ -282,7 +282,6 @@ nav:
               - Mode Resources:
                   - Compression Mode Parameters: gears/writegear/compression/params.md
                   - Custom FFmpeg Commands: gears/writegear/compression/advanced/cciw.md
-                  - FFmpeg Installation: gears/writegear/compression/advanced/ffmpeg_install.md
           - Non-Compression Mode:
               - gears/writegear/non_compression/index.md
               - Usage Examples: gears/writegear/non_compression/usage.md
@@ -306,7 +305,6 @@ nav:
               - StreamGear API References: bonus/reference/streamgear.md
               - StreamGear Bonus Examples: help/streamgear_ex.md
               - StreamGear FAQs: help/streamgear_faqs.md
-              - FFmpeg Installation: gears/streamgear/ffmpeg_install.md
       - NetGear:
           - gears/netgear/index.md
           - Usage Examples: gears/netgear/usage.md

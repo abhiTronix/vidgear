@@ -23,7 +23,7 @@ limitations under the License.
 
 !!! warning "Important Information"
 
-    * WriteGear **MUST** requires FFmpeg executables for its Compression capabilities in Compression Mode. Follow these dedicated [Installation Instructions ➶](advanced/ffmpeg_install/) for its installation.
+    * WriteGear **MUST** requires FFmpeg executables for its Compression capabilities in Compression Mode. Follow these dedicated [Installation Instructions ➶](../../../installation/ffmpeg_install/) for its installation.
 
     * ==In case WriteGear API fails to detect valid FFmpeg executables on your system _(even if Compression Mode is enabled)_, it automatically fallbacks to [Non-Compression Mode](../non_compression/).==
 

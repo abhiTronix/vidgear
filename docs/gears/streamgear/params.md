@@ -121,12 +121,11 @@ This parameter enables the adaptive HTTP streaming format. This parameter curren
 
 ## **`custom_ffmpeg`**
 
-This parameter assigns the custom _path/directory_ where the custom/downloaded FFmpeg executables are located.
+This parameter assigns the custom _path/directory_ where the custom FFmpeg executables are located.
 
-!!! info "Behavior on :fontawesome-brands-windows: Windows Systems"
+!!! danger "Breaking change in VidGear `v0.4.0`: FFmpeg is no longer auto-downloaded on Windows"
 
-    On Windows, if a custom FFmpeg executable's path/directory is not provided through this `custom_ffmpeg` parameter, the StreamGear API will automatically attempt to download and extract suitable Static FFmpeg binaries at a suitable location on your Windows machine. More information can be found [here ➶](ffmpeg_install/#a-auto-installation).
-    
+    If a custom FFmpeg executable's path or directory is not provided through `custom_ffmpeg` parameter, then StreamGear API uses `ffmpeg` from the system `PATH` on every OS, and ==never downloads FFmpeg==. If no valid FFmpeg is found, StreamGear throws **RuntimeError**. The `-ffmpeg_download_path` parameter is deprecated. More information can be found [here ➶](../../installation/ffmpeg_install/#windows-ffmpeg-installation).
 
 **Data-Type:** String
 
@@ -353,12 +352,9 @@ StreamGear API provides some exclusive internal parameters to easily generate St
 
 &ensp;
 
-* **`-ffmpeg_download_path`** _(string)_: ***(optional)*** This parameter sets a custom directory for downloading FFmpeg static binaries in Compression Mode during the [**Auto-Installation**](ffmpeg_install/#a-auto-installation) step on Windows machines only. If this parameter is not altered, the binaries will be saved to the default temporary directory _(e.g., `C:/User/foo/temp`)_ on your Windows machine. It can be used as follows:
+* **`-ffmpeg_download_path`** _(string)_: **Deprecated.** This parameter used to set the custom directory for auto-downloading FFmpeg Static Binaries on Windows Machines.
 
-    ```python
-    # download FFmpeg static binaries to `C:/User/foo/bar`
-    stream_params = {"-ffmpeg_download_path": "C:/User/foo/bar"} 
-    ```
+    !!! warning "Deprecated in VidGear `v0.4.0`: FFmpeg is no longer auto-downloaded on Windows, so this parameter is ignored with a warning. Install FFmpeg on the system `PATH`, or use [`custom_ffmpeg`](#custom_ffmpeg) parameter instead. See [FFmpeg Installation ➶](../../installation/ffmpeg_install/#windows-ffmpeg-installation)."
 
 &ensp;
 

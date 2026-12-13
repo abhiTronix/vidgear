@@ -29,11 +29,22 @@ limitations under the License.
         * Azure macOS jobs install brew dependencies from Intelbrew bottles, as Homebrew no longer ships Intel macOS bottles.
         * Azure fetches the Codecov CLI signing key from `codecovsecops`; bumped `codecov/codecov-action` to v7 on Linux.
         * CircleCI Windows pipeline now installs FFmpeg on system `PATH` via Chocolatey, since FFmpeg is no longer auto-downloaded on Windows by `deffcode>=0.3.1` _(#479)_.
-    - [x] **Tests:** WriteGear `test_write` covers stacked-plane `yuv420p`, `nv12`, `yuv422p`, `yuv420p9le`, `yuv420p10le`, `p010le`, `yuv420p12le` and `frame_format="null"` frames, and 2D YUV frames declared with a packed or 10-bit `-input_pixfmt`; it now fails when mismatched frames aren't rejected.
-    - [x] **Docs:** Documented stacked-plane YUV frames for `-input_pixfmt`; updated FFGear's `deffcode` install requirement.
+    - [x] **Tests:**
+        * WriteGear `test_write` covers stacked-plane `yuv420p`, `nv12`, `yuv422p`, `yuv420p9le`, `yuv420p10le`, `p010le`, `yuv420p12le` and `frame_format="null"` frames, and 2D YUV frames declared with a packed or 10-bit `-input_pixfmt`; it now fails when mismatched frames aren't rejected.
+        * Removed FFmpeg auto-download tests; added coverage for the missing FFmpeg message and the ignored `-ffmpeg_download_path` parameter _(#479)_.
+    - [x] **Docs:**
+        * Documented stacked-plane YUV frames for `-input_pixfmt`; updated FFGear's `deffcode` install requirement.
+        * Merged WriteGear, StreamGear and FFGear FFmpeg installation docs into one shared [FFmpeg Installation](installation/ffmpeg_install/) page, which also covers WebGear; old pages now link to it _(#479)_.
+        * Windows FFmpeg installation docs now recommend WinGet, Chocolatey and Scoop, instead of auto-installation _(#479)_.
+        * Added breaking-change warnings for removed FFmpeg auto-download on Windows to FFmpeg installation, WriteGear, StreamGear and WebGear docs _(#479)_.
 
 ??? danger "Breaking Updates/Changes"
-    - [ ] 💥 **FFGear:** Requires `deffcode>=0.3.1`.
+    - [ ] 💥 **FFGear:** Requires `deffcode>=0.3.1`, which no longer auto-downloads FFmpeg on Windows _(#479)_.
+    - [ ] 💥 **WriteGear/StreamGear/WebGear:** FFmpeg is no longer auto-downloaded on Windows. With no `custom_ffmpeg`, they use `ffmpeg` from the system `PATH`, as on Linux and macOS _(#479)_.
+    - [ ] 💥 **Helper:** Removed `download_ffmpeg_binaries()`, `TimeoutHTTPAdapter`, and `get_valid_ffmpeg_path()`'s `ffmpeg_download_path` parameter _(#479)_.
+    - [ ] ⚠️ **WriteGear/StreamGear:** `-ffmpeg_download_path` parameter is deprecated and ignored, with a logged warning _(#479)_.
+    - [ ] ⚠️ **WriteGear/StreamGear/WebGear:** Missing FFmpeg messages now link to the FFmpeg installation docs, and WriteGear shows its install hint on Windows too _(#479)_.
+    - [ ] ⚠️ **Dependencies:** Removed `requests` runtime dependency _(only used by FFmpeg auto-download)_ _(#479)_.
 
 ??? bug "Bug-fixes"
     - [x] **WriteGear:** Fixed `-input_pixfmt` rejecting YUV 4:2:0/4:2:2 frames from FFdecoder/FFGear _(e.g. FFGear's "Transcoding NV12 frames" recipe)_ with `Frames (1 channels, uint8) don't match`, and silently writing wrong-sized video from 10-bit ones _(#494)_.
