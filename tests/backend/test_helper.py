@@ -38,6 +38,11 @@ import numpy as np
 import pytest
 from mpegdash.parser import MPEGDASHParser
 
+from tests.backend.utils.helpers import (
+    get_testing_dir,
+    return_static_ffmpeg,
+    return_testvideo_path,
+)
 from vidgear.gears.asyncio.helper import generate_webdata, validate_webdata
 from vidgear.gears.helper import (
     Backend,
@@ -65,11 +70,6 @@ from vidgear.gears.helper import (
     validate_ffmpeg,
     validate_video,
     zmq_endpoint,
-)
-from vidgear.tests.utils.helpers import (
-    get_testing_dir,
-    return_static_ffmpeg,
-    return_testvideo_path,
 )
 
 # define test logger

@@ -26,13 +26,13 @@ import platform
 import cv2
 import pytest
 
-from vidgear.gears import WriteGear
-from vidgear.gears.helper import capPropId, check_gstreamer_support, delete_file_safe
-from vidgear.tests.utils.helpers import (
+from tests.backend.utils.helpers import (
     decode_frames,
     get_testing_dir,
     return_testvideo_path,
 )
+from vidgear.gears import WriteGear
+from vidgear.gears.helper import capPropId, check_gstreamer_support, delete_file_safe
 
 
 @pytest.mark.parametrize("conversion", ["COLOR_BGR2GRAY", "COLOR_BGR2YUV"])

@@ -23,8 +23,8 @@ import subprocess
 
 import pytest
 
+from tests.backend.utils.helpers import return_testvideo_path
 from vidgear.gears import StreamGear
-from vidgear.tests.utils.helpers import return_testvideo_path
 
 
 @pytest.mark.parametrize("output", ["garbage.garbage", "output.m3u8"])

@@ -28,10 +28,10 @@ import sys
 import cv2
 import pytest
 
+from tests.backend.utils.helpers import return_testvideo_path
 from vidgear.gears import VideoGear
 from vidgear.gears.helper import Backend, logger_handler
 from vidgear.gears.stabilizer import StabilizerMode
-from vidgear.tests.utils.helpers import return_testvideo_path
 
 # define test logger
 logger = log.getLogger("Test_videogear")

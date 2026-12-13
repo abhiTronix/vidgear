@@ -35,9 +35,9 @@ import zmq
 import zmq.asyncio
 
 import vidgear.gears.asyncio.netgear_async as netgear_async_module
+from tests.backend.utils.helpers import get_free_port, return_testvideo_path
 from vidgear.gears.asyncio import NetGear_Async
 from vidgear.gears.helper import Backend, logger_handler
-from vidgear.tests.utils.helpers import get_free_port, return_testvideo_path
 
 # define test logger
 logger = log.getLogger("Test_NetGear_Async")
