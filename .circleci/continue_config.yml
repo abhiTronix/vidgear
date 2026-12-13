@@ -83,7 +83,7 @@ jobs:
             $ff = Get-ChildItem C:\ProgramData\chocolatey\lib\ffmpeg\tools -Recurse -Filter ffmpeg.exe | Select-Object -First 1
             $env:PATH = "$($ff.DirectoryName);$env:PATH"
             Get-Command ffmpeg | Select-Object -ExpandProperty Source
-            poetry run pytest --verbose --capture=no --cov-report=term-missing --cov-report=xml --cov=vidgear vidgear/tests/
+            poetry run pytest --verbose --capture=no --cov-report=term-missing --cov-report=xml --cov=vidgear tests/backend/
 
       # Upload Coverage
       - run:

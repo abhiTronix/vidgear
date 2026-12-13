@@ -24,6 +24,7 @@ on:
       - "**/*.js"
       - "**/*.css"
       - "docs/**/*"
+      - "tests/frontend/**"
       - README.md
       - mkdocs.yml
   pull_request:
@@ -32,6 +33,7 @@ on:
     paths-ignore:
       - "**/*.md"
       - "docs/**/*"
+      - "tests/frontend/**"
 
 jobs:
   test:
@@ -93,7 +95,7 @@ jobs:
         run: |
           PYTHONBINARYPATH=$(which python)
           code=0
-          timeout 1200 sudo xvfb-run -a $PYTHONBINARYPATH -m pytest --verbose --cov=vidgear --cov-report=xml  --cov-report term-missing vidgear/tests/ || code=$?
+          timeout 1200 sudo xvfb-run -a $PYTHONBINARYPATH -m pytest --verbose --cov=vidgear --cov-report=xml  --cov-report term-missing tests/backend/ || code=$?
           if [[ $code -ne 124 && $code -ne 0 ]]; then exit $code; else echo "EXIT_CODE=$code" >>$GITHUB_ENV; fi
         if: success()
       - name: Display exit code
