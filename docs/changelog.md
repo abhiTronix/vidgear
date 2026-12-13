@@ -20,7 +20,7 @@ limitations under the License.
 
 # Release Notes
 
-## v0.4.0 (In-progress)
+## v0.4.0 (2026-12-13)
 
 ??? success "Updates/Improvements"
     - [x] **WriteGear:** `-input_pixfmt` with planar/semi-planar YUV formats _(`yuv*`/`nv*`/`p0*`/`p2*`/`p4*`, 8 to 16-bit, e.g. `yuv420p9le`/`yuv420p10le`/`p010le`/`nv20le`)_ accepts 2D `uint8`/`uint16` frames with stacked planes _(`(H*1.5, W)` for 4:2:0, `(H*2, W)` for 4:2:2, `(H*3, W)` for 4:4:4)_, as yielded by FFdecoder/FFGear with `-enforce_cv_patch` or `frame_format="null"`, and derives the real height from them.
@@ -32,6 +32,7 @@ limitations under the License.
         * Backend pipelines run `tests/backend`, and changes only to `tests/frontend` no longer trigger them _(#491)_.
     - [x] **Tests:**
         * WriteGear `test_write` covers stacked-plane `yuv420p`, `nv12`, `yuv422p`, `yuv420p9le`, `yuv420p10le`, `p010le`, `yuv420p12le` and `frame_format="null"` frames, and 2D YUV frames declared with a packed or 10-bit `-input_pixfmt`; it now fails when mismatched frames aren't rejected.
+        * Added WriteGear `test_write_stacked` for stacked-plane frames with odd dimensions and 0-padded `-input_pixfmt` _(e.g. `yuv420p0le`)_.
         * Removed FFmpeg auto-download tests; added coverage for the missing FFmpeg message and the ignored `-ffmpeg_download_path` parameter _(#479)_.
         * Moved test-suite from `vidgear/tests` to `tests/backend`, next to `tests/frontend`, so all tests live under one top-level `tests/` folder; `pytest` now runs `tests/backend` by default _(#491)_.
     - [x] **Docs:**
@@ -39,7 +40,7 @@ limitations under the License.
         * Merged WriteGear, StreamGear and FFGear FFmpeg installation docs into one shared [FFmpeg Installation](installation/ffmpeg_install/) page, which also covers WebGear; old pages now link to it _(#479)_.
         * Windows FFmpeg installation docs now recommend WinGet, Chocolatey and Scoop, instead of auto-installation _(#479)_.
         * Added breaking-change warnings for removed FFmpeg auto-download on Windows to FFmpeg installation, WriteGear, StreamGear and WebGear docs _(#479)_.
-        * Updated "Running Tests" contribution docs for `tests/backend` and added frontend test instructions _(#491)_.
+        * Updated "Running Tests" contribution docs for `tests/backend` and added frontend test instructions, including OpenCV, `asyncio` extra and FFmpeg prerequisites _(#491)_.
 
 ??? danger "Breaking Updates/Changes"
     - [ ] 💥 **FFGear:** Requires `deffcode>=0.3.1`, which no longer auto-downloads FFmpeg on Windows _(#479)_.
@@ -51,6 +52,14 @@ limitations under the License.
 
 ??? bug "Bug-fixes"
     - [x] **WriteGear:** Fixed `-input_pixfmt` rejecting YUV 4:2:0/4:2:2 frames from FFdecoder/FFGear _(e.g. FFGear's "Transcoding NV12 frames" recipe)_ with `Frames (1 channels, uint8) don't match`, and silently writing wrong-sized video from 10-bit ones _(#494)_.
+    - [x] **WriteGear:** Stacked-plane YUV frames whose width/height don't fit `-input_pixfmt`'s chroma subsampling _(e.g. odd height with `yuv420p`)_ now raise `ValueError` instead of FFmpeg silently dropping frames; fixed `ZeroDivisionError` with 0-padded formats _(e.g. `yuv420p0le`)_.
+    - [x] **FFGear:** Fixed older installed `deffcode` versions passing the import check; `deffcode>=0.3.1` is now always enforced.
+
+??? question "Pull Requests"
+    * PR #499
+    * PR #498
+    * PR #497
+    * PR #496
 
 ## v0.3.9 (2026-12-10)
 
