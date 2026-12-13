@@ -206,18 +206,28 @@ Testing VidGear requires additional test dependencies and dataset, which can be 
     ```sh
     chmod +x scripts/bash/prepare_dataset.sh
     # On linux and MacOS
-    .scripts/bash/prepare_dataset.sh
+    ./scripts/bash/prepare_dataset.sh
     # On Windows 
     sh scripts/bash/prepare_dataset.sh
     ```
 
 ### Running Tests
 
-All tests can be run with [`pytest`](https://docs.pytest.org/en/stable/)(*in VidGear's root folder*) as follows:
+All tests live in the top-level `tests/` folder: Python tests in `tests/backend` and browser tests in `tests/frontend`.
 
-   ```sh
+- [x] **Backend tests:** Run with [`pytest`](https://docs.pytest.org/en/stable/) *(in VidGear's root folder)*, which runs `tests/backend` by default:
+
+    ```sh
     pytest -sv  #-sv for verbose output.
-   ```
+    ```
+
+- [x] **Frontend tests:** WebGear & WebGear_RTC browser tests need [Playwright](https://playwright.dev/python/) and Chromium:
+
+    ```sh
+    pip install pytest-playwright
+    playwright install chromium
+    pytest -sv tests/frontend
+    ```
 
 ### Formatting & Linting
 
