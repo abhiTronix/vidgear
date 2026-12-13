@@ -20,9 +20,9 @@
 
 {% block announce %}
 <!-- Add announcement here, including arbitrary HTML -->
-{% set announcement_link = config.site_url ~ '/changelog/#v039-2026-12-10' %}
-<b><a href="{{ announcement_link }}" style="color: yellow; text-decoration: none;">VidGear v0.3.9</a> is out —
-  hardware-accelerated decoding in CamGear, offline WebGear &amp; WebGear_RTC themes, a fixed ScreenGear and <span class="twemoji"> {% include ".icons/simple/raspberrypi.svg" %} </span> per-frame metadata &amp; AI Camera support in PiGear. <a href="{{ announcement_link }}" style="color: yellow; text-decoration: underline;"><span class="twemoji"> {% include ".icons/fontawesome/solid/fire-flame-curved.svg" %} </span></a></b>
+{% set announcement_link = config.site_url ~ '/changelog/#v040-2026-12-13' %}
+<b><a href="{{ announcement_link }}" style="color: yellow; text-decoration: none;">VidGear v0.4.0</a> is out —
+  WriteGear accepts stacked-plane YUV frames (8 to 16-bit) from FFGear, and <span class="twemoji"> {% include ".icons/fontawesome/brands/windows.svg" %} </span> FFmpeg is no longer auto-downloaded on Windows: install it on system <code>PATH</code>. <a href="{{ announcement_link }}" style="color: yellow; text-decoration: underline;"><span class="twemoji"> {% include ".icons/fontawesome/solid/fire-flame-curved.svg" %} </span></a></b>
 {% endblock %}
 
 {% block outdated %}
