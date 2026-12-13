@@ -22,7 +22,7 @@ limitations under the License.
 
 ## v0.4.0 (2026-12-13)
 
-??? success "Updates/Improvements"
+???+ success "Updates/Improvements"
     - [x] **WriteGear:** `-input_pixfmt` with planar/semi-planar YUV formats _(`yuv*`/`nv*`/`p0*`/`p2*`/`p4*`, 8 to 16-bit, e.g. `yuv420p9le`/`yuv420p10le`/`p010le`/`nv20le`)_ accepts 2D `uint8`/`uint16` frames with stacked planes _(`(H*1.5, W)` for 4:2:0, `(H*2, W)` for 4:2:2, `(H*3, W)` for 4:4:4)_, as yielded by FFdecoder/FFGear with `-enforce_cv_patch` or `frame_format="null"`, and derives the real height from them.
     - [x] **Dependencies:** Raised minimum versions: `deffcode>=0.3.1` _(whole stacked-plane YUV frames)_, `uvicorn>=0.56.0` and `uvloop>=0.24.0`; updated `poetry.lock`.
     - [x] **CI:**
