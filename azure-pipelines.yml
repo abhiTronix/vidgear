@@ -22,6 +22,7 @@ trigger:
       - docs/**/*
       - README.md
       - mkdocs.yml
+      - tests/frontend/**
       - "**/*.md"
       - "**/*.html"
       - "**/*.js"
@@ -96,7 +97,7 @@ steps:
     displayName: "Install pip dependencies"
 
   - script: |
-      timeout 1500 pytest --verbose --cov=vidgear --cov-report=xml --cov-report=html --cov-report term-missing vidgear/tests/ || code=$?; if [[ $code -ne 124 && $code -ne 0 ]]; then exit $code; else echo "##vso[task.setvariable variable=exit_code]$code"; fi
+      timeout 1500 pytest --verbose --cov=vidgear --cov-report=xml --cov-report=html --cov-report term-missing tests/backend/ || code=$?; if [[ $code -ne 124 && $code -ne 0 ]]; then exit $code; else echo "##vso[task.setvariable variable=exit_code]$code"; fi
     displayName: "pytest"
 
   - bash: |

@@ -50,6 +50,7 @@ workflows:
             .*\.js
             .*\.css
             docs/.*
+            tests/frontend/.*
             mkdocs\.yml
             README\.md
           mapping: |
@@ -67,6 +68,7 @@ workflows:
             .*\.js
             .*\.css
             docs/.*
+            tests/frontend/.*
             mkdocs\.yml
             README\.md
           mapping: |
