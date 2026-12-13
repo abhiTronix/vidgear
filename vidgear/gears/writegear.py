@@ -189,13 +189,11 @@ class WriteGear:
                 "Compression Mode is enabled therefore checking for valid FFmpeg executable."
             )
 
-            # handles where to save the downloaded FFmpeg Static Binaries
-            # on Windows(if specified)
-            __ffmpeg_download_path = self.__output_parameters.pop("-ffmpeg_download_path", "")
-            # check if value is valid
-            if not isinstance(__ffmpeg_download_path, (str)):
-                # reset improper values
-                __ffmpeg_download_path = ""
+            # FFmpeg is no longer auto-downloaded on Windows
+            if self.__output_parameters.pop("-ffmpeg_download_path", ""):
+                logger.warning(
+                    "`-ffmpeg_download_path` is deprecated and ignored since v0.4.0, as FFmpeg is no longer auto-downloaded on Windows. Install FFmpeg on system `PATH`, or use `custom_ffmpeg` parameter instead!"
+                )
 
             # handle user-defined output resolution (must be a tuple or list)
             # in Compression Mode only.
@@ -260,11 +258,10 @@ class WriteGear:
                 self.__ffmpeg_window_disabler_patch = ffmpeg_window_disabler_patch is True
 
             # validate the FFmpeg path/binaries and returns valid executable FFmpeg
-            # location/path (also auto-downloads static binaries on Windows OS)
+            # location/path
             self.__ffmpeg = get_valid_ffmpeg_path(
                 custom_ffmpeg,
                 self.__os_windows,
-                ffmpeg_download_path=__ffmpeg_download_path,
                 logging=self.__logging,
             )
             # check if valid executable FFmpeg location/path
@@ -277,12 +274,8 @@ class WriteGear:
                 # otherwise disable Compression Mode
                 # and switch to Non-compression mode
                 logger.warning(
-                    "Disabling Compression Mode since no valid FFmpeg executable found on this machine!"
+                    "Disabling Compression Mode since no valid FFmpeg executable found on this machine! Install FFmpeg on system `PATH`, or provide a valid custom FFmpeg binary path via `custom_ffmpeg` parameter. See: https://abhitronix.github.io/vidgear/latest/installation/ffmpeg_install/"
                 )
-                if self.__logging and not self.__os_windows:
-                    logger.debug(
-                        "Kindly install a working FFmpeg module or provide a valid custom FFmpeg binary path. See docs for more info."
-                    )
                 # compression mode disabled
                 self.__compression = False
         else:

@@ -205,6 +205,14 @@ def test_source_playback(source, options, result):
 # ---------------------------------------------------------------------------
 
 
+def test_custom_ffmpeg_invalid():
+    """
+    Testing invalid custom FFmpeg for FFGear raises, linking FFmpeg install docs
+    """
+    with pytest.raises(RuntimeError, match="installation/ffmpeg_install"):
+        FFGear(source=return_testvideo_path(), custom_ffmpeg="invalid_ffmpeg")
+
+
 def test_threaded_queue_mode_frame_count():
     """With THREADED_QUEUE_MODE=True, FFGear should deliver all frames."""
     stream = None

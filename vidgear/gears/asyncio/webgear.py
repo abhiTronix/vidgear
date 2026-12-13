@@ -334,7 +334,7 @@ class WebGear:
                 )
                 if not self.__ffmpeg:
                     logger.warning(
-                        "Failed to find valid FFmpeg executable. Falling back to MJPEG streaming!"
+                        "Failed to find valid FFmpeg executable. Falling back to MJPEG streaming! Install FFmpeg on system `PATH`, or provide a valid custom FFmpeg binary path via `custom_ffmpeg` parameter. See: https://abhitronix.github.io/vidgear/latest/installation/ffmpeg_install/"
                     )
                     self.__streaming_mode = "mjpeg"
         self.__video_endpoint = "/{}".format(
