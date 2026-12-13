@@ -148,6 +148,36 @@ def test_write(tmp_path, frame_format, ffparams, pixfmt, valid):
 
 
 @pytest.mark.parametrize(
+    "shape, pixfmt, resolution",
+    [
+        ((96, 64), "yuv420p", [64, 64]),
+        ((96, 65), "yuv420p", None),  # odd width mis-slices 4:2:0 chroma planes
+        ((64, 64, 3), "yuv420p0le", [64, 64]),  # unsupported name falls back to bgr24
+    ],
+)
+def test_write_stacked(tmp_path, shape, pixfmt, resolution):
+    """
+    Testing stacked-plane `-input_pixfmt` frames sizes and unsupported pixel-formats
+    """
+    output_path = str(tmp_path / "Output_tws.mp4")
+    writer = WriteGear(
+        output=output_path, custom_ffmpeg=return_static_ffmpeg(), **{"-input_pixfmt": pixfmt}
+    )
+    try:
+        for _ in range(5):
+            writer.write(np.zeros(shape, np.uint8))
+        assert resolution, "mismatched frames weren't rejected"
+    except ValueError as e:
+        assert resolution is None and "don't match" in str(e)
+    finally:
+        writer.close()
+    if resolution:
+        meta = probe_video(output_path)
+        assert meta["source_video_resolution"] == resolution
+        assert meta["approx_video_nframes"] == 5
+
+
+@pytest.mark.parametrize(
     "dimensions, expected", [((160, 120), [160, 120]), ((161, 121), [162, 122])]
 )
 def test_output_dimensions(tmp_path, dimensions, expected):

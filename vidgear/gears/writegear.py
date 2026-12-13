@@ -55,6 +55,21 @@ logger.propagate = False
 logger.addHandler(logger_handler())
 logger.setLevel(log.DEBUG)
 
+# chroma subsampling of stacked-plane YUV pixel formats, as (width, height) divisors
+_CHROMA_DIVS = {
+    "420": (2, 2),
+    "422": (2, 1),
+    "440": (1, 2),
+    "411": (4, 1),
+    "410": (4, 4),
+    "nv12": (2, 2),
+    "nv21": (2, 2),
+    "nv16": (2, 1),
+    "nv20": (2, 1),
+    "p0": (2, 2),
+    "p2": (2, 1),
+}
+
 
 class WriteGear:
     """
@@ -443,7 +458,7 @@ class WriteGear:
         pixfmts = get_supported_pixfmts(self.__ffmpeg)
         bpp = pixfmts.get(self.__inputpixfmt)
         # sample depth from pixfmt name (e.g. `9` for `yuv420p9le`, `10` for `p010le`), else 8-bit
-        depth = re.search(r"(\d{1,2})[lb]e$", str(self.__inputpixfmt))
+        depth = re.search(r"([1-9]\d?)[lb]e$", str(self.__inputpixfmt))
         depth = 10 if str(self.__inputpixfmt).startswith("nv20") else int(depth[1]) if depth else 8
         # samples per pixel in eighths, rounded as `-pix_fmts` floors bpp (13 for `yuv420p9le`)
         spp8 = round((bpp or 0) * 8 / depth)
@@ -459,6 +474,16 @@ class WriteGear:
         ):
             self.__inputheight = self.__inputheight * 8 // spp8
             padding = dtype.itemsize * 8 / depth
+            # FFmpeg rounds odd chroma plane sizes up, so stacked planes only line up when
+            # frame size divides by the chroma subsampling (e.g. even width for 4:2:0)
+            key = re.search(r"4[124][0-4](?=p)|^nv\d\d|^p\d", self.__inputpixfmt)
+            wdiv, hdiv = _CHROMA_DIVS.get(key[0], (1, 1)) if key else (1, 1)
+            if self.__inputwidth % wdiv or self.__inputheight % hdiv:
+                raise ValueError(
+                    "[WriteGear:ERROR] :: Frames ({}x{}) don't match `-input_pixfmt` `{}`, which needs width divisible by {} and height by {}!".format(
+                        self.__inputwidth, self.__inputheight, self.__inputpixfmt, wdiv, hdiv
+                    )
+                )
         # input size is always the real frame size (`-output_dimensions` scales on output)
         input_parameters = {"-s": "{}x{}".format(self.__inputwidth, self.__inputheight)}
 
