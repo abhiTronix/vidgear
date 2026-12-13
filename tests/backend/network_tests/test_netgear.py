@@ -35,9 +35,9 @@ import simplejpeg
 import zmq
 
 import vidgear.gears.netgear as netgear_module
+from tests.backend.utils.helpers import get_free_port, return_testvideo_path
 from vidgear.gears import NetGear
 from vidgear.gears.helper import logger_handler
-from vidgear.tests.utils.helpers import get_free_port, return_testvideo_path
 
 # define test logger
 logger = log.getLogger("Test_netgear")

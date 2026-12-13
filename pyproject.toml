@@ -99,7 +99,6 @@ Changelog = "https://abhitronix.github.io/vidgear/latest/changelog/"
 
 [tool.setuptools.packages.find]
 include = ["vidgear*"]
-exclude = ["vidgear.tests*", "docs*"]
 
 [tool.setuptools.package-data]
 vidgear = ["py.typed"]

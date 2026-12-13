@@ -29,14 +29,14 @@ import time
 import cv2
 import pytest
 
-from vidgear.gears import CamGear
-from vidgear.gears.helper import check_gstreamer_support, logger_handler
-from vidgear.gears.yt_backend import YT_backend
-from vidgear.tests.utils.helpers import (
+from tests.backend.utils.helpers import (
     get_free_port,
     return_static_ffmpeg,
     return_testvideo_path,
 )
+from vidgear.gears import CamGear
+from vidgear.gears.helper import check_gstreamer_support, logger_handler
+from vidgear.gears.yt_backend import YT_backend
 
 # define test logger
 logger = log.getLogger("Test_camgear")

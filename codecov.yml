@@ -27,7 +27,6 @@ coverage:
         if_ci_failed: error
         
 ignore:
-  - "vidgear/tests"
   - "dir/**/*"
   - "scripts"
   - "vidgear/gears/__init__.py" # trivial

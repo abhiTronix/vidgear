@@ -34,14 +34,14 @@ import pytest
 from mpegdash.parser import MPEGDASHParser
 
 import vidgear.gears.streamgear as streamgear_module
-from vidgear.gears import CamGear, StreamGear
-from vidgear.gears.helper import logger_handler
-from vidgear.tests.utils.helpers import (
+from tests.backend.utils.helpers import (
     make_clip,
     probe_video,
     return_testvideo_path,
     stream_lines,
 )
+from vidgear.gears import CamGear, StreamGear
+from vidgear.gears.helper import logger_handler
 
 # define test logger
 logger = log.getLogger("Test_Streamgear")

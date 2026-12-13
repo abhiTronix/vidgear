@@ -31,15 +31,15 @@ import numpy as np
 import pytest
 from deffcode import FFdecoder
 
-from vidgear.gears import WriteGear, writegear
-from vidgear.gears.helper import delete_file_safe
-from vidgear.tests.utils.helpers import (
+from tests.backend.utils.helpers import (
     decode_frames,
     get_testing_dir,
     probe_video,
     return_static_ffmpeg,
     return_testvideo_path,
 )
+from vidgear.gears import WriteGear, writegear
+from vidgear.gears.helper import delete_file_safe
 
 
 def test_ffmpeg_download_path_deprecated(tmp_path, monkeypatch):
