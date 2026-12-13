@@ -141,7 +141,6 @@ import_core_dependency(
 )
 import_core_dependency("numpy")
 import_core_dependency("colorlog")
-import_core_dependency("requests")
 import_core_dependency("from tqdm import tqdm", pkg_name="tqdm")
 
 # import all APIs

@@ -31,7 +31,7 @@ import numpy as np
 import pytest
 from deffcode import FFdecoder
 
-from vidgear.gears import WriteGear
+from vidgear.gears import WriteGear, writegear
 from vidgear.gears.helper import delete_file_safe
 from vidgear.tests.utils.helpers import (
     decode_frames,
@@ -42,20 +42,36 @@ from vidgear.tests.utils.helpers import (
 )
 
 
-def test_download_ffmpeg():
+def test_ffmpeg_download_path_deprecated(tmp_path, monkeypatch):
     """
-    Auxilary test to simply delete old ffmpeg binaries.
+    Testing deprecated `-ffmpeg_download_path` is ignored with a warning
     """
-    try:
-        import glob
-        import shutil
+    warnings = []
+    monkeypatch.setattr(writegear.logger, "warning", lambda msg, *a, **k: warnings.append(str(msg)))
+    writer = WriteGear(
+        output=str(tmp_path / "Output.mp4"),
+        custom_ffmpeg=return_static_ffmpeg(),
+        **{"-ffmpeg_download_path": "C:/foo"},
+    )
+    writer.write(np.zeros((64, 64, 3), dtype=np.uint8))
+    writer.close()
+    assert any("-ffmpeg_download_path" in w for w in warnings)
+    assert writer.returncode == 0
 
-        found = glob.glob(os.path.join(get_testing_dir(), "ffmpeg-static*"))
-        if found and os.path.isdir(found[0]):
-            shutil.rmtree(found[0])
-    except Exception as e:
-        if not isinstance(e, PermissionError):
-            pytest.fail(str(e))
+
+def test_missing_ffmpeg_fallback_warning(tmp_path, monkeypatch):
+    """
+    Testing missing FFmpeg falls back to Non-Compression Mode, with a warning even when logging is off
+    """
+    warnings = []
+    monkeypatch.setattr(writegear.logger, "warning", lambda msg, *a, **k: warnings.append(str(msg)))
+    writer = WriteGear(
+        output=str(tmp_path / "Output.mp4"), custom_ffmpeg="invalid_ffmpeg", logging=False
+    )
+    writer.close()
+    assert any(
+        "Disabling Compression Mode" in w and "installation/ffmpeg_install" in w for w in warnings
+    )
 
 
 @pytest.mark.parametrize("framerate, expected", [(30, 30.0), (29.97, 29.97), ("wrong_input", 25.0)])

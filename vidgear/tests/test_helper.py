@@ -36,7 +36,6 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pytest
-import requests
 from mpegdash.parser import MPEGDASHParser
 
 from vidgear.gears.asyncio.helper import generate_webdata, validate_webdata
@@ -49,7 +48,6 @@ from vidgear.gears.helper import (
     delete_ext_safe,
     delete_file_safe,
     dict2Args,
-    download_ffmpeg_binaries,
     extract_time,
     generate_auth_certificates,
     get_supported_demuxers,
@@ -177,38 +175,6 @@ def test_dict2Args_valueless_flag():
     assert dict2Args({"-shortest": None, "-crf": 18}) == ["-shortest", "-crf", "18"]
 
 
-test_data = [
-    (
-        os.path.join(get_testing_dir(), "temp_ffmpeg"),
-        "win32" if _windows else "",
-    ),
-    (
-        os.path.join(get_testing_dir(), "temp_ffmpeg"),
-        "win64" if _windows else "",
-    ),
-    ("wrong_test_path", "wrong_bit"),
-]
-
-
-@pytest.mark.parametrize("paths, os_bit", test_data)
-def test_ffmpeg_binaries_download(paths, os_bit):
-    """
-    Testing Static FFmpeg auto-download on Windows OS
-    """
-    file_path = ""
-    try:
-        file_path = download_ffmpeg_binaries(path=paths, os_windows=_windows, os_bit=os_bit)
-        if file_path:
-            logger.debug("FFmpeg Binary path: {}".format(file_path))
-            assert os.path.isfile(file_path), "FFmpeg download failed!"
-            shutil.rmtree(os.path.abspath(os.path.join(file_path, "../..")))
-    except Exception as e:
-        if paths == "wrong_test_path" or os_bit == "wrong_bit":
-            pass
-        else:
-            pytest.fail(str(e))
-
-
 @pytest.mark.parametrize("paths", ["wrong_test_path", return_static_ffmpeg()])
 def test_validate_ffmpeg(paths):
     """
@@ -226,40 +192,22 @@ def test_validate_ffmpeg(paths):
 
 
 test_data = [
-    ("", "", True),
-    ("wrong_test_path", "", False),
-    ("", "wrong_test_path", False),
-    ("", os.path.join(get_testing_dir(), "temp_ffmpeg"), True),
-    (return_static_ffmpeg(), "", True),
-    (os.path.dirname(return_static_ffmpeg()), "", True),
+    ("", True),
+    ("wrong_test_path", False),
+    (return_static_ffmpeg(), True),
+    (os.path.dirname(return_static_ffmpeg()), True),
 ]
 
 
-@pytest.mark.parametrize("paths, ffmpeg_download_paths, results", test_data)
-def test_get_valid_ffmpeg_path(paths, ffmpeg_download_paths, results):
+@pytest.mark.parametrize("paths, results", test_data)
+def test_get_valid_ffmpeg_path(paths, results):
     """
     Testing FFmpeg excutables validation and correction:
     """
-    try:
-        output = get_valid_ffmpeg_path(
-            custom_ffmpeg=paths,
-            is_windows=_windows,
-            ffmpeg_download_path=ffmpeg_download_paths,
-            logging=True,
-        )
-        if not (paths == "wrong_test_path" or ffmpeg_download_paths == "wrong_test_path"):
-            assert bool(output) == results, (
-                "FFmpeg excutables validation and correction Test failed at path: {} and FFmpeg ffmpeg_download_paths: {}".format(
-                    paths, ffmpeg_download_paths
-                )
-            )
-    except Exception as e:
-        if paths == "wrong_test_path" or ffmpeg_download_paths == "wrong_test_path":
-            pass
-        elif isinstance(e, requests.exceptions.Timeout):
-            logger.error(str(e))
-        else:
-            pytest.fail(str(e))
+    output = get_valid_ffmpeg_path(custom_ffmpeg=paths, is_windows=_windows, logging=True)
+    assert bool(output) == results, (
+        "FFmpeg excutables validation and correction Test failed at path: {}".format(paths)
+    )
 
 
 test_data = [
