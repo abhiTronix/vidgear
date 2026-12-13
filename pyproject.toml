@@ -113,7 +113,7 @@ version = {attr = "vidgear.version.__version__"}
 requires-poetry = ">=2.0"
 # Poetry can't read setuptools' dynamic version, 
 # keep in sync with vidgear/version.py
-version = "0.4.0"
+version = "0.4.1"
 
 [tool.ruff]
 line-length = 100
