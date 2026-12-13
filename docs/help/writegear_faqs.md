@@ -48,7 +48,7 @@ limitations under the License.
 
 ## How to install and configure FFmpeg correctly for WriteGear on my machine?
 
-**Answer:** Follow these [Installation Instructions ➶](../gears/writegear/compression/advanced/ffmpeg_install/) for its installation.
+**Answer:** Follow these [Installation Instructions ➶](../installation/ffmpeg_install/) for its installation.
 
 &thinsp;
 
@@ -144,6 +144,6 @@ limitations under the License.
 
 ## Why WriteGear is switching to Non-compression Mode, even if it is not enable?
 
-**Answer:** In case WriteGear API fails to detect valid FFmpeg executables on your system _(even if Compression Mode is enabled)_, it will automatically fallback to Non-Compression Mode. Follow [Installation Instructions ➶](../gears/writegear/compression/advanced/ffmpeg_install/) for FFmpeg installation.
+**Answer:** In case WriteGear API fails to detect valid FFmpeg executables on your system _(even if Compression Mode is enabled)_, it will automatically fallback to Non-Compression Mode. Follow [Installation Instructions ➶](../installation/ffmpeg_install/) for FFmpeg installation.
 
 &thinsp;

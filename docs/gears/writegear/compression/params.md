@@ -82,9 +82,9 @@ WriteGear(output = 'output.mp4', compression_mode=True)
 
 This parameter assigns the _path_ or _directory_ where the custom FFmpeg executables are located in Compression Mode only.
 
-!!! info "Compression Mode Behavior on Windows"
-    
-    In Compression Mode, if a custom FFmpeg executable's path or directory is not provided through `custom_ffmpeg` parameter on Windows machine, then WriteGear API will ==automatically attempt to download and extract suitable Static FFmpeg binaries at suitable location on your windows machine==. More information can be found [here ➶](advanced/ffmpeg_install/#a-auto-installation).
+!!! danger "Breaking change in VidGear `v0.4.0`: FFmpeg is no longer auto-downloaded on Windows"
+
+    If a custom FFmpeg executable's path or directory is not provided through `custom_ffmpeg` parameter, then WriteGear API uses `ffmpeg` from the system `PATH` on every OS, and ==never downloads FFmpeg==. If no valid FFmpeg is found, WriteGear logs a warning and falls back to Non-Compression Mode. The `-ffmpeg_download_path` parameter is deprecated. More information can be found [here ➶](../../../installation/ffmpeg_install/#windows-ffmpeg-installation).
 
 **Data-Type:** String
 
@@ -158,11 +158,9 @@ This parameter allows us to exploit almost all FFmpeg supported parameters effor
 
 * **Special Internal Parameters:** In addition to FFmpeg parameters, WriteGear API also supports some Special Parameters to tweak its internal properties. These parameters are discussed below:
 
-    * **`-ffmpeg_download_path`** _(string)_: sets the custom directory for downloading FFmpeg Static Binaries in Compression Mode, during the [Auto-Installation](advanced/ffmpeg_install/#a-auto-installation) on Windows Machines Only. If this parameter is not altered, then these binaries will auto-save to the default temporary directory (for e.g. `C:/User/temp`) on your windows machine. It can be used as follows: 
+    * **`-ffmpeg_download_path`** _(string)_: **Deprecated.** This parameter used to set the custom directory for auto-downloading FFmpeg Static Binaries on Windows Machines.
 
-        ```python
-        output_params = {"-ffmpeg_download_path": "C:/User/foo/foo1"} # will be saved to "C:/User/foo/foo1"
-        ```
+        !!! warning "Deprecated in VidGear `v0.4.0`: FFmpeg is no longer auto-downloaded on Windows, so this parameter is ignored with a warning. Install FFmpeg on the system `PATH`, or use [`custom_ffmpeg`](#custom_ffmpeg) parameter instead. See [FFmpeg Installation ➶](../../../installation/ffmpeg_install/#windows-ffmpeg-installation)."
 
     * **`-input_framerate`** _(float/int)_ : sets the framerate of the incoming frames _(FFmpeg's `-framerate` for the raw pipe input)_, i.e. how many frames make one second of video. ==It defaults to `25` fps when omitted or invalid==, so set it to your source's real framerate. It can be used as follows: 
 

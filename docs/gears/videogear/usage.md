@@ -87,7 +87,7 @@ Following is the bare-minimum code you need to access FFGear API with VideoGear:
     pip install deffcode
     ```
 
-    For FFmpeg installation, see [FFmpeg Installation ➶](../ffgear/advanced/ffmpeg_install/)
+    For FFmpeg installation, see [FFmpeg Installation ➶](../../installation/ffmpeg_install/)
 
 !!! note "FFGear API Backend does **not** support `colorspace` or `time_delay` parameters. Use its `options` dict for advanced FFmpeg configuration."
 
@@ -475,7 +475,7 @@ The usage example of VideoGear API with Variable Camera Properties is as follows
     pip install deffcode
     ```
 
-    For FFmpeg installation, see [FFmpeg Installation ➶](../ffgear/advanced/ffmpeg_install/)
+    For FFmpeg installation, see [FFmpeg Installation ➶](../../installation/ffmpeg_install/)
 
 The usage example below demonstrates hardware-accelerated decoding and stabilization together using the FFGear backend:
 

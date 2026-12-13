@@ -51,7 +51,7 @@ Additionally, StreamGear generates a manifest file _(such as MPD for DASH)_ or a
 
 !!! danger "Important"
 	
-	* StreamGear **MUST** requires FFmpeg executables for its core operations. Follow these dedicated [Platform specific Installation Instructions ➶](ffmpeg_install/) for its installation.
+	* StreamGear **MUST** requires FFmpeg executables for its core operations. Follow these dedicated [Platform specific Installation Instructions ➶](../../installation/ffmpeg_install/) for its installation.
 
 	* :warning: StreamGear API will throw **RuntimeError**, if it fails to detect valid FFmpeg executable on your system.
 

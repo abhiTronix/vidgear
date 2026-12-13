@@ -68,10 +68,10 @@ When installing VidGear with Poetry, you need to manually install the following 
 
     !!! tip "FFmpeg Installation"
 
-        * **For WriteGear API's Compression Mode**: Follow this dedicated [**FFmpeg Installation doc**](../gears/writegear/compression/advanced/ffmpeg_install/) for its installation.
-        * **For StreamGear API**: Follow this dedicated [**FFmpeg Installation doc**](../gears/streamgear/ffmpeg_install/) for its installation.
-        * **For FFGear API**: Follow this dedicated [**FFmpeg Installation doc**](../gears/ffgear/advanced/ffmpeg_install/) for its installation.
-        * **For WebGear API's H.264 Mode**: FFmpeg with `libx264` encoder is required. Follow FFGear's [**FFmpeg Installation doc**](../gears/ffgear/advanced/ffmpeg_install/) for its installation.
+        * **For WriteGear API's Compression Mode**: Follow this dedicated [**FFmpeg Installation doc**](ffmpeg_install/) for its installation.
+        * **For StreamGear API**: Follow this dedicated [**FFmpeg Installation doc**](ffmpeg_install/) for its installation.
+        * **For FFGear API**: Follow this dedicated [**FFmpeg Installation doc**](ffmpeg_install/) for its installation.
+        * **For WebGear API's H.264 Mode**: FFmpeg with `libx264` encoder is required. Follow FFGear's [**FFmpeg Installation doc**](ffmpeg_install/) for its installation.
 
 &thinsp;
 
@@ -192,11 +192,11 @@ When installing VidGear with Poetry, you need to manually install the following 
         | PiGear | `picamera`, `picamera2` |
         | VideoGear | *Based on CamGear or PiGear or FFGear backend in use*  |
         | ScreenGear | `dxcam` _(Windows)_, `mss`, `pyscreenshot` + `Pillow` _(optional, Wayland)_ |
-        | WriteGear | **FFmpeg:** See [this doc ➶](../gears/writegear/compression/advanced/ffmpeg_install/#ffmpeg-installation-instructions)  |
-        | StreamGear | **FFmpeg:** See [this doc ➶](../gears/streamgear/ffmpeg_install/#ffmpeg-installation-instructions) |
-        | FFGear | **FFmpeg:** See [this doc ➶](../gears/ffgear/advanced/ffmpeg_install/#ffmpeg-installation-instructions) |
+        | WriteGear | **FFmpeg:** See [this doc ➶](ffmpeg_install/)  |
+        | StreamGear | **FFmpeg:** See [this doc ➶](ffmpeg_install/) |
+        | FFGear | **FFmpeg:** See [this doc ➶](ffmpeg_install/) |
         | NetGear | `pyzmq`, `simplejpeg`, `tornado` _(Windows)_ |
-        | WebGear | `starlette`, `jinja2`, `uvicorn`, `simplejpeg` _(H.264 Mode also needs **FFmpeg:** See [this doc ➶](../gears/ffgear/advanced/ffmpeg_install/#ffmpeg-installation-instructions))_ |
+        | WebGear | `starlette`, `jinja2`, `uvicorn`, `simplejpeg` _(H.264 Mode also needs **FFmpeg:** See [this doc ➶](ffmpeg_install/))_ |
         | WebGear_RTC | `aiortc`, `starlette`, `jinja2`, `uvicorn` |
         | NetGear_Async | `pyzmq`, `msgspec`, `uvloop`, `tornado` _(Windows)_ |
         | Stabilizer Class | - |

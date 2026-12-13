@@ -62,10 +62,6 @@ limitations under the License.
 
 &nbsp;
 
-::: vidgear.gears.helper.download_ffmpeg_binaries
-
-&nbsp;
-
 ::: vidgear.gears.helper.validate_ffmpeg
 
 &nbsp;
