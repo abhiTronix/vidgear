@@ -62,23 +62,42 @@ If FFGear API not receives any input from the user on [**`custom_ffmpeg`**](../p
 
 ## :fontawesome-brands-windows: Windows FFmpeg Installation
 
-The FFGear API supports _Auto-Installation_ and _Manual Configuration_ methods on Windows systems.
+!!! danger "Breaking change in DeFFcode `v0.3.1`: FFmpeg is no longer auto-downloaded on Windows"
 
-### A. Auto-Installation
+    FFGear API _(through DeFFcode `v0.3.1`+)_ no longer downloads FFmpeg Static Binaries on Windows machines. It now uses FFmpeg from the system `PATH`, or the binaries assigned through the [**`custom_ffmpeg`**](../params/#custom_ffmpeg) parameter, just like on Linux and MacOS machines. If neither is valid, then FFGear API will throw **RuntimeError**!
+
+    * Binaries auto-downloaded by older versions _(e.g. `C:\Temp\ffmpeg-static-win64-gpl\bin`)_ are no longer used automatically. Assign that folder to the `custom_ffmpeg` parameter, or install FFmpeg as explained below.
+    * The `-ffmpeg_download_path` parameter is deprecated, and ignored with a warning.
+
+The FFGear API supports _Auto-Detection_ and _Manual Configuration_ methods on Windows systems.
+
+### A. Auto-Detection
 
 !!! quote "This is a recommended approach on Windows Machines"
 
-If FFGear API not receives any input from the user on [**`custom_ffmpeg`**](../params/#custom_ffmpeg) parameter, then on Windows system FFGear API **auto-generates** the required FFmpeg Static Binaries from a dedicated [**Github Server**](https://github.com/abhiTronix/FFmpeg-Builds) into the temporary directory _(for e.g. `C:\Temp`)_ of your machine.
+If FFGear API not receives any input from the user on [**`custom_ffmpeg`**](../params/#custom_ffmpeg) parameter, then on Windows system, it tries to **auto-detect** the required FFmpeg installed binaries on the system `PATH` through validation test that employs `subprocess` python module.
 
-!!! warning Important Information
+You can easily install FFmpeg on the system `PATH` of your Windows machine with any of these package managers:
 
-    * The files downloaded to temporary directory _(for e.g. `C:\TEMP`)_, may get erased if your machine shutdowns/restarts.
+* **[WinGet](https://winstall.app/apps/Gyan.FFmpeg):**
 
-    * You can also provide a custom save path for auto-downloading **FFmpeg Static Binaries** through [`-ffmpeg_download_path`](../params/#a-ffgear-exclusive-parameters) parameter.
+    ```sh
+    winget install Gyan.FFmpeg
+    ```
 
-    * If binaries were found at the specified path, FFGear automatically skips the auto-installation step.
+* **[Chocolatey](https://community.chocolatey.org/packages/ffmpeg):**
 
-    * ==If the required FFmpeg static binary fails to download, or extract, or validate during auto-installation, then FFGear API will exit with **RuntimeError**!==
+    ```sh
+    choco install ffmpeg
+    ```
+
+* **[Scoop](https://bjansen.github.io/scoop-apps/main/ffmpeg-shared/):**
+
+    ```sh
+    scoop install main/ffmpeg-shared
+    ```
+
+!!! tip "Open a new terminal after installing, so that the updated system `PATH` is picked up."
 
 
 ### B. Manual Configuration
