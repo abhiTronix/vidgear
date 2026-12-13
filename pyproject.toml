@@ -51,7 +51,6 @@ classifiers = [
 dependencies = [
     "cython",
     "numpy",
-    "requests",
     "colorlog",
     "tqdm",
     "packaging",

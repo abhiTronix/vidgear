@@ -143,17 +143,16 @@ class StreamGear:
             for k, v in stream_params.items()
         }
 
-        # handle where to save the downloaded FFmpeg Static assets on Windows(if specified)
-        __ffmpeg_download_path = self.__params.pop("-ffmpeg_download_path", "")
-        if not isinstance(__ffmpeg_download_path, (str)):
-            # reset improper values
-            __ffmpeg_download_path = ""
+        # FFmpeg is no longer auto-downloaded on Windows
+        if self.__params.pop("-ffmpeg_download_path", ""):
+            logger.warning(
+                "`-ffmpeg_download_path` is deprecated and ignored since v0.4.0, as FFmpeg is no longer auto-downloaded on Windows. Install FFmpeg on system `PATH`, or use `custom_ffmpeg` parameter instead!"
+            )
 
-        # validate the FFmpeg assets and return location (also downloads static assets on windows)
+        # validate the FFmpeg assets and return location
         self.__ffmpeg = get_valid_ffmpeg_path(
             str(custom_ffmpeg),
             self.__os_windows,
-            ffmpeg_download_path=__ffmpeg_download_path,
             logging=self.__logging,
         )
 
@@ -165,7 +164,7 @@ class StreamGear:
         else:
             # else raise error
             raise RuntimeError(
-                "[StreamGear:ERROR] :: Failed to find FFmpeg assets on this system. Kindly compile/install FFmpeg or provide a valid custom FFmpeg binary path!"
+                "[StreamGear:ERROR] :: Failed to find FFmpeg assets on this system. Install FFmpeg on system `PATH`, or provide a valid custom FFmpeg binary path via `custom_ffmpeg` parameter. See: https://abhitronix.github.io/vidgear/latest/installation/ffmpeg_install/"
             )
 
         # handle streaming format

@@ -48,12 +48,9 @@ from typing import Any
 
 import cv2
 import numpy as np
-import requests
 from colorlog import ColoredFormatter
 from numpy.typing import NDArray
 from packaging.version import parse
-from requests.adapters import HTTPAdapter, Retry
-from tqdm import tqdm
 
 from ..version import __version__
 
@@ -309,29 +306,6 @@ def import_dependency_safe(
                 raise ImportError(msg)
 
     return module
-
-
-# set default timer for download requests
-DEFAULT_TIMEOUT = 3
-
-
-class TimeoutHTTPAdapter(HTTPAdapter):
-    """
-    A custom Transport Adapter with default timeouts
-    """
-
-    def __init__(self, *args, **kwargs):
-        self.timeout = DEFAULT_TIMEOUT
-        if "timeout" in kwargs:
-            self.timeout = kwargs["timeout"]
-            del kwargs["timeout"]
-        super().__init__(*args, **kwargs)
-
-    def send(self, request, **kwargs):
-        timeout = kwargs.get("timeout")
-        if timeout is None:
-            kwargs["timeout"] = self.timeout
-        return super().send(request, **kwargs)
 
 
 def check_open_port(address: str, port: int = 22) -> bool:
@@ -981,7 +955,6 @@ def dict2Args(param_dict: dict) -> list:
 def get_valid_ffmpeg_path(
     custom_ffmpeg: str = "",
     is_windows: bool = False,
-    ffmpeg_download_path: str = "",
     logging: bool = False,
 ) -> str | bool:
     """
@@ -990,162 +963,32 @@ def get_valid_ffmpeg_path(
     Parameters:
         custom_ffmpeg (string): path to custom FFmpeg executables
         is_windows (boolean): is running on Windows OS?
-        ffmpeg_download_path (string): FFmpeg static binaries download location _(Windows only)_
         logging (bool): enables logging for its operations
 
     **Returns:** A valid FFmpeg executable path string.
     """
     final_path = ""
-    if is_windows:
-        # checks if current os is windows
-        if custom_ffmpeg:
-            # if custom FFmpeg path is given assign to local variable
-            final_path += custom_ffmpeg
-        else:
-            # otherwise auto-download them
-            try:
-                if not (ffmpeg_download_path):
-                    # otherwise save to Temp Directory
-                    import tempfile
-
-                    ffmpeg_download_path = tempfile.gettempdir()
-
-                logging and logger.debug(
-                    "FFmpeg Windows Download Path: {}".format(ffmpeg_download_path)
-                )
-
-                # download Binaries
-                os_bit = (
-                    ("win64" if platform.machine().endswith("64") else "win32")
-                    if is_windows
-                    else ""
-                )
-                _path = download_ffmpeg_binaries(
-                    path=ffmpeg_download_path, os_windows=is_windows, os_bit=os_bit
-                )
-                # assign to local variable
-                final_path += _path
-
-            except Exception as e:
-                # log if any error occurred
-                logger.exception(str(e))
-                logger.error(
-                    "Error in downloading FFmpeg binaries, Check your network and Try again!"
-                )
-                return False
-
-        if os.path.isfile(final_path):
+    if custom_ffmpeg:
+        # if custom FFmpeg path is given assign to local variable
+        ffmpeg_exe = "ffmpeg.exe" if is_windows else "ffmpeg"
+        if os.path.isfile(custom_ffmpeg):
             # check if valid FFmpeg file exist
-            pass
-        elif os.path.isfile(os.path.join(final_path, "ffmpeg.exe")):
+            final_path += custom_ffmpeg
+        elif os.path.isfile(os.path.join(custom_ffmpeg, ffmpeg_exe)):
             # check if FFmpeg directory exists, if does, then check for valid file
-            final_path = os.path.join(final_path, "ffmpeg.exe")
+            final_path = os.path.join(custom_ffmpeg, ffmpeg_exe)
         else:
             # else return False
             logging and logger.debug("No valid FFmpeg executables found at Custom FFmpeg path!")
             return False
     else:
-        # otherwise perform test for Unix
-        if custom_ffmpeg:
-            # if custom FFmpeg path is given assign to local variable
-            if os.path.isfile(custom_ffmpeg):
-                # check if valid FFmpeg file exist
-                final_path += custom_ffmpeg
-            elif os.path.isfile(os.path.join(custom_ffmpeg, "ffmpeg")):
-                # check if FFmpeg directory exists, if does, then check for valid file
-                final_path = os.path.join(custom_ffmpeg, "ffmpeg")
-            else:
-                # else return False
-                logging and logger.debug("No valid FFmpeg executables found at Custom FFmpeg path!")
-                return False
-        else:
-            # otherwise assign ffmpeg binaries from system
-            final_path += "ffmpeg"
+        # otherwise assign ffmpeg binaries from system `PATH` (on every OS)
+        final_path += "ffmpeg"
 
     logging and logger.debug("Final FFmpeg Path: {}".format(final_path))
 
     # Final Auto-Validation for FFmeg Binaries. returns final path if test is passed
     return final_path if validate_ffmpeg(final_path, logging=logging) else False
-
-
-def download_ffmpeg_binaries(path: str, os_windows: bool = False, os_bit: str = "") -> str:
-    """
-    Generates FFmpeg Static Binaries for windows(if not available).
-
-    Parameters:
-        path (string): path for downloading custom FFmpeg executables
-        os_windows (boolean): is running on Windows OS?
-        os_bit (string): 32-bit or 64-bit OS?
-
-    **Returns:** A valid FFmpeg executable path string.
-    """
-    final_path = ""
-    if os_windows and os_bit:
-        # initialize with available FFmpeg Static Binaries GitHub Server
-        file_url = "https://github.com/abhiTronix/FFmpeg-Builds/releases/latest/download/ffmpeg-static-{}-gpl.zip".format(
-            os_bit
-        )
-
-        file_name = os.path.join(os.path.abspath(path), "ffmpeg-static-{}-gpl.zip".format(os_bit))
-        file_path = os.path.join(
-            os.path.abspath(path),
-            "ffmpeg-static-{}-gpl/bin/ffmpeg.exe".format(os_bit),
-        )
-        base_path, _ = os.path.split(file_name)  # extract file base path
-        # check if file already exists
-        if os.path.isfile(file_path):
-            final_path += file_path  # skip download if does
-        else:
-            # import libs
-            import zipfile
-
-            # check if given path has write access
-            assert os.access(path, os.W_OK), (
-                "[Helper:ERROR] :: Permission Denied, Cannot write binaries to directory = " + path
-            )
-            # remove leftovers if exists
-            os.path.isfile(file_name) and delete_file_safe(file_name)
-            # download and write file to the given path
-            with open(file_name, "wb") as f:
-                logger.debug(
-                    "No Custom FFmpeg path provided. Auto-Installing FFmpeg static binaries from GitHub Mirror now. Please wait..."
-                )
-                # create session
-                with requests.Session() as http:
-                    # setup retry strategy
-                    retries = Retry(
-                        total=3,
-                        backoff_factor=1,
-                        status_forcelist=[429, 500, 502, 503, 504],
-                    )
-                    # Mount it for https usage
-                    adapter = TimeoutHTTPAdapter(timeout=2.0, max_retries=retries)
-                    http.mount("https://", adapter)
-                    response = http.get(file_url, stream=True)
-                    response.raise_for_status()
-                    total_length = (
-                        response.headers.get("content-length")
-                        if "content-length" in response.headers
-                        else len(response.content)
-                    )
-                    assert total_length is not None, (
-                        "[Helper:ERROR] :: Failed to retrieve files, check your Internet connectivity!"
-                    )
-                    bar = tqdm(total=int(total_length), unit="B", unit_scale=True)
-                    for data in response.iter_content(chunk_size=4096):
-                        f.write(data)
-                        len(data) > 0 and bar.update(len(data))
-                    bar.close()
-            logger.debug("Extracting executables.")
-            with zipfile.ZipFile(file_name, "r") as zip_ref:
-                _zip_fname, _ = os.path.split(zip_ref.infolist()[0].filename)
-                zip_ref.extractall(base_path)
-            # perform cleaning
-            delete_file_safe(file_name)
-            logger.debug("FFmpeg binaries for Windows configured successfully!")
-            final_path += file_path
-    # return final path
-    return final_path
 
 
 def validate_ffmpeg(path: str, logging: bool = False) -> bool:

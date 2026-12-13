@@ -31,7 +31,7 @@ from starlette.responses import PlainTextResponse
 from starlette.routing import Route, WebSocketRoute
 from starlette.testclient import TestClient
 
-from vidgear.gears.asyncio import WebGear
+from vidgear.gears.asyncio import WebGear, webgear
 from vidgear.gears.helper import Backend, logger_handler
 from vidgear.tests.utils.helpers import get_testing_dir, return_testvideo_path
 
@@ -370,13 +370,24 @@ def test_webgear_h264_streaming(options):
         (return_testvideo_path(), {"streaming_mode": "invalid"}),
         (None, {"streaming_mode": "h264"}),  # custom generators stay MJPEG
         (return_testvideo_path(), {"streaming_mode": "h264", "skip_generate_webdata": True}),
+        # missing FFmpeg falls back to MJPEG, with a warning even when logging is off
+        (
+            return_testvideo_path(),
+            {"streaming_mode": "h264", "custom_ffmpeg": "invalid_ffmpeg", "logging": False},
+        ),
     ],
 )
-def test_webgear_h264_fallback(source, options):
+def test_webgear_h264_fallback(source, options, monkeypatch):
     """
     Test WebGear API's H.264 streaming fallback & routes
     """
-    web = WebGear(source=source, logging=True, **options)
+    warnings = []
+    monkeypatch.setattr(webgear.logger, "warning", lambda msg, *a, **k: warnings.append(str(msg)))
+    web = WebGear(source=source, **{"logging": True, **options})
+    if "custom_ffmpeg" in options:
+        assert any(
+            "Falling back to MJPEG" in w and "installation/ffmpeg_install" in w for w in warnings
+        )
     if source is None:
         web.config["generator"] = custom_frame_generator
     ws_routes = [r.path for r in web.routes if isinstance(r, WebSocketRoute)]

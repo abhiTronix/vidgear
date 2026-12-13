@@ -23,7 +23,7 @@ import os
 
 import pytest
 
-from vidgear.gears import StreamGear
+from vidgear.gears import StreamGear, streamgear
 from vidgear.tests.utils.helpers import return_static_ffmpeg
 
 
@@ -39,8 +39,24 @@ def test_custom_ffmpeg_invalid(c_ffmpeg, tmp_path):
     """
     Testing invalid custom FFmpeg for StreamGear raises
     """
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError, match="installation/ffmpeg_install"):
         StreamGear(output=str(tmp_path / "output.mpd"), custom_ffmpeg=c_ffmpeg)
+
+
+def test_ffmpeg_download_path_deprecated(tmp_path, monkeypatch):
+    """
+    Testing deprecated `-ffmpeg_download_path` is ignored with a warning
+    """
+    warnings = []
+    monkeypatch.setattr(
+        streamgear.logger, "warning", lambda msg, *a, **k: warnings.append(str(msg))
+    )
+    StreamGear(
+        output=str(tmp_path / "output.mpd"),
+        custom_ffmpeg=return_static_ffmpeg(),
+        **{"-ffmpeg_download_path": "C:/foo"},
+    ).close()
+    assert any("-ffmpeg_download_path" in w for w in warnings)
 
 
 @pytest.mark.parametrize("format, ext", [("dash", "mpd"), ("hls", "m3u8"), ("HLS ", "m3u8")])
