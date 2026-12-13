@@ -50,7 +50,7 @@ WebGear primarily operates in following modes, selectable with its [`streaming_m
 
     !!! success "Pros"
         * **Lower server CPU:** No FFmpeg encoder process is spawned per viewer.
-        * **No FFmpeg required** on the server, and nothing gets downloaded on Windows.
+        * **No FFmpeg required** on the server.
         * Plays on any browser over plain `http://` on any device in the network, without HTTPS.
         * Supports [Custom Sources](advanced/#using-webgear-with-a-custom-sourceopencv), and [JPEG Performance Enhancing Attributes](usage/#bare-minimum-usage-with-default-mjpeg-mode).
 
@@ -71,7 +71,7 @@ WebGear primarily operates in following modes, selectable with its [`streaming_m
 
     !!! failure "Cons"
         * **Higher server CPU:** Every connected viewer starts its own FFmpeg encoder process, so server CPU usage grows with the number of viewers.
-        * **Requires FFmpeg** with `libx264` encoder on the server. On Windows :fontawesome-brands-windows:, WebGear looks for FFmpeg on startup, and **may download a static FFmpeg build** if none is found _(or set your own with [`custom_ffmpeg`](params/#custom_ffmpeg))_.
+        * **Requires FFmpeg** with `libx264` encoder on the server. WebGear uses `ffmpeg` from the system `PATH` _(or set your own with [`custom_ffmpeg`](params/#custom_ffmpeg))_. See [FFmpeg Installation ➶](../../installation/ffmpeg_install/).
         * Browser needs WebCodecs support _(Chrome/Edge 94+, Safari 16.4+, Firefox 130+)_ inside a [Secure Context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts) _(i.e. `https://` or `http://localhost`)_, otherwise it falls back to MJPEG.
         * Unavailable with [Custom Sources](advanced/#using-webgear-with-a-custom-sourceopencv), which always stream MJPEG.
 

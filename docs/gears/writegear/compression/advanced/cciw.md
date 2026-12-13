@@ -30,7 +30,7 @@ This opens endless possibilities of exploiting every FFmpeg params within WriteG
 
 !!! warning "Important Information"
 
-    * This Feature Requires WriteGear's [Compression Mode enabled(`compression_mode = True`)](../params/#compression_mode). Follow these dedicated [Installation Instructions ➶](../advanced/ffmpeg_install/) for its installation.
+    * This Feature Requires WriteGear's [Compression Mode enabled(`compression_mode = True`)](../params/#compression_mode). Follow these dedicated [Installation Instructions ➶](../../../../installation/ffmpeg_install/) for its installation.
 
     * ==Only **python list** is a valid datatype as input for this function, any other value will throw `ValueError`.==
 

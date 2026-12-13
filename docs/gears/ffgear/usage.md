@@ -34,7 +34,7 @@ limitations under the License.
     pip install deffcode
     ```
 
-    For FFmpeg installation, see [FFmpeg Installation ➶](advanced/ffmpeg_install/)
+    For FFmpeg installation, see [FFmpeg Installation ➶](../../installation/ffmpeg_install/)
 
 &thinsp;
 

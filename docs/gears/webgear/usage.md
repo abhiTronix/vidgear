@@ -124,7 +124,7 @@ When [`streaming_mode="h264"`](params/#streaming_mode), WebGear encodes frames w
     Every connected viewer starts its own FFmpeg encoder process in this mode, so server CPU usage grows with the number of viewers. Use [MJPEG Mode](#bare-minimum-usage-with-default-mjpeg-mode) for many simultaneous viewers on a low-power server. See [Modes of Operation ➶](./#modes-of-operation) for more details.
 
 !!! warning "Critical Requirements"
-    * **Server:** FFmpeg with `libx264` encoder must be installed _(or set via [`custom_ffmpeg`](params/#custom_ffmpeg))_. On Windows :fontawesome-brands-windows:, WebGear looks for FFmpeg on startup, and may download a static FFmpeg build if none is found.
+    * **Server:** FFmpeg with `libx264` encoder must be installed _(or set via [`custom_ffmpeg`](params/#custom_ffmpeg))_. WebGear uses `ffmpeg` from the system `PATH`. See [FFmpeg Installation ➶](../../installation/ffmpeg_install/).
     * **Browser:** WebCodecs support _(Chrome/Edge 94+, Safari 16.4+, Firefox 130+)_ inside a [Secure Context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts), i.e. `https://` or `http://localhost`.
 
 !!! info "Automatic MJPEG Fallback"
