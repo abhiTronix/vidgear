@@ -40,10 +40,10 @@ from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import PlainTextResponse
 from starlette.routing import Route
 
+from tests.backend.utils.helpers import get_testing_dir, return_testvideo_path
 from vidgear.gears import VideoGear
 from vidgear.gears.asyncio import WebGear_RTC
 from vidgear.gears.helper import Backend, logger_handler
-from vidgear.tests.utils.helpers import get_testing_dir, return_testvideo_path
 
 # define test logger
 logger = log.getLogger("Test_webgear_rtc")

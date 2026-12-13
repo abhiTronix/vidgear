@@ -23,8 +23,8 @@ import os
 
 import pytest
 
+from tests.backend.utils.helpers import return_static_ffmpeg
 from vidgear.gears import StreamGear, streamgear
-from vidgear.tests.utils.helpers import return_static_ffmpeg
 
 
 def test_custom_ffmpeg(tmp_path):

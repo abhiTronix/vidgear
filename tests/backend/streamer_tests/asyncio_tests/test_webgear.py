@@ -31,9 +31,9 @@ from starlette.responses import PlainTextResponse
 from starlette.routing import Route, WebSocketRoute
 from starlette.testclient import TestClient
 
+from tests.backend.utils.helpers import get_testing_dir, return_testvideo_path
 from vidgear.gears.asyncio import WebGear, webgear
 from vidgear.gears.helper import Backend, logger_handler
-from vidgear.tests.utils.helpers import get_testing_dir, return_testvideo_path
 
 # define test logger
 logger = log.getLogger("Test_webgear")

@@ -30,13 +30,13 @@ import cv2
 import numpy as np
 import pytest
 
-from vidgear.gears import FFGear
-from vidgear.gears.helper import logger_handler
-from vidgear.tests.utils.helpers import (
+from tests.backend.utils.helpers import (
     get_testing_dir,
     return_static_ffmpeg,
     return_testvideo_path,
 )
+from vidgear.gears import FFGear
+from vidgear.gears.helper import logger_handler
 
 # define test logger
 logger = log.getLogger("Test_FFGear")

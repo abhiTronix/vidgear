@@ -27,8 +27,8 @@ import platform
 import numpy as np
 import pytest
 
+from tests.backend.utils.helpers import decode_frames, probe_video, return_static_ffmpeg
 from vidgear.gears import WriteGear
-from vidgear.tests.utils.helpers import decode_frames, probe_video, return_static_ffmpeg
 
 
 def test_failedextension(tmp_path):
