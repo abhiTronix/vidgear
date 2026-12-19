@@ -868,15 +868,15 @@ files = [
 
 [[package]]
 name = "deffcode"
-version = "0.3.1"
+version = "0.3.2"
 description = "A cross-platform High-performance & Flexible Real-time Video Frames Decoder in Python."
 optional = true
 python-versions = ">=3.11"
 groups = ["main"]
 markers = "extra == \"core\" or extra == \"asyncio\""
 files = [
-    {file = "deffcode-0.3.1-py3-none-any.whl", hash = "sha256:d96978b7e352675ea60c677a6a0f4c6bb59f105574b673dc3d8cc64c1e88e7db"},
-    {file = "deffcode-0.3.1.tar.gz", hash = "sha256:f4f7fdbcf5ed651006887d7a94b152911be0fdca48ca276b693aa4412d4c8233"},
+    {file = "deffcode-0.3.2-py3-none-any.whl", hash = "sha256:b979c7043f07c35c556ac0afc74550cace75a0e722a595f39038c314e9726827"},
+    {file = "deffcode-0.3.2.tar.gz", hash = "sha256:d1eb83a354b8c50d95781f39dc11462b626e935cf7ae2ed9afec91a2453a0808"},
 ]
 
 [package.dependencies]
@@ -2499,4 +2499,4 @@ core = ["Pillow", "deffcode", "dxcam", "mss", "paramiko", "pexpect", "pyzmq", "s
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "2fdf172507ce79484a8036ac766d46b4af61ee25851d30fa5471386d8ab86ed5"
+content-hash = "113550bb83f7b04b2ab935ddbea0e8a6c4af6db039cdcc00a06ad94f14369ac4"
