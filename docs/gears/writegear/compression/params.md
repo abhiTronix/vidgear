@@ -217,7 +217,7 @@ This parameter allows us to exploit almost all FFmpeg supported parameters effor
         }
         ```
 
-    * **`-disable_ffmpeg_window`** _(bool)_: sets a special flag to enable detached subprocess creation on Windows OS, and can be useful while creating an `.exe` file for a python script that uses WriteGear API. On Windows, in certain cases, even after creating the `.exe` file in windowed mode or no-console mode, the FFmpeg commandline window would pop up while its being used by WriteGear API. Its usage is as follows:
+    * **`-disable_ffmpeg_window`** _(bool)_: sets a special flag _(`CREATE_NO_WINDOW`)_ to run FFmpeg without a console window on Windows OS, even when `ffmpeg` is a launcher shim _(e.g. Chocolatey)_, and can be useful while creating an `.exe` file for a python script that uses WriteGear API. On Windows, in certain cases, even after creating the `.exe` file in windowed mode or no-console mode, the FFmpeg commandline window would pop up while its being used by WriteGear API. Its usage is as follows:
 
         ??? new "New in v0.3.2" 
             This feature was added in `v0.3.2`.

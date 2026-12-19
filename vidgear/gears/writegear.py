@@ -678,7 +678,7 @@ class WriteGear:
             stdout=sp.DEVNULL,
             stderr=sp.PIPE,
             creationflags=(  # this prevents ffmpeg creation window from opening when building exe files on Windows
-                sp.DETACHED_PROCESS if self.__ffmpeg_window_disabler_patch else 0
+                sp.CREATE_NO_WINDOW if self.__ffmpeg_window_disabler_patch else 0
             ),
         )
         self.__stderr_reader = Thread(
@@ -753,7 +753,7 @@ class WriteGear:
                 cmd,
                 timeout=timeout,
                 echo=self.__logging,
-                creationflags=(sp.DETACHED_PROCESS if self.__ffmpeg_window_disabler_patch else 0),
+                creationflags=(sp.CREATE_NO_WINDOW if self.__ffmpeg_window_disabler_patch else 0),
             )
         except OSError as e:
             # re-raise error
