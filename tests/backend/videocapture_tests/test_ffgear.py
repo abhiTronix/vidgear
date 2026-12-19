@@ -49,7 +49,7 @@ logger.setLevel(log.DEBUG)
 _windows = os.name == "nt"
 
 # skip entire module if deffcode is not installed
-pytest.importorskip("deffcode", reason="`deffcode` is required for FFGear tests")
+deffcode = pytest.importorskip("deffcode", reason="`deffcode` is required for FFGear tests")
 
 
 # ---------------------------------------------------------------------------
@@ -678,6 +678,28 @@ def test_stream_mode(url, quality, parameters):
 # ---------------------------------------------------------------------------
 # Stop / double-stop safety
 # ---------------------------------------------------------------------------
+
+
+@pytest.mark.skipif(not _windows, reason="`-disable_ffmpeg_window` is Windows-only")
+def test_disable_ffmpeg_window(monkeypatch):
+    """
+    Testing `-disable_ffmpeg_window` never detaches FFmpeg, which loses all frames behind a
+    launcher shim (e.g. Chocolatey's FFmpeg)
+    """
+    flags = []
+
+    class Popen(subprocess.Popen):
+        def __init__(self, *args, **kwargs):
+            flags.append(kwargs.get("creationflags", 0))
+            super().__init__(*args, **kwargs)
+
+    # restores FFdecoder's `subprocess` afterwards
+    monkeypatch.setattr(deffcode.ffdecoder, "sp", subprocess)
+    monkeypatch.setattr(subprocess, "Popen", Popen)
+    _, frames = _read_all(_testsrc(), **{"-disable_ffmpeg_window": True})
+    assert len(frames) == 25
+    assert subprocess.CREATE_NO_WINDOW in flags
+    assert subprocess.DETACHED_PROCESS not in flags
 
 
 def test_stop_is_idempotent():
