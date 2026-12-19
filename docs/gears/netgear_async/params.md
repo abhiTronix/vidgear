@@ -152,9 +152,9 @@ This parameter sets the supported messaging pattern(flow of communication) betwe
    * **`0` (_.i.e. zmq.PAIR_):** In this pattern, the communication is bidirectional. There is no specific state stored within the socket. There can only be one connected peer. The server listens on a certain port and a client connects to it.
    * **`1` (_.i.e. zmq.REQ/zmq.REP_):** In this pattern, it employs `ZMQ REQ` sockets that can connect to many servers. The requests will be interleaved or distributed to both the servers. socket `zmq.REQ` will block send unless it has successfully received a reply back and socket `zmq.REP` will block on recv() unless it has received a request.
    * **`2` (_.i.e. zmq.PUB/zmq.SUB_):** It is an another classic pattern where senders of messages, called _publishers_, do not program the messages to be sent directly to specific receivers, called _subscribers_. Messages are published without the knowledge of what or if any subscriber of that knowledge exists. A `ZMQ.SUB` can connect to multiple `ZMQ.PUB` (publishers). No single publisher overwhelms the subscriber. The messages from both publishers are interleaved.
-   * **`3` (_.i.e. zmq.PUSH/zmq.PULL_):** Its sockets let you distribute messages to multiple workers, arranged in a pipeline. A Push socket will distribute sent messages to its Pull clients evenly. This is equivalent to the producer/consumer model but the results computed by the consumer are not sent upstream but downstream to another pull/consumer socket.
+   * **`3` (_.i.e. zmq.PUSH/zmq.PULL_):** Its sockets let you distribute messages to multiple workers, arranged in a pipeline. A Push socket will distribute sent messages to its Pull clients evenly. This is equivalent to the producer/consumer model but the results computed by the consumer are not sent upstream but downstream to another pull/consumer socket. The Server buffers up to [`send_hwm`](#options) frames, and its `task` raises `TimeoutError` after [`timeout`](#timeout) if no Client takes them.
 
-!!! info "In `zmq.PUB/zmq.SUB` & `zmq.PUSH/zmq.PULL` patterns, the Server doesn't wait for any reply from the Client. Also in `zmq.PUB/zmq.SUB` pattern, the termination signal is delivered on a best-effort basis, so the Client may exit with `TimeoutError` instead."
+!!! info "In `zmq.PUB/zmq.SUB` & `zmq.PUSH/zmq.PULL` patterns, the Server doesn't wait for any reply from the Client. Also in `zmq.PUB/zmq.SUB` pattern, the termination signal is delivered on a best-effort basis, so the Client may exit with `TimeoutError` instead. To make its delivery much more likely, the Server waits 0.5 seconds before sending it on `close()`/`aclose()`."
 
 **Usage:**
 
@@ -185,7 +185,7 @@ NetGear_Async(receive_mode=True) # activates Recieve Mode
 
 In NetGear_Async, the Receiver-end keeps tracks if frames are received from Server-end within this specified timeout value _(in seconds)_, Otherwise `TimeoutError` will be raised from `recv_generator()`, which helps to close the Receiver-end safely if the Server has lost connection prematurely. This parameter controls that  timeout value _(i.e. the maximum waiting time (in seconds))_ after which Client exit itself with a `TimeoutError` to save resources. 
 
-This timeout also bounds the Server's waits for the Client's replies in synchronous patterns _(`zmq.PAIR` & `zmq.REQ/zmq.REP`, raising `TimeoutError` from the Server's `task`)_, and the termination handshake in `close()`/`aclose()`. It cannot be disabled. Its value must be greater than `0`, otherwise it will be discarded with a warning and default value will be used.
+This timeout also bounds the Server's waits for the Client's replies in synchronous patterns _(`zmq.PAIR` & `zmq.REQ/zmq.REP`, raising `TimeoutError` from the Server's `task`)_, its wait for a full queue in `zmq.PUSH/zmq.PULL` pattern _(see [`send_hwm`](#options), also raising `TimeoutError`)_, and the termination handshake in `close()`/`aclose()`. It cannot be disabled. Its value must be greater than `0`, otherwise it will be discarded with a warning and default value will be used.
 
 **Data-Type:** Float/Integer
 
@@ -211,6 +211,8 @@ This parameter provides the flexibility to alter various NetGear_Async API's int
 !!! abstract "Supported dictionary attributes for NetGear_Async API"
 
     * **`bidirectional_mode`** (_boolean_) : This internal attribute activates the exclusive [**Bidirectional Mode**](advanced/bidirectional_mode/), if enabled(`True`). Enabling it with `zmq.PUB/zmq.SUB` or `zmq.PUSH/zmq.PULL` [`pattern`](#pattern), or with any [`source`](#source), raises `ValueError`. Its default value is `False`, and non-boolean values are discarded with an error log.
+
+    * **`send_hwm`** (_integer_) : This internal attribute sets the maximum number of frames buffered at the Server-end in `zmq.PUSH/zmq.PULL` [`pattern`](#pattern), while the Client isn't taking them. Once full, the Server waits up to [`timeout`](#timeout) seconds and then raises `TimeoutError` from its `task`. Its value can be any integer greater than or equal to `1`, other values are discarded with a warning. Its default value is `4`.
 
     * **`secure_mode`** (_integer_) : This internal attribute enables ZMQ CURVE encryption and authentication, same as NetGear's [**Secure Mode**](../netgear/advanced/secure_mode/). Its possible values are: `0`_(i.e. Grassland(no security))_ _(default)_ or `1`_(i.e. StoneHouse)_ or `2`_(i.e. IronHouse, also authenticates the Server's public key)_. Other values are discarded with a warning. Both ends must use the same value and the same keys.
 
