@@ -23,16 +23,16 @@ limitations under the License.
 ## v0.4.1 (In-progress)
 
 ???+ success "Updates/Improvements"
-    - [x] **Dependencies:** Raised minimum version: `deffcode>=0.3.2`; updated `poetry.lock`.
+    - [x] **Dependencies:** Raised minimum version: `deffcode>=0.3.3`; updated `poetry.lock`.
     - [x] **StreamGear:** `-enable_force_termination` now kills FFmpeg if it ignores `SIGTERM` for 2 seconds, instead of waiting for it forever _(#502)_.
     - [x] **Tests:** Added `test_stop_process_tree` for stopping FFmpeg behind a launcher shim on Windows _(#502)_, `test_stop_from_multiple_threads` for simultaneous FFGear `stop()` calls _(#508)_, `test_disable_ffmpeg_window` for FFGear on Windows _(abhiTronix/deffcode#113)_, and `test_check_output_no_window` for FFmpeg checks on Windows.
 
 ??? danger "Breaking Updates/Changes"
-    - [ ] 💥 **FFGear:** Requires `deffcode>=0.3.2`.
+    - [ ] 💥 **FFGear:** Requires `deffcode>=0.3.3`.
 
 ??? bug "Bug-fixes"
-    - [x] **WriteGear/StreamGear/FFGear/WebGear/Helper:** Fixed the real FFmpeg left running on Windows after a forced stop _(timeout, cancellation or client disconnect)_, when `ffmpeg` is a launcher shim _(e.g. Chocolatey)_. The whole process tree is now stopped, which needs `deffcode>=0.3.2` _(installed with `core` and `asyncio` extras)_ _(#502)_.
-    - [x] **FFGear:** Fixed `-disable_ffmpeg_window` giving no frames and opening an FFmpeg window on Windows when `ffmpeg` is a launcher shim _(e.g. Chocolatey)_. This is a temporary fix until DeFFcode fixes it _(abhiTronix/deffcode#113)_.
+    - [x] **WriteGear/StreamGear/FFGear/WebGear/Helper:** Fixed the real FFmpeg left running on Windows after a forced stop _(timeout, cancellation or client disconnect)_, when `ffmpeg` is a launcher shim _(e.g. Chocolatey)_. The whole process tree is now stopped, which needs `deffcode>=0.3.3` _(installed with `core` and `asyncio` extras)_ _(#502)_.
+    - [x] **FFGear:** Fixed `-disable_ffmpeg_window` giving no frames and opening an FFmpeg window on Windows when `ffmpeg` is a launcher shim _(e.g. Chocolatey)_. FFmpeg checks no longer flash console windows in windowed apps either. Both are fixed in `deffcode>=0.3.3` _(abhiTronix/deffcode#113)_.
     - [x] **FFGear:** Fixed `stop()` crashing with `AttributeError` when called from multiple threads at the same time _(e.g. WebGear's `shutdown()` together with Uvicorn's own)_. Later callers now wait for the first one _(#508)_.
     - [x] **WebGear:** Fixed the same race in `shutdown()` _(#508)_.
     - [x] **WriteGear:** Fixed `-disable_ffmpeg_window` opening an FFmpeg window on Windows when `ffmpeg` is a launcher shim _(e.g. Chocolatey)_. FFmpeg now starts with `CREATE_NO_WINDOW` instead of `DETACHED_PROCESS`.
