@@ -25,7 +25,7 @@ limitations under the License.
 ???+ success "Updates/Improvements"
     - [x] **Dependencies:** Raised minimum version: `deffcode>=0.3.2`; updated `poetry.lock`.
     - [x] **StreamGear:** `-enable_force_termination` now kills FFmpeg if it ignores `SIGTERM` for 2 seconds, instead of waiting for it forever _(#502)_.
-    - [x] **Tests:** Added `test_stop_process_tree` for stopping FFmpeg behind a launcher shim on Windows _(#502)_, `test_stop_from_multiple_threads` for simultaneous FFGear `stop()` calls _(#508)_, and `test_disable_ffmpeg_window` for FFGear on Windows _(abhiTronix/deffcode#113)_.
+    - [x] **Tests:** Added `test_stop_process_tree` for stopping FFmpeg behind a launcher shim on Windows _(#502)_, `test_stop_from_multiple_threads` for simultaneous FFGear `stop()` calls _(#508)_, `test_disable_ffmpeg_window` for FFGear on Windows _(abhiTronix/deffcode#113)_, and `test_check_output_no_window` for FFmpeg checks on Windows.
 
 ??? danger "Breaking Updates/Changes"
     - [ ] 💥 **FFGear:** Requires `deffcode>=0.3.2`.
@@ -36,6 +36,7 @@ limitations under the License.
     - [x] **FFGear:** Fixed `stop()` crashing with `AttributeError` when called from multiple threads at the same time _(e.g. WebGear's `shutdown()` together with Uvicorn's own)_. Later callers now wait for the first one _(#508)_.
     - [x] **WebGear:** Fixed the same race in `shutdown()` _(#508)_.
     - [x] **WriteGear:** Fixed `-disable_ffmpeg_window` opening an FFmpeg window on Windows when `ffmpeg` is a launcher shim _(e.g. Chocolatey)_. FFmpeg now starts with `CREATE_NO_WINDOW` instead of `DETACHED_PROCESS`.
+    - [x] **Helper:** Fixed FFmpeg checks _(version, encoders, pixel formats, etc.)_ flashing console windows in windowed apps on Windows, even with WriteGear's `-disable_ffmpeg_window`. `check_output` now always uses `CREATE_NO_WINDOW`.
 
 ## v0.4.0 (2026-12-13)
 
