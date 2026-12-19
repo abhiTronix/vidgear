@@ -1035,6 +1035,8 @@ def check_output(*args: list | tuple, **kwargs: dict) -> bytes:
     if platform.system() == "Windows":
         # see comment https://bugs.python.org/msg370334
         sp._cleanup = lambda: None
+        # output is captured, so never open a console window (e.g. in windowed `.exe` files)
+        kwargs.setdefault("creationflags", sp.CREATE_NO_WINDOW)
 
     # handle additional params
     retrieve_stderr = kwargs.pop("force_retrieve_stderr", False)
