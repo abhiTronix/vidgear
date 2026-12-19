@@ -1035,6 +1035,10 @@ class NetGear:
             return
         self.__terminate_sent = True
 
+        # PUB silently drops the flag while a frame is still queued (HWM 1), and always polls writable
+        if self.__pattern == 2:
+            time.sleep(0.5)
+
         term_dict = {"terminate_flag": True}
         if self.__multiserver_mode:
             term_dict["port"] = self.__port

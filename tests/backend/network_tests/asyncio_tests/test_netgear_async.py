@@ -174,6 +174,60 @@ async def test_netgear_async_pubsub():
 
 
 @pytest.mark.asyncio
+async def test_netgear_async_pubsub_termination():
+    """
+    PUB waits for the last queued frame, so its termination flag isn't dropped
+    """
+    port = get_free_port()
+    frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
+
+    async def burst():
+        await asyncio.sleep(0.5)  # let the subscriber join
+        for _ in range(20):
+            yield frame
+
+    client = NetGear_Async(port=port, pattern=2, receive_mode=True, timeout=10.0)
+    server = NetGear_Async(port=port, pattern=2, timeout=10.0)
+    server.config["generator"] = burst()
+    try:
+        # bind SUB before PUB connects (see `test_netgear_async_pubsub`)
+        sub = asyncio.ensure_future(collect(client))
+        await asyncio.sleep(0)
+        server.launch()
+        await asyncio.wait_for(server.task, 30)
+        await server.aclose()
+        assert await sub  # `TimeoutError` if the flag was dropped
+    finally:
+        await server.aclose()
+        await client.aclose()
+
+
+@pytest.mark.parametrize("send_hwm, expected", [(None, 4), (2, 2), (0, 4), ("x", 4)])
+@pytest.mark.asyncio
+async def test_netgear_async_push_queue_bounded(send_hwm, expected):
+    """
+    PUSH queues at most `send_hwm` frames without a client, then raises after `timeout`
+    """
+    options = {} if send_hwm is None else {"send_hwm": send_hwm}
+    server = NetGear_Async(port=get_free_port(), pattern=3, timeout=1.0, **options)
+    produced = []
+
+    async def frames():
+        for i in range(50):
+            produced.append(i)
+            yield small_frame()
+
+    server.config["generator"] = frames()
+    server.launch()
+    try:
+        with pytest.raises(TimeoutError):
+            await server.task
+    finally:
+        await server.aclose()
+    assert len(produced) == expected + 1  # the last one never got queued
+
+
+@pytest.mark.asyncio
 async def test_netgear_async_invalid_pattern_protocol():
     """
     Invalid pattern/protocol values fall back to PAIR/tcp
