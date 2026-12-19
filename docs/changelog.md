@@ -34,6 +34,7 @@ limitations under the License.
     - [x] **WriteGear/StreamGear/FFGear/WebGear/Helper:** Fixed the real FFmpeg left running on Windows after a forced stop _(timeout, cancellation or client disconnect)_, when `ffmpeg` is a launcher shim _(e.g. Chocolatey)_. The whole process tree is now stopped, which needs `deffcode>=0.3.2` _(installed with `core` and `asyncio` extras)_ _(#502)_.
     - [x] **FFGear:** Fixed `stop()` crashing with `AttributeError` when called from multiple threads at the same time _(e.g. WebGear's `shutdown()` together with Uvicorn's own)_. Later callers now wait for the first one _(#508)_.
     - [x] **WebGear:** Fixed the same race in `shutdown()` _(#508)_.
+    - [x] **WriteGear:** Fixed `-disable_ffmpeg_window` opening an FFmpeg window on Windows when `ffmpeg` is a launcher shim _(e.g. Chocolatey)_. FFmpeg now starts with `CREATE_NO_WINDOW` instead of `DETACHED_PROCESS`.
 
 ## v0.4.0 (2026-12-13)
 
