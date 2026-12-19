@@ -24,7 +24,7 @@ limitations under the License.
 
     * Kindly go through each given examples thoroughly, any incorrect settings/parameter may result in errors or no output at all.
 
-    * NetGear provides auto-termination feature, where if you terminate server end manually _(i.e. `close()` or `send(None)`)_, the connected client(s) end will also terminate themselves _(i.e. `recv()` returns `None`)_ to save resources. In `zmq.PUB/zmq.SUB` and `zmq.PUSH/zmq.PULL` patterns, this is best-effort only, so use [`receive_timeout`](params/#options) at client's end.
+    * NetGear provides auto-termination feature, where if you terminate server end manually _(i.e. `close()` or `send(None)`)_, the connected client(s) end will also terminate themselves _(i.e. `recv()` returns `None`)_ to save resources. In `zmq.PUB/zmq.SUB` and `zmq.PUSH/zmq.PULL` patterns, this is best-effort only, so use [`receive_timeout`](params/#options) at client's end. With `zmq.PUB/zmq.SUB`, the server waits 0.5 seconds before sending this signal, so that it isn't dropped behind the last frame.
 
     * In every pattern, the Client _(receiver)_ binds and the Server _(sender)_ connects, so the [`address`](params/#address) is always the Client's IP address at both ends.
 
