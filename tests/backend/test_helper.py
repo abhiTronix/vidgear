@@ -326,6 +326,23 @@ def test_check_output_timeout():
     assert time.time() - start < 5
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Console windows are Windows-only")
+def test_check_output_no_window(monkeypatch):
+    """
+    Testing `check_output` never opens a console window
+    """
+    flags = []
+
+    class Popen(subprocess.Popen):
+        def __init__(self, *args, **kwargs):
+            flags.append(kwargs.get("creationflags", 0))
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "Popen", Popen)
+    assert check_output([sys.executable, "-c", "print('ok')"]).strip() == b"ok"
+    assert flags == [subprocess.CREATE_NO_WINDOW]
+
+
 @pytest.mark.skipif(os.name != "nt", reason="Launcher shims are Windows-only")
 def test_stop_process_tree():
     """
