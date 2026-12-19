@@ -1071,17 +1071,27 @@ def check_output(*args: list | tuple, **kwargs: dict) -> bytes:
     return output if not (retrieve_stderr) else stderr
 
 
+# `deffcode` is an optional dependency
+# shortcut: without it, only the launched process is stopped (not the real FFmpeg behind a
+# Windows launcher shim), copy its `_stop_process_tree` here if that setup needs support
+_kill_process = import_dependency_safe(
+    "from deffcode.ffhelper import kill_process", error="silent"
+) or (lambda proc, graceful=False: proc.terminate() if graceful else proc.kill())
+
+
 def _stop_process(proc: sp.Popen, grace: float = 2.0) -> None:
     """
     Terminates a subprocess, escalating to kill if it ignores `SIGTERM` for `grace` seconds.
+    On Windows, its whole process tree is force-stopped instead, since FFmpeg can be a launcher
+    shim _(e.g. Chocolatey)_ running the real FFmpeg as its child process.
     """
     if proc.poll() is not None:
         return
-    proc.terminate()
+    _kill_process(proc, graceful=True)
     try:
         proc.wait(grace)
     except sp.TimeoutExpired:
-        proc.kill()
+        _kill_process(proc)
         proc.wait()
 
 

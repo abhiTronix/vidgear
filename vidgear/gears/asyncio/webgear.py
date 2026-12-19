@@ -34,6 +34,7 @@ import numpy as np
 
 from ..helper import (
     Backend,
+    _stop_process,
     dict2Args,
     get_valid_ffmpeg_path,
     import_dependency_safe,
@@ -648,8 +649,7 @@ class WebGear:
             self.__logging and logger.debug("H.264 client disconnected: {}".format(e))
         finally:
             # reap before any await (handler may be cancelled), killing also unblocks pipe threads
-            process.poll() is None and process.kill()
-            process.wait()
+            _stop_process(process, grace=0)
             process.stdout.close()
             feeding.cancel()
             await asyncio.gather(feeding, return_exceptions=True)
@@ -723,11 +723,13 @@ class WebGear:
         """
         Implements a Callable to be run on application shutdown
         """
-        if self.__stream is not None:
+        # local reference, as another thread's `shutdown()` can reset it meanwhile
+        stream = self.__stream
+        if stream is not None:
             self.__logging and logger.debug("Closing Video Streaming.")
             # stops producer
             self.__isrunning = False
             # stops VideoGear stream
-            self.__stream.stop()
+            stream.stop()
             # prevent any re-iteration
             self.__stream = None

@@ -1212,7 +1212,7 @@ class StreamGear:
         except OSError:
             pass  # FFmpeg already died, `stream()` has reported it
         # forced termination if specified.
-        self.__forced_termination and self.__process.poll() is None and (self.__process.terminate())
+        self.__forced_termination and _stop_process(self.__process)
         # wait if process is still processing
         try:
             self.__process.wait(timeout)

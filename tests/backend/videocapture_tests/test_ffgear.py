@@ -25,6 +25,7 @@ import struct
 import subprocess
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
@@ -689,6 +690,17 @@ def test_stop_is_idempotent():
         stream.stop()  # second call must not raise
     except Exception as e:
         pytest.fail(str(e))
+
+
+def test_stop_from_multiple_threads():
+    """Simultaneous stop() calls must not raise, and all return with FFmpeg stopped."""
+    for _ in range(5):
+        stream = FFGear(source="testsrc=size=640x480:rate=30", source_demuxer="lavfi").start()
+        with ThreadPoolExecutor(4) as pool:
+            stops = [pool.submit(stream.stop) for _ in range(4)]
+        for stop in stops:
+            stop.result()  # re-raises
+        assert stream.returncode is not None
 
 
 # ---------------------------------------------------------------------------
