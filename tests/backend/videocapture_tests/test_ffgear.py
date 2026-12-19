@@ -49,7 +49,7 @@ logger.setLevel(log.DEBUG)
 _windows = os.name == "nt"
 
 # skip entire module if deffcode is not installed
-deffcode = pytest.importorskip("deffcode", reason="`deffcode` is required for FFGear tests")
+pytest.importorskip("deffcode", reason="`deffcode` is required for FFGear tests")
 
 
 # ---------------------------------------------------------------------------
@@ -693,8 +693,6 @@ def test_disable_ffmpeg_window(monkeypatch):
             flags.append(kwargs.get("creationflags", 0))
             super().__init__(*args, **kwargs)
 
-    # restores FFdecoder's `subprocess` afterwards
-    monkeypatch.setattr(deffcode.ffdecoder, "sp", subprocess)
     monkeypatch.setattr(subprocess, "Popen", Popen)
     _, frames = _read_all(_testsrc(), **{"-disable_ffmpeg_window": True})
     assert len(frames) == 25

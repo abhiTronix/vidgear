@@ -20,11 +20,8 @@ limitations under the License.
 
 import json
 import logging as log
-import os
 import queue
-import subprocess as sp
 from threading import Event, RLock, Thread
-from types import SimpleNamespace
 from typing import Any
 
 import cv2
@@ -112,7 +109,7 @@ class FFGear:
                             and FFGear queue tweaks.
         """
         # raise error for critical import
-        import_dependency_safe("deffcode", min_version="0.3.2")
+        import_dependency_safe("deffcode", min_version="0.3.3")
 
         self.__logging = logging if isinstance(logging, bool) else False
         logcurr_vidgear_ver(logging=self.__logging)
@@ -210,13 +207,6 @@ class FFGear:
         # -------------------------------------------------------------
         # Formulate FFdecoder Stream Pipeline
         # -------------------------------------------------------------
-        if os.name == "nt" and options.get("-disable_ffmpeg_window", False):
-            # FFdecoder's `DETACHED_PROCESS` loses all frames if FFmpeg is a launcher shim
-            # shortcut: swaps the flag for every FFdecoder in this process, remove once the
-            # minimum `deffcode` version fixes abhiTronix/deffcode#113
-            deffcode.ffdecoder.sp = SimpleNamespace(
-                **{**vars(sp), "DETACHED_PROCESS": sp.CREATE_NO_WINDOW}
-            )
         try:
             self.stream = FFdecoder(
                 source=self.source,
