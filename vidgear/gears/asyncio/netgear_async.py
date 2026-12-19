@@ -202,7 +202,7 @@ class NetGear_Async:
             protocol (str): sets the valid messaging protocol between Server/Client.
             pattern (int): sets the supported messaging pattern(flow of communication) between Server/Client.
             receive_mode (bool): select the NetGear_Async's Mode of operation.
-            timeout (int/float): maximum waiting time (in sec, `> 0`) for messages, replies and the `close()` handshake. Default: `15.0`.
+            timeout (int/float): maximum waiting time (in sec, `> 0`) for messages, replies, a full sender queue and the `close()` handshake. Default: `15.0`.
             api (Backend): selects the capture backend. Accepted values are `Backend.CAMGEAR` _(default)_,
                 `Backend.PIGEAR`, and `Backend.FFGEAR`. Raises `TypeError` if an invalid value is given.
             stabilize (bool): enable access to Stabilizer Class for stabilizing frames.
@@ -314,6 +314,12 @@ class NetGear_Async:
             )
         elif bi_mode is not False:
             logger.error("`bidirectional_mode` value is invalid!")
+
+        # assign sender queue length for pattern 3
+        self.__send_hwm = options.pop("send_hwm", 4)
+        if not (isinstance(self.__send_hwm, int) and self.__send_hwm >= 1):
+            logger.warning("Invalid `send_hwm` value skipped!")
+            self.__send_hwm = 4
 
         # define messaging asynchronous Context
         self.__msg_context = zmq.asyncio.Context()
@@ -428,6 +434,9 @@ class NetGear_Async:
         if self.__msg_pattern == 2:
             sock.set_hwm(1)
             self.__receive_mode and sock.setsockopt(zmq.SUBSCRIBE, b"")
+        if self.__msg_pattern == 3 and not self.__receive_mode:
+            # bounded queue, so raw frames don't pile up in memory
+            sock.sndhwm = self.__send_hwm
         if self.__curve_keys is not None:
             secret, public, server_public = self.__curve_keys
             sock.curve_secretkey = secret
@@ -516,9 +525,10 @@ class NetGear_Async:
                 )
 
             # send header and raw frame buffer as one multipart message
-            await self.__msg_socket.send_multipart(
-                _pack(frame, bi_mode=self.__bi_mode, data=data), copy=False
-            )
+            async with asyncio.timeout(self.__timeout):
+                await self.__msg_socket.send_multipart(
+                    _pack(frame, bi_mode=self.__bi_mode, data=data), copy=False
+                )
 
             # synchronous patterns get a reply for every frame
             if self.__msg_pattern < 2:
@@ -653,6 +663,9 @@ class NetGear_Async:
         if sock is not None and not sock.closed:
             try:
                 if not self.__receive_mode:
+                    # PUB silently drops the flag while a frame is still queued (HWM 1)
+                    if self.__msg_pattern == 2:
+                        await asyncio.sleep(0.5)
                     # signal `exit` flag for termination!
                     await asyncio.wait_for(
                         sock.send_multipart(_pack(terminate=True)), timeout=self.__timeout

@@ -751,6 +751,24 @@ def test_send_none_terminates(pattern, port):
         assert client.recv() is None
 
 
+def test_pubsub_termination_delivered(port):
+    """
+    PUB waits for the last queued frame, so its termination flag isn't dropped
+    """
+    frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    with netgear_pair(
+        port, pattern=2, client_options={"receive_timeout": 10}, jpeg_compression=False
+    ) as (server, client):
+        for _ in range(20):
+            server.send(frame)
+        server.close()
+        start = time.monotonic()
+        while client.recv() is not None:
+            pass
+        # `recv()` also returns None after `receive_timeout`, if the flag was dropped
+        assert time.monotonic() - start < 5
+
+
 @pytest.mark.parametrize("pattern", [0, 1, 2, 3])
 def test_end_of_stream_delivers_all(pattern, port):
     """
