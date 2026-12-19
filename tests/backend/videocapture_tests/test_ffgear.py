@@ -25,6 +25,7 @@ import struct
 import subprocess
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
@@ -48,7 +49,7 @@ logger.setLevel(log.DEBUG)
 _windows = os.name == "nt"
 
 # skip entire module if deffcode is not installed
-pytest.importorskip("deffcode", reason="`deffcode` is required for FFGear tests")
+deffcode = pytest.importorskip("deffcode", reason="`deffcode` is required for FFGear tests")
 
 
 # ---------------------------------------------------------------------------
@@ -679,6 +680,28 @@ def test_stream_mode(url, quality, parameters):
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.skipif(not _windows, reason="`-disable_ffmpeg_window` is Windows-only")
+def test_disable_ffmpeg_window(monkeypatch):
+    """
+    Testing `-disable_ffmpeg_window` never detaches FFmpeg, which loses all frames behind a
+    launcher shim (e.g. Chocolatey's FFmpeg)
+    """
+    flags = []
+
+    class Popen(subprocess.Popen):
+        def __init__(self, *args, **kwargs):
+            flags.append(kwargs.get("creationflags", 0))
+            super().__init__(*args, **kwargs)
+
+    # restores FFdecoder's `subprocess` afterwards
+    monkeypatch.setattr(deffcode.ffdecoder, "sp", subprocess)
+    monkeypatch.setattr(subprocess, "Popen", Popen)
+    _, frames = _read_all(_testsrc(), **{"-disable_ffmpeg_window": True})
+    assert len(frames) == 25
+    assert subprocess.CREATE_NO_WINDOW in flags
+    assert subprocess.DETACHED_PROCESS not in flags
+
+
 def test_stop_is_idempotent():
     """Calling stop() twice must not raise."""
     stream = None
@@ -689,6 +712,17 @@ def test_stop_is_idempotent():
         stream.stop()  # second call must not raise
     except Exception as e:
         pytest.fail(str(e))
+
+
+def test_stop_from_multiple_threads():
+    """Simultaneous stop() calls must not raise, and all return with FFmpeg stopped."""
+    for _ in range(5):
+        stream = FFGear(source="testsrc=size=640x480:rate=30", source_demuxer="lavfi").start()
+        with ThreadPoolExecutor(4) as pool:
+            stops = [pool.submit(stream.stop) for _ in range(4)]
+        for stop in stops:
+            stop.result()  # re-raises
+        assert stream.returncode is not None
 
 
 # ---------------------------------------------------------------------------

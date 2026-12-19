@@ -20,8 +20,11 @@ limitations under the License.
 
 import json
 import logging as log
+import os
 import queue
-from threading import Event, Thread
+import subprocess as sp
+from threading import Event, RLock, Thread
+from types import SimpleNamespace
 from typing import Any
 
 import cv2
@@ -109,7 +112,7 @@ class FFGear:
                             and FFGear queue tweaks.
         """
         # raise error for critical import
-        import_dependency_safe("deffcode", min_version="0.3.1")
+        import_dependency_safe("deffcode", min_version="0.3.2")
 
         self.__logging = logging if isinstance(logging, bool) else False
         logcurr_vidgear_ver(logging=self.__logging)
@@ -207,6 +210,13 @@ class FFGear:
         # -------------------------------------------------------------
         # Formulate FFdecoder Stream Pipeline
         # -------------------------------------------------------------
+        if os.name == "nt" and options.get("-disable_ffmpeg_window", False):
+            # FFdecoder's `DETACHED_PROCESS` loses all frames if FFmpeg is a launcher shim
+            # shortcut: swaps the flag for every FFdecoder in this process, remove once the
+            # minimum `deffcode` version fixes abhiTronix/deffcode#113
+            deffcode.ffdecoder.sp = SimpleNamespace(
+                **{**vars(sp), "DETACHED_PROCESS": sp.CREATE_NO_WINDOW}
+            )
         try:
             self.stream = FFdecoder(
                 source=self.source,
@@ -260,6 +270,7 @@ class FFGear:
         self.__thread = None
         self.__terminate = Event()
         self.__stream_read = Event()
+        self.__stop_lock = RLock()
 
     def __read_first_frame(self):
         """Helper to pull the first frame and process formatting/metadata."""
@@ -400,34 +411,32 @@ class FFGear:
 
     def stop(self) -> None:
         """
-        Safely halts processes, unblocks memory, and flushes pipelines.
+        Safely halts processes, unblocks memory, and flushes pipelines. Can be called from
+        multiple threads: later callers wait for the first one.
         """
-        self.__logging and logger.debug("Terminating processes.")
-        self.__threaded_queue_mode = False
+        with self.__stop_lock:
+            self.__logging and logger.debug("Terminating processes.")
+            self.__threaded_queue_mode = False
 
-        self.__stream_read.set()
-        self.__terminate.set()
+            self.__stream_read.set()
+            self.__terminate.set()
 
-        if self.__thread is not None:
-            # Flush the remainder of the queue to unblock the producer
-            self.__drain_queue()
-            self.__thread.join(self.__thread_timeout or 1.0)
-            if self.__thread.is_alive():
-                # Producer is stuck reading a stalled pipe. Closing that pipe blocks
-                # while it's being read (as FFdecoder.terminate() does), so kill FFmpeg
-                # first, making the read return EOF.
-                # ponytail: reaches into FFdecoder's private process; drop once
-                # FFdecoder.terminate() stops FFmpeg before closing its pipes.
-                process = getattr(self.stream, "_FFdecoder__process", None)
-                process is not None and process.kill()
+            if self.__thread is not None:
+                # Flush the remainder of the queue to unblock the producer
                 self.__drain_queue()
-                self.__thread.join()
-            self.__thread = None
+                self.__thread.join(self.__thread_timeout or 1.0)
+                if self.__thread.is_alive():
+                    # Producer is stuck reading a stalled pipe, stopping FFmpeg makes
+                    # that read return EOF
+                    self.stream.terminate()
+                    self.__drain_queue()
+                    self.__thread.join()
+                self.__thread = None
 
-        # Forcibly teardown FFdecoder process safely
-        if self.stream is not None:
-            self.stream.terminate()
-            # retain exit status before dropping FFdecoder
-            self.returncode = getattr(self.stream, "returncode", None)
-            self.stderr_tail = getattr(self.stream, "stderr_tail", [])
-            self.stream = None
+            # Forcibly teardown FFdecoder process safely
+            if self.stream is not None:
+                self.stream.terminate()
+                # retain exit status before dropping FFdecoder
+                self.returncode = getattr(self.stream, "returncode", None)
+                self.stderr_tail = getattr(self.stream, "stderr_tail", [])
+                self.stream = None

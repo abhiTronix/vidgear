@@ -26,6 +26,7 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -46,6 +47,7 @@ from tests.backend.utils.helpers import (
 from vidgear.gears.asyncio.helper import generate_webdata, validate_webdata
 from vidgear.gears.helper import (
     Backend,
+    _stop_process,
     capPropId,
     check_gstreamer_support,
     check_output,
@@ -322,6 +324,39 @@ def test_check_output_timeout():
         timeout=1,
     )
     assert time.time() - start < 5
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Console windows are Windows-only")
+def test_check_output_no_window(monkeypatch):
+    """
+    Testing `check_output` never opens a console window
+    """
+    flags = []
+
+    class Popen(subprocess.Popen):
+        def __init__(self, *args, **kwargs):
+            flags.append(kwargs.get("creationflags", 0))
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "Popen", Popen)
+    assert check_output([sys.executable, "-c", "print('ok')"]).strip() == b"ok"
+    assert flags == [subprocess.CREATE_NO_WINDOW]
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Launcher shims are Windows-only")
+def test_stop_process_tree():
+    """
+    Testing `_stop_process` also stops the real process behind a launcher shim (e.g. Chocolatey's FFmpeg)
+    """
+    real = "import time; print('running', flush=True); time.sleep(30)"
+    shim = "import subprocess, sys; subprocess.run([sys.executable, '-c', {!r}])".format(real)
+    with subprocess.Popen([sys.executable, "-c", shim], stdout=subprocess.PIPE) as process:
+        assert process.stdout.readline().strip() == b"running"
+        start = time.time()
+        _stop_process(process)
+        # pipe reaches EOF only once the real process, which inherited it, is gone
+        assert process.stdout.read() == b""
+        assert time.time() - start < 10
 
 
 def test_run_ffmpeg():
