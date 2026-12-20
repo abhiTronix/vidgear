@@ -26,6 +26,7 @@ import subprocess
 import threading
 import time
 import warnings
+from pathlib import Path
 
 import cv2
 import m3u8
@@ -763,7 +764,9 @@ def test_ss_ffprefixes(clips, monkeypatch, tmp_path):
         **{"-video_source": clips["pcm"], "-ffprefixes": ["-ss", 1]},
     ) as streamer:
         streamer.transcode_source()
-    assert 0.9 < sum(x.duration for x in m3u8.load(assets_file_path).segments) < 1.2
+    assert (
+        0.9 < sum(x.duration for x in m3u8.loads(Path(assets_file_path).read_text()).segments) < 1.2
+    )
 
     # sources that can't be opened with the given options are rejected upfront
     with pytest.raises(ValueError, match="no readable video stream"):
