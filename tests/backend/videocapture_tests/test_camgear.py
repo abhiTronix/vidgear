@@ -133,7 +133,9 @@ def test_stream_mode_valid(url, quality, parameters):
         raise
     except RuntimeError as e:
         # YouTube intermittently refuses to open the extracted stream
-        pytest.xfail(str(e))
+        if "Source is invalid" in str(e):
+            pytest.xfail(str(e))
+        raise
     frame = stream.read()
     stream.stop()
     assert frame is not None and frame.ndim == 3
