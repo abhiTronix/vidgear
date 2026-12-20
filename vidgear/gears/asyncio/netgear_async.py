@@ -323,6 +323,8 @@ class NetGear_Async:
 
         # define messaging asynchronous Context
         self.__msg_context = zmq.asyncio.Context()
+        self.__close_lock = asyncio.Lock()  # one `aclose()` at a time
+        self.__context_term = None  # pending ZMQ context release
 
         # handle secure mode => `0`: Grasslands (off), `1`: StoneHouse, `2`: IronHouse
         secure_mode = options.pop("secure_mode", 0)
@@ -658,6 +660,17 @@ class NetGear_Async:
         Parameters:
             disable_confirmation (bool): don't wait for the Client's termination confirmation in bidirectional patterns.
         """
+        # our own generator can't wait for the `aclose()` that is already waiting for it
+        if self.__close_lock.locked() and asyncio.current_task() is self.task:
+            return
+        # overlapping calls wait here, then find everything already released
+        async with self.__close_lock:
+            await self.__aclose(disable_confirmation)
+
+    async def __aclose(self, disable_confirmation: bool) -> None:
+        """
+        Internal method that performs the actual termination for `aclose()`.
+        """
         self.__logging and logger.debug(
             "Terminating various {} Processes. Please wait.".format(
                 "Receive Mode" if self.__receive_mode else "Send Mode"
@@ -718,10 +731,12 @@ class NetGear_Async:
             # release ZMQ context, waiting (off the loop) for lingering messages
             # shielded, and not a task _(`asyncio.run()` cancels those on exit)_, so it's never dropped
             # while queued behind a busy executor
-            if not self.__msg_context.closed:
-                await asyncio.shield(
-                    asyncio.get_running_loop().run_in_executor(None, self.__msg_context.term)
-                )
+            # only once, since overlapping `term()` calls on a context can hang forever
+            loop = asyncio.get_running_loop()
+            if self.__context_term is None:
+                self.__context_term = loop.run_in_executor(None, self.__msg_context.term)
+            if self.__context_term.get_loop() is loop:
+                await asyncio.shield(self.__context_term)
         self.__logging and logger.info(
             "{} successfully terminated!".format(
                 "Receive Mode" if self.__receive_mode else "Send Mode"
