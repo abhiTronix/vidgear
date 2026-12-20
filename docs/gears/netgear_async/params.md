@@ -185,7 +185,7 @@ NetGear_Async(receive_mode=True) # activates Recieve Mode
 
 In NetGear_Async, the Receiver-end keeps tracks if frames are received from Server-end within this specified timeout value _(in seconds)_, Otherwise `TimeoutError` will be raised from `recv_generator()`, which helps to close the Receiver-end safely if the Server has lost connection prematurely. This parameter controls that  timeout value _(i.e. the maximum waiting time (in seconds))_ after which Client exit itself with a `TimeoutError` to save resources. 
 
-This timeout also bounds the Server's waits for the Client's replies in synchronous patterns _(`zmq.PAIR` & `zmq.REQ/zmq.REP`, raising `TimeoutError` from the Server's `task`)_, its wait for a full queue in `zmq.PUSH/zmq.PULL` pattern _(see [`send_hwm`](#options), also raising `TimeoutError`)_, and the termination handshake in `close()`/`aclose()`. It cannot be disabled. Its value must be greater than `0`, otherwise it will be discarded with a warning and default value will be used.
+This timeout also bounds the Server's waits for the Client's replies in synchronous patterns _(`zmq.PAIR` & `zmq.REQ/zmq.REP`, raising `TimeoutError` from the Server's `task`)_, its wait for a full queue in `zmq.PUSH/zmq.PULL` pattern _(see [`send_hwm`](#options), also raising `TimeoutError`)_, and each step of the termination handshake in `close()`/`aclose()`. It cannot be disabled. Its value must be greater than `0`, otherwise it will be discarded with a warning and default value will be used.
 
 **Data-Type:** Float/Integer
 
