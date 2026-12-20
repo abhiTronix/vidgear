@@ -972,3 +972,59 @@ async def test_netgear_async_ffgear_backend():
     ).launch()
     received = await run(server, client)
     assert received and received[0].shape == video_frames(1)[0].shape
+
+
+@pytest.mark.parametrize("pattern", [0, 1, 2, 3])
+@pytest.mark.asyncio
+async def test_netgear_async_aclose_overlapping(pattern):
+    """
+    Overlapping `aclose()` calls all return normally, and only after everything is released
+    """
+
+    async def frames():
+        while True:
+            yield np.zeros((16, 16, 3), np.uint8)
+            await asyncio.sleep(0.01)
+
+    async def receive():
+        async for _ in client.recv_generator():
+            pass
+
+    port = get_free_port()
+    client = NetGear_Async(receive_mode=True, pattern=pattern, port=port, timeout=3.0).launch()
+    receiver = asyncio.create_task(receive())
+    async with NetGear_Async(pattern=pattern, port=port, timeout=3.0) as server:
+        server.config["generator"] = frames()
+        server.launch()
+        await asyncio.sleep(0.5)
+        scheduled = server.close()
+    assert zmq_released(server)
+    await asyncio.wait_for(scheduled, timeout=5)
+    await asyncio.wait_for(receiver, timeout=10)
+    await asyncio.wait_for(asyncio.gather(*(client.aclose() for _ in range(3))), timeout=10)
+    assert zmq_released(client)
+
+
+@pytest.mark.asyncio
+async def test_netgear_async_aclose_overlapping_generator():
+    """
+    A generator closing its own server doesn't delay an `aclose()` that is already waiting for it
+    """
+
+    async def frames():
+        try:
+            while True:
+                yield np.zeros((16, 16, 3), np.uint8)
+                await asyncio.sleep(0.01)
+        finally:
+            await server.aclose()
+
+    server = NetGear_Async(pattern=3, port=get_free_port(), timeout=3.0)
+    server.config["generator"] = frames()
+    server.launch()
+    await asyncio.sleep(0.2)
+    start = time.monotonic()
+    await server.aclose(disable_confirmation=True)
+    assert server.task.done()
+    assert zmq_released(server)
+    assert time.monotonic() - start < 5  # not `timeout` twice
