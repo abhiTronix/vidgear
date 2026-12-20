@@ -751,6 +751,52 @@ def test_ss_command(monkeypatch, tmp_path):
     assert "split_by_time" not in cmd[cmd.index("-hls_flags") + 1]
 
 
+def test_ss_ffprefixes(clips, monkeypatch, tmp_path):
+    """
+    Testing `-ffprefixes` are placed before the input, in source validation as well as transcoding
+    """
+    # really applied by FFmpeg: only the last second of the 2s clip is transcoded
+    assets_file_path = output_path(tmp_path, "hls")
+    with StreamGear(
+        output=assets_file_path,
+        format="hls",
+        **{"-video_source": clips["pcm"], "-ffprefixes": ["-ss", 1]},
+    ) as streamer:
+        streamer.transcode_source()
+    assert 0.9 < sum(x.duration for x in m3u8.load(assets_file_path).segments) < 1.2
+
+    # sources that can't be opened with the given options are rejected upfront
+    with pytest.raises(ValueError, match="no readable video stream"):
+        StreamGear(
+            output=output_path(tmp_path, "dash"),
+            **{"-video_source": clips["pcm"], "-ffprefixes": ["-protocol_whitelist", "https"]},
+        )
+
+    # rotated sources keep coded orientation with `-noautorotate`
+    commands = capture_commands(monkeypatch)
+    params = {"-video_source": clips["rotated"], "-ffprefixes": ["-noautorotate"]}
+    StreamGear(output=output_path(tmp_path, "dash"), **params).transcode_source()
+    cmd = commands[-1]
+    assert cmd[cmd.index("-i") - 1] == "-noautorotate" and cmd.count("-noautorotate") == 1
+    assert cmd[cmd.index("-s:v:0") + 1] == "320x240"
+
+
+def test_ffprefixes_invalid(monkeypatch, tmp_path):
+    """
+    Testing non-list `-ffprefixes` raises, and it's discarded with a warning in Real-time Frames Mode
+    """
+    with pytest.raises(ValueError, match="-ffprefixes"):
+        StreamGear(output=output_path(tmp_path, "dash"), **{"-ffprefixes": "-re"})
+    messages = []
+    monkeypatch.setattr(
+        streamgear_module.logger, "warning", lambda msg, *a, **k: messages.append(msg)
+    )
+    with StreamGear(output=output_path(tmp_path, "dash"), **{"-ffprefixes": ["-re"]}) as streamer:
+        for _ in range(5):
+            streamer.stream(np.zeros((240, 320, 3), np.uint8))
+    assert streamer.returncode == 0 and any("-ffprefixes" in m for m in messages)
+
+
 def test_ss_rerun(tmp_path):
     """
     Testing `transcode_source()` builds the same command when run again
