@@ -25,7 +25,7 @@ document$.subscribe(function () {
     plugins: [DashShakaPlayback, LevelSelector],
     shakaConfiguration: {
       streaming: {
-        rebufferingGoal: 30
+        rebufferingGoal: 5
       }
     },
     shakaOnBeforeLoad: function (shaka_player) {
@@ -34,9 +34,10 @@ document$.subscribe(function () {
     levelSelectorConfig: {
       title: 'Quality',
       labels: {
-        2: 'High', // 500kbps
-        1: 'Med', // 240kbps
-        0: 'Low', // 120kbps
+        // shaka numbers levels in manifest order (highest quality first)
+        0: 'High', // 1920x800
+        1: 'Med', // 1280x534
+        2: 'Low', // 640x268
       },
       labelCallback: function (playbackLevel, customLabel) {
         return customLabel; // High 720p
@@ -91,7 +92,7 @@ document$.subscribe(function () {
     plugins: [DashShakaPlayback],
     shakaConfiguration: {
       streaming: {
-        rebufferingGoal: 30
+        rebufferingGoal: 5
       }
     },
     shakaOnBeforeLoad: function (shaka_player) {
