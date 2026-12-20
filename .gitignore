@@ -190,3 +190,6 @@ cython_debug/
 .agents
 .claude
 .claude-docs
+
+# Graphify knowledge graph
+graphify-out/
