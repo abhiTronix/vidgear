@@ -204,44 +204,187 @@ async def test_netgear_async_pubsub_termination():
         await client.aclose()
 
 
+def zmq_released(gear):
+    sock = gear._NetGear_Async__msg_socket
+    return (sock is None or sock.closed) and gear._NetGear_Async__msg_context.closed
+
+
+@pytest.mark.parametrize("stage", ["task", "pub_wait", "signal", "confirmation"])
 @pytest.mark.asyncio
-async def test_netgear_async_aclose_cancelled():
+async def test_netgear_async_aclose_cancelled(stage):
     """
-    Cancelling `aclose()` still releases the ZMQ socket and context
+    Cancelling `aclose()` at any step raises `CancelledError`, and still releases the ZMQ socket and context
     """
-    server = NetGear_Async(port=get_free_port(), pattern=2, timeout=1.0)
-    server.config["generator"] = frame_generator([small_frame()])
+    stopping = asyncio.Event()
+
+    async def frames():
+        try:
+            if stage == "task":
+                await asyncio.sleep(30)
+            yield small_frame()
+        finally:
+            if stage == "task":
+                stopping.set()
+                await asyncio.sleep(0.5)  # `aclose()` waits for this
+
+    port = get_free_port()
+    pattern = 0 if stage in ("signal", "confirmation") else 2
+    server = NetGear_Async(port=port, pattern=pattern, timeout=5.0)
+    server.config["generator"] = frames()
+    peer = None
+    if stage == "confirmation":
+        # takes the signal, but never confirms it
+        context = zmq.asyncio.Context()
+        peer = context.socket(zmq.PAIR)
+        peer.bind("tcp://*:{}".format(port))
     server.launch()
-    await asyncio.wait_for(server.task, 30)
+    await asyncio.sleep(0.2)
+    if stage == "signal":
+        # without a client, PAIR can't send anything
+        server.task.cancel()
+        await asyncio.wait([server.task])
+    elif stage == "confirmation":
+        await asyncio.wait_for(peer.recv_multipart(), 10)
+        await peer.send_multipart(netgear_async_module._pack(data="ok"))
+        await asyncio.wait_for(server.task, 10)
     closing = asyncio.ensure_future(server.aclose())
-    await asyncio.sleep(0.1)  # still in its wait before the termination signal
+    if stage == "task":
+        await asyncio.wait_for(stopping.wait(), 10)
+    elif stage == "confirmation":
+        await asyncio.wait_for(peer.recv_multipart(), 10)
+    else:
+        await asyncio.sleep(0.1)
+    assert not closing.done()
     closing.cancel()
-    with pytest.raises(asyncio.CancelledError):
-        await closing
-    assert server._NetGear_Async__msg_socket.closed
-    assert server._NetGear_Async__msg_context.closed
-
-
-@pytest.mark.asyncio
-async def test_netgear_async_aclose_cancelled_busy_executor():
-    """
-    ZMQ context is released even if `aclose()` is cancelled while that's queued behind a busy executor
-    """
-    executor = ThreadPoolExecutor(max_workers=1)
-    asyncio.get_running_loop().set_default_executor(executor)
-    release = threading.Event()
-    executor.submit(release.wait, 30)
-    server = NetGear_Async(port=get_free_port(), pattern=2, timeout=1.0)
-    closing = asyncio.ensure_future(server.aclose())
     try:
-        await asyncio.sleep(0.1)  # context termination is queued now
+        with pytest.raises(asyncio.CancelledError):
+            await closing
+        assert zmq_released(server)
+        await server.aclose()  # harmless afterwards
+    finally:
+        if peer is not None:
+            peer.close(linger=0)
+            context.term()
+
+
+@pytest.mark.parametrize("loop_exits", [False, True])
+def test_netgear_async_aclose_cancelled_busy_executor(loop_exits):
+    """
+    ZMQ context is released even if `aclose()` is cancelled while that's queued behind a busy executor,
+    also when `asyncio.run()` exits right after
+    """
+    release = threading.Event()
+
+    async def main():
+        executor = ThreadPoolExecutor(max_workers=1)
+        asyncio.get_running_loop().set_default_executor(executor)
+        executor.submit(release.wait, 30)
+        server = NetGear_Async(port=get_free_port(), pattern=2, timeout=1.0)
+        closing = asyncio.ensure_future(server.aclose())
+        await asyncio.sleep(0.1)  # context release is queued now
         closing.cancel()
         with pytest.raises(asyncio.CancelledError):
             await closing
+        assert not zmq_released(server)
+        if loop_exits:
+            threading.Timer(0.5, release.set).start()
+        else:
+            release.set()
+            await asyncio.to_thread(lambda: None)  # runs after the queued release
+            assert zmq_released(server)
+        return server
+
+    try:
+        assert zmq_released(asyncio.run(main()))
     finally:
         release.set()
-    await asyncio.to_thread(lambda: None)  # runs after the queued termination
-    assert server._NetGear_Async__msg_context.closed
+
+
+@pytest.mark.asyncio
+async def test_netgear_async_aclose_in_cancelled_task():
+    """
+    `async with` in a cancelled task still terminates the client, as its `aclose()` isn't cancelled itself
+    """
+    port = get_free_port()
+
+    async def endless():
+        while True:
+            yield small_frame()
+            await asyncio.sleep(0.01)
+
+    async def serve():
+        async with NetGear_Async(port=port, pattern=0, timeout=5.0) as server:
+            server.config["generator"] = endless()
+            server.launch()
+            await asyncio.sleep(30)
+
+    async with NetGear_Async(port=port, pattern=0, receive_mode=True, timeout=10.0) as client:
+        receiving = asyncio.ensure_future(collect(client))
+        serving = asyncio.ensure_future(serve())
+        await asyncio.sleep(1)
+        serving.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await serving
+        assert await receiving  # `TimeoutError` without the termination signal
+
+
+@pytest.mark.asyncio
+async def test_netgear_async_aclose_from_generator():
+    """
+    A frame generator can close its own server, which still terminates the client
+    """
+    port = get_free_port()
+    server = NetGear_Async(port=port, pattern=0, timeout=5.0)
+
+    async def closes_itself():
+        yield small_frame()
+        await server.aclose()
+
+    server.config["generator"] = closes_itself()
+    client = NetGear_Async(port=port, pattern=0, receive_mode=True, timeout=10.0)
+    server.launch()
+    assert len(await run(server, client)) == 1
+    assert zmq_released(server)
+
+
+def test_netgear_async_aclose_other_loop():
+    """
+    `aclose()` on another event loop than the server task's doesn't wait for that task
+    """
+    server = NetGear_Async(port=get_free_port(), pattern=2, timeout=20.0)
+    server.config["generator"] = frame_generator([small_frame()] * 10**6)
+    server.launch()
+    server.loop.run_until_complete(asyncio.sleep(0.2))
+    asyncio.run(asyncio.wait_for(server.aclose(), 10))
+    assert zmq_released(server)
+    server.close()
+
+
+@pytest.mark.asyncio
+async def test_netgear_async_aclose_stuck_task():
+    """
+    `aclose()` waits at most `timeout` for a generator that ignores cancellation
+    """
+    release = asyncio.Event()
+
+    async def stubborn():
+        yield small_frame()
+        while not release.is_set():
+            try:
+                await release.wait()
+            except asyncio.CancelledError:
+                pass
+
+    server = NetGear_Async(port=get_free_port(), pattern=2, timeout=0.5)
+    server.config["generator"] = stubborn()
+    server.launch()
+    await asyncio.sleep(0.2)
+    try:
+        await asyncio.wait_for(server.aclose(), 10)
+        assert zmq_released(server) and not server.task.done()
+    finally:
+        release.set()
+        await asyncio.wait([server.task])
 
 
 @pytest.mark.parametrize("send_hwm, expected", [(None, 4), (2, 2), (0, 4), ("x", 4)])
