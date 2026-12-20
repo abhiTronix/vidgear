@@ -72,6 +72,7 @@ class FFGear:
     - **Complex Filtergraphs** — live simple (`-vf`) and complex (`-filter_complex`) FFmpeg filter pipelines.
     - **Multi-Input Sources** — multiple simultaneous inputs routed via `-map` or `-filter_complex`.
     - **Multi-Output Pipelines** — record, transcode or stream the same decode in parallel via `-extra_outputs`.
+    - **Video Stabilization** — steady shaky video files with FFmpeg's two-pass `vid.stab` filters via `-stabilize`.
     - **Wide Source Support** — USB/Virtual/IP camera feeds, multimedia files, image sequences, screen recordings, and network protocols (HTTP(s), RTP/RTSP, etc.).
 
     Internally, FFGear employs a Producer-Consumer threaded queue (configurable via `QUEUE_SIZE`,

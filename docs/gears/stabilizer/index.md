@@ -44,6 +44,19 @@ The basic idea behind it is to track salient features between consecutive frames
 
 !!! tip "For more detailed information on Stabilizer working, See [this blogpost ➶](https://learnopencv.com/video-stabilization-using-point-feature-matching-in-opencv/)"
 
+!!! tip "FFGear also provides its own stabilizer through FFmpeg"
+
+    FFGear's [`-stabilize`](../ffgear/usage/#using-ffgear-with-video-stabilization) option stabilizes frames while decoding, with FFmpeg's `vid.stab` filters:
+
+    | | Stabilizer Class | FFGear's `-stabilize` |
+    |:--|:--|:--|
+    | **Sources** | Any, including live ones | Files with a known duration |
+    | **Delay** | None _(Kalman)_ or `smoothing_radius` frames _(ASW)_ | Reads the whole source before the first frame |
+    | **Backend** | Any, or standalone with OpenCV | FFGear only |
+    | **Requires** | OpenCV | `deffcode>=0.3.3` and FFmpeg with `libvidstab` |
+
+    Use one of them, not both, or frames are stabilized twice.
+
 ???+ alert "Architecture changes in `v0.3.5`"
 
     Starting with `v0.3.5`, the Stabilizer module follows a flexible, plugin-style design. Different stabilization methods can plug into a shared foundation for easier extensibility and future improvements.

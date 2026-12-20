@@ -107,6 +107,8 @@ VideoGear(stabilize=True) # enable stablization
 
 !!! example "Its complete usage example is given [here ➶](usage/#using-videogear-with-video-stabilizer-backend)."
 
+!!! tip "With the FFGear backend, video files can be stabilized by FFmpeg instead: leave `stabilize` disabled, and pass [`-stabilize`](../ffgear/usage/#using-ffgear-with-video-stabilization) in `options`."
+
 &nbsp; 
 
 ### **`options`**
