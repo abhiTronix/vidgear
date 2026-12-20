@@ -266,6 +266,41 @@ def test_extra_input(tmp_path, output_params):
     assert len(decode_frames(output_path)) == 150
 
 
+@pytest.mark.parametrize(
+    "output_params",
+    [
+        {"-vcodec": "libx265", "-i": return_testvideo_path(fmt="ao")},
+        {"-c:v": "libx265", "-i": return_testvideo_path(fmt="ao")},
+        {"-codec:v": "libx265", "-i": return_testvideo_path(fmt="ao")},
+        # output-only keys move, input options (`-f`) stay with their input
+        {
+            "-vcodec": "libx265",
+            "-crf": 45,
+            "-b:a": "64k",
+            "-map": "0:v",
+            "-f": "aac",
+            "-i": return_testvideo_path(fmt="ao"),
+            "-clones": ["-map", "1:a"],
+        },
+        {"-vcodec": "libx265", "-crf": 45, "-clones": ["-f", "lavfi", "-i", "anullsrc"]},
+    ],
+)
+def test_output_params_order(tmp_path, output_params):
+    """
+    Testing output parameters placed above an extra `-i` still apply to the output
+    """
+    output_path = str(tmp_path / "Output_po.mp4")
+    with WriteGear(
+        output=output_path, custom_ffmpeg=return_static_ffmpeg(), **output_params
+    ) as writer:
+        for _ in range(25):
+            writer.write(np.zeros((240, 320, 3), np.uint8))
+    assert writer.returncode == 0
+    meta = probe_video(output_path)
+    assert meta["source_video_decoder"] == "hevc"
+    assert meta["source_has_audio"]
+
+
 @pytest.mark.parametrize("dtype", [np.float32, np.int16])
 def test_invalid_dtype(tmp_path, dtype):
     """
