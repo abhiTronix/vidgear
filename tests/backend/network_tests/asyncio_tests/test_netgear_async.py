@@ -374,6 +374,7 @@ async def test_netgear_async_aclose_stuck_task():
                 await release.wait()
             except asyncio.CancelledError:
                 pass
+        yield small_frame()  # dropped, the socket is closed by now
 
     server = NetGear_Async(port=get_free_port(), pattern=2, timeout=0.5)
     server.config["generator"] = stubborn()
@@ -385,6 +386,73 @@ async def test_netgear_async_aclose_stuck_task():
     finally:
         release.set()
         await asyncio.wait([server.task])
+    assert server.task.exception() is None
+
+
+@pytest.mark.parametrize("terminate", [False, True])
+@pytest.mark.asyncio
+async def test_netgear_async_client_server_gone(terminate):
+    """
+    Client's reply is bounded by `timeout`, if the server disappears before it
+    """
+    port = get_free_port()
+    client = NetGear_Async(port=port, pattern=0, receive_mode=True, timeout=3.0)
+    receiving = asyncio.ensure_future(collect(client))
+    await asyncio.sleep(0.1)
+    context = zmq.Context()
+    peer = context.socket(zmq.PAIR)
+    peer.connect("tcp://127.0.0.1:{}".format(port))
+    peer.send_multipart(
+        netgear_async_module._pack(terminate=True)
+        if terminate
+        else netgear_async_module._pack(small_frame())
+    )
+    # block the event loop, so the client only sees the message once its sender is gone
+    time.sleep(0.5)
+    peer.close(linger=0)
+    context.term()
+    time.sleep(0.5)
+    try:
+        done, _ = await asyncio.wait([receiving], timeout=10)
+        assert done, "Client hangs!"
+        if terminate:
+            assert receiving.result() == []
+        else:
+            assert isinstance(receiving.exception(), TimeoutError)
+    finally:
+        receiving.cancel()
+        await client.aclose()
+
+
+@pytest.mark.parametrize("confirmation", ["valid", "invalid"])
+@pytest.mark.asyncio
+async def test_netgear_async_aclose_pending_reply(confirmation):
+    """
+    `aclose()` doesn't take a late reply to a frame for the termination confirmation, and survives invalid messages
+    """
+    port = get_free_port()
+    context = zmq.asyncio.Context()
+    peer = context.socket(zmq.PAIR)
+    peer.bind("tcp://*:{}".format(port))
+    server = NetGear_Async(port=port, pattern=0, timeout=10.0)
+    server.config["generator"] = frame_generator([small_frame()])
+    server.launch()
+    try:
+        await asyncio.wait_for(peer.recv_multipart(), 10)
+        closing = asyncio.ensure_future(server.aclose())  # frame's reply is still pending
+        await asyncio.wait_for(peer.recv_multipart(), 10)
+        await peer.send_multipart(netgear_async_module._pack(data="late reply"))
+        await asyncio.sleep(0.3)
+        assert not closing.done()
+        await peer.send_multipart(
+            netgear_async_module._pack(terminate=True) if confirmation == "valid" else [b"junk"]
+        )
+        await asyncio.wait_for(closing, 5)
+        assert zmq_released(server)
+    finally:
+        await server.aclose()
+        peer.close(linger=0)
+        context.term()
 
 
 @pytest.mark.parametrize("send_hwm, expected", [(None, 4), (2, 2), (0, 4), ("x", 4)])

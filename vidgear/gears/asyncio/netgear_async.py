@@ -20,6 +20,7 @@ limitations under the License.
 
 # import the necessary packages
 import asyncio
+import contextlib
 import inspect
 import logging as log
 import os
@@ -481,6 +482,13 @@ class NetGear_Async:
                     # pyzmq raises on a spurious wakeup (seen right after a CURVE handshake)
                     continue
 
+    async def __reply(self, message: list) -> None:
+        """
+        Sends the Client's reply within the timeout, as `zmq.PAIR` blocks once the Server is gone.
+        """
+        async with asyncio.timeout(self.__timeout):
+            await self.__msg_socket.send_multipart(message, copy=False)
+
     async def __server_handler(self):
         """
         Handles various Server-end processes/tasks.
@@ -503,6 +511,9 @@ class NetGear_Async:
 
         # loop over our Asynchronous frame generator
         async for dataframe in self.config["generator"]:
+            # drop frames of a generator that outlived `aclose()`
+            if self.__terminate:
+                break
             if self.__bi_mode:
                 if not (isinstance(dataframe, tuple) and len(dataframe) == 2):
                     raise ValueError(
@@ -562,7 +573,9 @@ class NetGear_Async:
             if header.terminate:
                 # send confirmation message to server if bidirectional patterns
                 if self.__msg_pattern < 2:
-                    await self.__msg_socket.send_multipart(_pack(terminate=True))
+                    # Server may be gone already
+                    with contextlib.suppress(TimeoutError):
+                        await self.__reply(_pack(terminate=True))
                 self.__logging and logger.info("Termination signal received from server!")
                 self.__terminate = True
                 break
@@ -578,7 +591,7 @@ class NetGear_Async:
                         if isinstance(return_data, np.ndarray)
                         else _pack(data=return_data)
                     )
-                    await self.__msg_socket.send_multipart(reply, copy=False)
+                    await self.__reply(reply)
                 elif self.__bi_mode or header.bi_mode:
                     # raise error if bidirectional mode is disabled at server or client but not both
                     raise RuntimeError(
@@ -588,7 +601,7 @@ class NetGear_Async:
                     )
                 else:
                     # otherwise just send confirmation message to server
-                    await self.__msg_socket.send_multipart(
+                    await self.__reply(
                         _pack(data="Data received on client: {} !".format(self.__id))
                     )
             # yield received tuple(data-frame) if bidirectional mode or else just frame
@@ -639,7 +652,8 @@ class NetGear_Async:
         Terminates all NetGear_Async Asynchronous processes gracefully.
 
         `timeout` bounds each step _(stopping the Server's `task`, sending the termination signal, waiting for its
-        confirmation, and flushing queued messages)_, not the total time. Server also waits 0.5 seconds first with `zmq.PUB/zmq.SUB` pattern.
+        confirmation, and flushing queued messages)_, not the total time. Server also waits 0.5 seconds first with
+        `zmq.PUB/zmq.SUB` pattern.
 
         Parameters:
             disable_confirmation (bool): don't wait for the Client's termination confirmation in bidirectional patterns.
@@ -681,9 +695,13 @@ class NetGear_Async:
                 delivered = True
                 # check for confirmation in bidirectional patterns
                 if self.__msg_pattern < 2 and not disable_confirmation:
-                    await asyncio.wait_for(sock.recv_multipart(), timeout=self.__timeout)
+                    async with asyncio.timeout(self.__timeout):
+                        # skip the reply to a frame that was still pending
+                        while not _unpack(await sock.recv_multipart(copy=False))[0].terminate:
+                            pass
                     self.__logging and logger.debug("Client confirmed termination.")
-        except (TimeoutError, zmq.ZMQError) as e:
+        # `ValueError` for an invalid message instead of the confirmation
+        except (TimeoutError, ValueError, zmq.ZMQError) as e:
             self.__logging and logger.debug(
                 "Termination not confirmed by Client: {}".format(type(e).__name__)
             )
