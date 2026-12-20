@@ -21,8 +21,9 @@
 {% block announce %}
 <!-- Add announcement here, including arbitrary HTML -->
 {% set announcement_link = config.site_url ~ '/changelog/#v041-2026-12-20' %}
+{% set stabilizer_link = config.site_url ~ '/gears/ffgear/usage/#using-ffgear-with-video-stabilization' %}
 <b><a href="{{ announcement_link }}" style="color: yellow; text-decoration: none;">VidGear v0.4.1</a> is out —
-  video stabilization in FFGear, FFmpeg input options in StreamGear, steadier shutdown and lower memory use in NetGear_Async, and <span class="twemoji"> {% include ".icons/fontawesome/brands/windows.svg" %} </span> no FFmpeg processes left running on Windows. <a href="{{ announcement_link }}" style="color: yellow; text-decoration: underline;"><span class="twemoji"> {% include ".icons/fontawesome/solid/fire-flame-curved.svg" %} </span></a></b>
+  <a href="{{ stabilizer_link }}" style="color: yellow; text-decoration: underline;">video stabilization in FFGear</a>, FFmpeg input options in StreamGear, steadier shutdown and lower memory use in NetGear_Async, and <span class="twemoji"> {% include ".icons/fontawesome/brands/windows.svg" %} </span> no FFmpeg processes left running on Windows. <a href="{{ announcement_link }}" style="color: yellow; text-decoration: underline;"><span class="twemoji"> {% include ".icons/fontawesome/solid/fire-flame-curved.svg" %} </span></a></b>
 {% endblock %}
 
 {% block outdated %}
