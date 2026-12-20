@@ -268,6 +268,7 @@ StreamGear API provides some exclusive internal parameters to easily generate St
     | Limit the protocols FFmpeg may open | `["-protocol_whitelist", "https,tls,tcp"]` |
     | Decode on GPU | `["-hwaccel", "cuda"]` |
     | Keep rotated sources in coded orientation | `["-noautorotate"]` |
+    | Ignore the source's audio | `["-an"]` |
 
     !!! warning "It accepts options only, not extra inputs _(`-i`)_. StreamGear throws `ValueError` if its value is not a list, and ignores it with a warning in [Real-time Frames Mode](rtfm/#overview)."
 

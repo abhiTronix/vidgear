@@ -588,7 +588,11 @@ class StreamGear:
                 "-af" in self.__params or output_parameters.update({"-af": "apad"})
                 output_parameters["-shortest"] = None
         # validate input video's audio source if available
-        elif self.__video_source and self.__source_audio_codec:
+        elif (
+            self.__video_source
+            and self.__source_audio_codec
+            and "-an" not in self.__video_input  # audio disabled through `-ffprefixes`
+        ):
             bitrate = validate_audio(self.__ffmpeg, source=self.__video_input)
             if bitrate:
                 self.__logging and logger.info(

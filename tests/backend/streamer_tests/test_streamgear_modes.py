@@ -783,6 +783,11 @@ def test_ss_ffprefixes(clips, monkeypatch, tmp_path):
     assert cmd[cmd.index("-i") - 1] == "-noautorotate" and cmd.count("-noautorotate") == 1
     assert cmd[cmd.index("-s:v:0") + 1] == "320x240"
 
+    # source audio isn't mapped with `-an`, else FFmpeg fails
+    params = {"-video_source": clips["pcm"], "-ffprefixes": ["-an"]}
+    StreamGear(output=output_path(tmp_path, "dash"), **params).transcode_source()
+    assert "-acodec" not in commands[-1] and "0:a:0" not in commands[-1]
+
 
 def test_ffprefixes_invalid(monkeypatch, tmp_path):
     """
