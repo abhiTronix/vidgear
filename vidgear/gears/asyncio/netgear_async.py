@@ -20,7 +20,6 @@ limitations under the License.
 
 # import the necessary packages
 import asyncio
-import contextlib
 import inspect
 import logging as log
 import os
@@ -639,8 +638,8 @@ class NetGear_Async:
         """
         Terminates all NetGear_Async Asynchronous processes gracefully.
 
-        `timeout` bounds each step _(sending the termination signal, waiting for its confirmation, and flushing
-        queued messages)_, not the total time. Server also waits 0.5 seconds first with `zmq.PUB/zmq.SUB` pattern.
+        `timeout` bounds each step _(stopping the Server's `task`, sending the termination signal, waiting for its
+        confirmation, and flushing queued messages)_, not the total time. Server also waits 0.5 seconds first with `zmq.PUB/zmq.SUB` pattern.
 
         Parameters:
             disable_confirmation (bool): don't wait for the Client's termination confirmation in bidirectional patterns.
@@ -652,18 +651,25 @@ class NetGear_Async:
         )
         # indicate that process should be terminated
         self.__terminate = True
-        if not self.__receive_mode:
-            # stop the server task if still running
-            if self.task is not None and not self.task.done():
-                self.task.cancel()
-                with contextlib.suppress(BaseException):
-                    await self.task
-            # terminate stream
-            self.__stream is not None and self.__stream.stop()
-
-        sock = self.__msg_socket
         delivered = False  # whether frames/terminate flag may still be queued
         try:
+            if not self.__receive_mode:
+                try:
+                    # stop the server task if still running, unless its own generator is closing us
+                    if (
+                        self.task is not None
+                        and not self.task.done()
+                        and self.task is not asyncio.current_task()
+                    ):
+                        self.task.cancel()
+                        # unlike awaiting the task, raises only if `aclose()` itself is cancelled
+                        # (a task of another event loop can't be waited for)
+                        if self.task.get_loop() is asyncio.get_running_loop():
+                            await asyncio.wait([self.task], timeout=self.__timeout)
+                finally:
+                    # terminate stream
+                    self.__stream is not None and self.__stream.stop()
+            sock = self.__msg_socket
             if not self.__receive_mode and sock is not None and not sock.closed:
                 # PUB silently drops the flag while a frame is still queued (HWM 1)
                 if self.__msg_pattern == 2:
@@ -683,6 +689,7 @@ class NetGear_Async:
             )
         finally:
             # release everything, even if cancelled above
+            sock = self.__msg_socket
             if sock is not None and not sock.closed:
                 # give queued messages a bounded time to flush
                 sock.close(linger=int(self.__timeout * 1000) if delivered else 0)
@@ -691,9 +698,12 @@ class NetGear_Async:
                 self.__queue.get_nowait()
             self.__z_auth is not None and self.__z_auth.stop()
             # release ZMQ context, waiting (off the loop) for lingering messages
-            # shielded, else cancelling drops it while queued behind a busy executor
+            # shielded, and not a task _(`asyncio.run()` cancels those on exit)_, so it's never dropped
+            # while queued behind a busy executor
             if not self.__msg_context.closed:
-                await asyncio.shield(asyncio.to_thread(self.__msg_context.term))
+                await asyncio.shield(
+                    asyncio.get_running_loop().run_in_executor(None, self.__msg_context.term)
+                )
         self.__logging and logger.info(
             "{} successfully terminated!".format(
                 "Receive Mode" if self.__receive_mode else "Send Mode"
