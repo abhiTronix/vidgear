@@ -70,6 +70,46 @@ _CHROMA_DIVS = {
     "p2": (2, 1),
 }
 
+# FFmpeg parameters (w/o stream specifier) WriteGear applies to the output, wherever they sit around `-i`.
+# NOTE: ones also valid for inputs (`-f`, `-ac`, `-ar`, `-r`, `-s`, `-t`, `-ss`, `-acodec`, etc.) keep their position
+_OUTPUT_ONLY_KEYS = frozenset(
+    [
+        "-vcodec",
+        "-pix_fmt",
+        "-crf",
+        "-preset",
+        "-tune",
+        "-profile",
+        "-level",
+        "-b",
+        "-minrate",
+        "-maxrate",
+        "-bufsize",
+        "-qp",
+        "-q",
+        "-qscale",
+        "-g",
+        "-bf",
+        "-keyint_min",
+        "-sc_threshold",
+        "-force_key_frames",
+        "-x264-params",
+        "-x264opts",
+        "-x265-params",
+        "-map",
+        "-vf",
+        "-af",
+        "-filter",
+        "-aspect",
+        "-fps_mode",
+        "-frames",
+        "-vframes",
+        "-shortest",
+        "-movflags",
+        "-metadata",
+    ]
+)
+
 
 class WriteGear:
     """
@@ -581,9 +621,10 @@ class WriteGear:
             "unknown",
         )
         # extract any user-defined encoder
-        if "-c:v" in output_params:
-            # assign it to the pipeline
-            output_params["-vcodec"] = output_params.pop("-c:v", default_vcodec)
+        for alias in ("-codec:v", "-c:v"):
+            if alias in output_params:
+                # assign it to the pipeline
+                output_params["-vcodec"] = output_params.pop(alias)
         if "-vcodec" not in output_params:
             # auto-assign default video-encoder (if not assigned by user).
             output_params["-vcodec"] = default_vcodec
@@ -629,6 +670,23 @@ class WriteGear:
                     output_params["-vf"] = "pad=ceil(iw/2)*2:ceil(ih/2)*2"
         if self.__output_dimensions:
             output_params.setdefault("-s", "{}x{}".format(width, height))
+
+        # FFmpeg applies anything above an extra `-i` to that input, so move output-only keys below it
+        keys = list(output_params)
+        last_input = max(
+            (
+                i
+                for i, (k, v) in enumerate(output_params.items())
+                if k == "-i" or (k == "-clones" and isinstance(v, list) and "-i" in v)
+            ),
+            default=0,
+        )
+        for key in keys[:last_input]:
+            if key.split(":")[0] in _OUTPUT_ONLY_KEYS:
+                self.__logging and logger.debug(
+                    "Moving output parameter `{}` after the extra input.".format(key)
+                )
+                output_params[key] = output_params.pop(key)
 
         # convert output parameters to argument list
         output_parameters = dict2Args(output_params)
