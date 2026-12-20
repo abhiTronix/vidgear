@@ -578,13 +578,15 @@ def is_valid_url(path: str, url: str | None = None, logging: bool = False) -> bo
         return False
 
 
-def validate_video(path: str, video_path: str | None = None, logging: bool = False) -> dict | None:
+def validate_video(
+    path: str, video_path: str | list | None = None, logging: bool = False
+) -> dict | None:
     """
     Validates video by retrieving resolution/size and framerate from file.
 
     Parameters:
         path (string): absolute path of FFmpeg binaries
-        video_path (string): absolute path to Video.
+        video_path (string/list): absolute path to Video, or a list of FFmpeg input arguments _(including `-i`)_.
         logging (bool): enables logging for its operations
 
     **Returns:** A dictionary of retrieved Video resolution _(as tuple(width, height))_, framerate _(as string)_,
@@ -595,8 +597,9 @@ def validate_video(path: str, video_path: str | None = None, logging: bool = Fal
         logger.warning("Video path is empty!")
         return None
     # extract metadata
+    source = video_path if isinstance(video_path, list) else ["-i", str(video_path).strip()]
     metadata = check_output(
-        [path, "-hide_banner", "-i", str(video_path).strip()],
+        [path, "-hide_banner", *source],
         force_retrieve_stderr=True,
     ).decode("utf-8", "replace")
     logging and logger.debug(metadata)

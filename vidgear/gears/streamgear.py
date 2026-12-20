@@ -241,6 +241,14 @@ class StreamGear:
                 "External audio source `{}` detected.".format(self.__audio)
             )
 
+        # handle FFmpeg options placed before the `-video_source` input
+        ffprefixes = self.__params.pop("-ffprefixes", None) or []
+        if not isinstance(ffprefixes, list):
+            raise ValueError(
+                "[StreamGear:ERROR] :: The `-ffprefixes` value must be a list of FFmpeg input options!"
+            )
+        ffprefixes = [str(x) for x in ffprefixes]
+
         # handle Video-Source input
         source = self.__params.pop("-video_source", False)
         self.__video_source = False
@@ -260,8 +268,10 @@ class StreamGear:
                         source
                     )
                 )
+            # FFmpeg input arguments, same for validation and transcoding
+            self.__video_input = [*ffprefixes, "-i", self.__video_source]
             # Validate input
-            meta = validate_video(self.__ffmpeg, video_path=self.__video_source)
+            meta = validate_video(self.__ffmpeg, video_path=self.__video_input)
             if meta is None:
                 raise ValueError(
                     "[StreamGear:ERROR] :: The `-video_source` value `{}` has no readable video stream!".format(
@@ -270,8 +280,8 @@ class StreamGear:
                 )
             width, height = (int(x) for x in meta["resolution"])
             dar = meta["dar"]
-            # FFmpeg auto-rotates, so portrait sources come out with swapped dimensions
-            if abs(meta["rotation"]) % 180 == 90:
+            # FFmpeg auto-rotates (unless disabled), so portrait sources come out with swapped dimensions
+            if abs(meta["rotation"]) % 180 == 90 and "-noautorotate" not in ffprefixes:
                 width, height = height, width
                 dar = dar and dar[::-1]
             self.__aspect_source = (width, height)
@@ -291,6 +301,9 @@ class StreamGear:
         else:
             # log normally
             self.__logging and logger.info("No `-video_source` value provided.")
+            ffprefixes and logger.warning(
+                "The `-ffprefixes` parameter only works in Single-Source Mode. Discarding!"
+            )
 
         # handle user-defined framerate
         self.__inputframerate = max(to_float(self.__params.pop("-input_framerate", 0.0)), 0.0)
@@ -576,7 +589,7 @@ class StreamGear:
                 output_parameters["-shortest"] = None
         # validate input video's audio source if available
         elif self.__video_source and self.__source_audio_codec:
-            bitrate = validate_audio(self.__ffmpeg, source=self.__video_source)
+            bitrate = validate_audio(self.__ffmpeg, source=self.__video_input)
             if bitrate:
                 self.__logging and logger.info(
                     "Input video's audio source will be used for this run."
@@ -1074,7 +1087,7 @@ class StreamGear:
                 # read files at native speed when live-streaming them
                 + (["-re"] if self.__livestreaming and os.path.isfile(self.__video_source) else [])
                 + hide_banner
-                + ["-i", self.__video_source]
+                + self.__video_input
                 + input_commands
                 + output_commands
                 + stream_commands
