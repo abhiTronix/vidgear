@@ -247,6 +247,34 @@ StreamGear API provides some exclusive internal parameters to easily generate St
 
 &ensp;
 
+* **`-ffprefixes`** _(list)_: ***(optional)*** This attribute sets the FFmpeg options placed **before** the [`-video_source`](#a-exclusive-parameters) input _(`-i`)_ in [Single-Source Mode](ssm/#overview), where FFmpeg expects its input options. StreamGear also uses them when validating the source. Its default value is `[]`. It can be used as follows:
+
+    ??? new "New in v0.4.1" 
+        This attribute was added in `v0.4.1`.
+
+    ```python
+    # read RTSP source over TCP
+    stream_params = {
+        "-video_source": "rtsp://example.com/stream",
+        "-ffprefixes": ["-rtsp_transport", "tcp"],  # executes as `ffmpeg -rtsp_transport tcp -i rtsp://example.com/stream <rest of command>`
+    }
+    ```
+
+    Other common uses:
+
+    | Purpose | `-ffprefixes` value |
+    |---|---|
+    | Transcode 10 seconds, starting at 30 seconds | `["-ss", "30", "-t", "10"]` |
+    | Limit the protocols FFmpeg may open | `["-protocol_whitelist", "https,tls,tcp"]` |
+    | Decode on GPU | `["-hwaccel", "cuda"]` |
+    | Keep rotated sources in coded orientation | `["-noautorotate"]` |
+
+    !!! warning "It accepts options only, not extra inputs _(`-i`)_. StreamGear throws `ValueError` if its value is not a list, and ignores it with a warning in [Real-time Frames Mode](rtfm/#overview)."
+
+    !!! note "These options don't apply to the [`-audio`](#a-exclusive-parameters) source, whose input options go in its own list _(e.g. `["-ss", "30", "-i", "foo.aac"]`)_. With `-ss`/`-t`, the progress bar and [`-progress_callback`](#a-exclusive-parameters) still use the full source duration as total, so they end early."
+
+&ensp;
+
 * **`-audio`** _(string/list)_: This attribute takes an external custom audio path _(as a string)_ or an audio device name followed by a suitable demuxer _(as a list)_ as the audio source input for all StreamGear streams. Its value can be one of the following:
 
     !!! failure "Ensure the provided `-audio` audio source is compatible with the input video source. Incompatibility can cause multiple errors or result in no output at all."

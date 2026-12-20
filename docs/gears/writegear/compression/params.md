@@ -133,6 +133,22 @@ This parameter allows us to exploit almost all FFmpeg supported parameters effor
 
         With copied audio _(`-acodec copy`)_, which can't be padded, WriteGear adds neither `-af apad` nor `-shortest`: a finite audio file then simply ends early, but an infinite input never ends, so add `-shortest` yourself and accept that it cuts the video at the audio's end.
 
+    ??? info "Parameter order around an extra input (`-i`)"
+
+        FFmpeg applies the parameters above an extra `-i` to that input, and the ones below it to the output. So define input options _(e.g. `-f`, `-ac`, `-ar`, `-thread_queue_size`, `-ss`, `-itsoffset`)_ **above** `-i`:
+
+        ```python
+        # executes as `ffmpeg <piped frames> -f alsa -ac 1 -i hw:1 -vcodec libx264 -crf 20 <output>`
+        output_params = {"-vcodec": "libx264", "-crf": 20, "-f": "alsa", "-ac": 1, "-i": "hw:1"}
+        ```
+
+        Common output-only parameters _(e.g. `-vcodec`/`-c:v`, `-crf`, `-preset`, `-tune`, `-b:v`, `-maxrate`, `-bufsize`, `-pix_fmt`, `-profile:v`, `-g`, `-vf`, `-map`)_ always apply to the output: WriteGear moves them below the last `-i` itself. Keep any other output parameter below `-i`, including those FFmpeg also accepts for inputs _(e.g. `-acodec`, `-r`, `-t`)_.
+
+        To set the decoder or pixel format of the extra input itself, define that input with [`-clones`](#supported-parameters), which is passed as is: `{"-clones": ["-f", "v4l2", "-vcodec", "mjpeg", "-i", "/dev/video0"]}`.
+
+        ??? new "New in v0.4.1"
+            Output-only parameters above `-i` made FFmpeg fail before `v0.4.1` _(e.g. `Unknown decoder 'libx264'`)_.
+
     ??? tip "Valueless FFmpeg flags"
 
         Set a flag's value to `None` to pass it without a value _(e.g. `{"-shortest": None}` → `-shortest`)_. `-vcodec`/`-c:v` set to `None` is the exception (see below).
@@ -197,10 +213,10 @@ This parameter allows us to exploit almost all FFmpeg supported parameters effor
 
         ```python
         output_params = {
-            "-i": "plug:dsnoopUSB",
-            "-f": "alsa",
+            "-f": "alsa", # input options must be above "-i"
             "-ac": "1",
             "-ar": "48000",
+            "-i": "plug:dsnoopUSB",
             "-clones": ["-vcodec", "mpeg1video", "-f", "mpegts"],
         }
         ```
