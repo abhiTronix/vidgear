@@ -26,6 +26,7 @@ import subprocess
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
+from itertools import pairwise
 
 import cv2
 import numpy as np
@@ -632,6 +633,56 @@ def test_extra_outputs(ffparams, extra_outputs, check_shape):
         pytest.fail(str(e))
     finally:
         stream is not None and stream.stop()
+
+
+# ---------------------------------------------------------------------------
+# Stabilization (deffcode 0.3.3)
+# ---------------------------------------------------------------------------
+
+
+def _shaky():
+    """320x240 lossless clip with 50 frames and a synthetic camera shake."""
+    return _clip(
+        "ffgear_shaky.mkv", "-f", "lavfi", "-i", "testsrc2=s=480x360:r=25:d=2",
+        "-vf", "crop=320:240:80+30*sin(n/2):60+25*cos(n/3)",
+        "-pix_fmt", "yuv420p", "-c:v", "ffv1",
+    )  # fmt: skip
+
+
+def _shake(frames):
+    """Mean camera motion between consecutive BGR frames, in pixels."""
+    gray = [np.float32(cv2.cvtColor(x, cv2.COLOR_BGR2GRAY)) for x in frames]
+    return np.mean([np.hypot(*cv2.phaseCorrelate(a, b)[0]) for a, b in pairwise(gray)])
+
+
+@pytest.mark.parametrize(
+    "frame_format, ffparams",
+    [
+        ("bgr24", {"-stabilize": True}),
+        ("bgr24", {"-stabilize": {"shakiness": 8, "smoothing": 30}}),
+        ("bgr24", {"-stabilize": True, "-extract_metadata": True}),
+        ("yuv420p", {"-stabilize": True, "-enforce_cv_patch": True}),
+    ],
+)
+def test_stabilize(frame_format, ffparams):
+    """`-stabilize` steadies frames without dropping any, also with FFGear's own frame handling."""
+    static = {"custom_ffmpeg": return_static_ffmpeg()}  # system FFmpeg may lack `vid.stab`
+    _, plain = _read_all(_shaky(), **static)
+    stream, frames = _read_all(_shaky(), frame_format=frame_format, **static, **ffparams)
+    if "-extract_metadata" in ffparams:
+        frames, metadata = zip(*frames, strict=True)
+        assert [x["frame_num"] for x in metadata] == list(range(50))
+    assert stream.returncode == 0
+    assert len(frames) == len(plain) == 50 and frames[0].shape == (240, 320, 3)
+    assert _shake(frames) < 0.8 * _shake(plain)
+
+
+def test_stabilize_fallback():
+    """Unsupported `-stabilize` setups still give the original frames."""
+    graph = {"-filter_complex": "[0:v]hflip"}
+    _, plain = _read_all(_shaky(), **graph)
+    _, frames = _read_all(_shaky(), **graph, **{"-stabilize": True})
+    assert len(frames) == 50 and np.array_equal(frames, plain)
 
 
 # ---------------------------------------------------------------------------
