@@ -443,7 +443,7 @@ NetGear_Async can also be created inside an already running event loop _(for e.g
 
     * Inside a running event loop, close NetGear_Async with `#!python await aclose()`, or use it as `#!python async with NetGear_Async(...) as gear:` to close it automatically. Calling `close()` there only schedules `aclose()` and returns its task, which you need to await.
     * Outside a running event loop, `close()` runs `aclose()` to completion, and then closes the event loop owned by NetGear_Async _(as in the examples above)_. Use `close(skip_loop=True)` to keep that loop open, which also skips waiting for the Client's termination confirmation.
-    * Server termination is always bounded by [`timeout`](params/#timeout), even if the Client is already gone.
+    * Server termination never hangs, even if the Client is already gone: [`timeout`](params/#timeout) bounds each of its steps _(sending the termination signal, waiting for its confirmation, and flushing queued messages)_. In `zmq.PUB/zmq.SUB` pattern, the Server also waits 0.5 seconds before that signal, whatever the `timeout`.
 
 ### Server's End
 

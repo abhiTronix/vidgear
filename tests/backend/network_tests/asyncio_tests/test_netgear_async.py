@@ -202,6 +202,24 @@ async def test_netgear_async_pubsub_termination():
         await client.aclose()
 
 
+@pytest.mark.asyncio
+async def test_netgear_async_aclose_cancelled():
+    """
+    Cancelling `aclose()` still releases the ZMQ socket and context
+    """
+    server = NetGear_Async(port=get_free_port(), pattern=2, timeout=1.0)
+    server.config["generator"] = frame_generator([small_frame()])
+    server.launch()
+    await asyncio.wait_for(server.task, 30)
+    closing = asyncio.ensure_future(server.aclose())
+    await asyncio.sleep(0.1)  # still in its wait before the termination signal
+    closing.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await closing
+    assert server._NetGear_Async__msg_socket.closed
+    assert server._NetGear_Async__msg_context.closed
+
+
 @pytest.mark.parametrize("send_hwm, expected", [(None, 4), (2, 2), (0, 4), ("x", 4)])
 @pytest.mark.asyncio
 async def test_netgear_async_push_queue_bounded(send_hwm, expected):

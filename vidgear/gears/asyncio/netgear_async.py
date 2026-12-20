@@ -637,7 +637,10 @@ class NetGear_Async:
 
     async def aclose(self, disable_confirmation: bool = False) -> None:
         """
-        Terminates all NetGear_Async Asynchronous processes gracefully, bounded by `timeout`.
+        Terminates all NetGear_Async Asynchronous processes gracefully.
+
+        `timeout` bounds each step _(sending the termination signal, waiting for its confirmation, and flushing
+        queued messages)_, not the total time. Server also waits 0.5 seconds first with `zmq.PUB/zmq.SUB` pattern.
 
         Parameters:
             disable_confirmation (bool): don't wait for the Client's termination confirmation in bidirectional patterns.
@@ -660,37 +663,36 @@ class NetGear_Async:
 
         sock = self.__msg_socket
         delivered = False  # whether frames/terminate flag may still be queued
-        if sock is not None and not sock.closed:
-            try:
-                if not self.__receive_mode:
-                    # PUB silently drops the flag while a frame is still queued (HWM 1)
-                    if self.__msg_pattern == 2:
-                        await asyncio.sleep(0.5)
-                    # signal `exit` flag for termination!
-                    await asyncio.wait_for(
-                        sock.send_multipart(_pack(terminate=True)), timeout=self.__timeout
-                    )
-                    delivered = True
-                    # check for confirmation in bidirectional patterns
-                    if self.__msg_pattern < 2 and not disable_confirmation:
-                        await asyncio.wait_for(sock.recv_multipart(), timeout=self.__timeout)
-                        self.__logging and logger.debug("Client confirmed termination.")
-            except (TimeoutError, zmq.ZMQError) as e:
-                self.__logging and logger.debug(
-                    "Termination not confirmed by Client: {}".format(type(e).__name__)
+        try:
+            if not self.__receive_mode and sock is not None and not sock.closed:
+                # PUB silently drops the flag while a frame is still queued (HWM 1)
+                if self.__msg_pattern == 2:
+                    await asyncio.sleep(0.5)
+                # signal `exit` flag for termination!
+                await asyncio.wait_for(
+                    sock.send_multipart(_pack(terminate=True)), timeout=self.__timeout
                 )
-            finally:
+                delivered = True
+                # check for confirmation in bidirectional patterns
+                if self.__msg_pattern < 2 and not disable_confirmation:
+                    await asyncio.wait_for(sock.recv_multipart(), timeout=self.__timeout)
+                    self.__logging and logger.debug("Client confirmed termination.")
+        except (TimeoutError, zmq.ZMQError) as e:
+            self.__logging and logger.debug(
+                "Termination not confirmed by Client: {}".format(type(e).__name__)
+            )
+        finally:
+            # release everything, even if cancelled above
+            if sock is not None and not sock.closed:
                 # give queued messages a bounded time to flush
                 sock.close(linger=int(self.__timeout * 1000) if delivered else 0)
-
-        # empty queue in bidirectional mode
-        while self.__queue is not None and not self.__queue.empty():
-            self.__queue.get_nowait()
-
-        self.__z_auth is not None and self.__z_auth.stop()
-        # release ZMQ context, waiting (off the loop) for lingering messages
-        if not self.__msg_context.closed:
-            await asyncio.to_thread(self.__msg_context.term)
+            # empty queue in bidirectional mode
+            while self.__queue is not None and not self.__queue.empty():
+                self.__queue.get_nowait()
+            self.__z_auth is not None and self.__z_auth.stop()
+            # release ZMQ context, waiting (off the loop) for lingering messages
+            if not self.__msg_context.closed:
+                await asyncio.to_thread(self.__msg_context.term)
         self.__logging and logger.info(
             "{} successfully terminated!".format(
                 "Receive Mode" if self.__receive_mode else "Send Mode"
