@@ -869,6 +869,64 @@ stream.stop()
 
 &nbsp;
 
+## Using FFGear with Video Stabilization
+
+> Handheld, drone and action camera footage is often shaky. FFdecoder's [`-stabilize`](params/#b-ffdecoder-parameters) parameter smooths it through FFmpeg's [vid.stab](https://github.com/georgmartius/vid.stab) filters, before frames reach your code.
+
+In this example we will stabilize a shaky video file _(say `foo.mp4`)_:
+
+!!! new "New in v0.4.1"
+    Stabilization requires `deffcode>=0.3.3`, and FFmpeg built with `libvidstab`. See [how to check your FFmpeg ➶](https://abhitronix.github.io/deffcode/latest/recipes/advanced/stabilize-video/#checking-ffmpeg-for-vidstab-support)
+
+!!! warning "FFGear reads the whole source once before the first frame"
+    `FFGear(...)` therefore blocks until that first pass ends, which can take minutes for long videos, and network sources are downloaded again. Use `logging=True` to see when it starts.
+
+!!! info "If stabilization isn't possible, FFGear logs a warning and returns the original frames. This is the case for live or endless sources, multiple inputs, `-filter_complex`, and FFmpeg without `libvidstab`."
+
+!!! tip "For cameras and other live sources, use VidGear's own [Stabilizer Class ➶](../stabilizer/) instead."
+
+```python linenums="1" hl_lines="6 9"
+# import required libraries
+from vidgear.gears import FFGear
+import cv2
+
+# stabilize with stronger smoothing (or use `True` for default settings)
+options = {"-stabilize": {"shakiness": 8, "smoothing": 30}}
+
+# open the video file (waits for the first pass)
+stream = FFGear(source="foo.mp4", logging=True, **options).start()
+
+# loop over
+while True:
+
+    # read stabilized frames from stream
+    frame = stream.read()
+
+    # check for frame if Nonetype
+    if frame is None:
+        break
+
+    # {do something with the frame here}
+
+    # Show output window
+    cv2.imshow("Output", frame)
+
+    # check for 'q' key if pressed
+    key = cv2.waitKey(1) & 0xFF
+    if key == ord("q"):
+        break
+
+# close output window
+cv2.destroyAllWindows()
+
+# safely close video stream
+stream.stop()
+```
+
+!!! example "See [DeFFcode's recipe ➶](https://abhitronix.github.io/deffcode/latest/recipes/advanced/stabilize-video/#tuning-the-stabilization) for all options, such as `zoom` and `tripod`."
+
+&nbsp;
+
 ## Using FFGear with Sequence of images
 
 FFGear supports **Image Sequences** such as Sequential(`img%03d.png`) and Glob pattern(`*.png`) in real-time.

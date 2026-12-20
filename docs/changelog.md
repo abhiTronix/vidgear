@@ -27,10 +27,12 @@ limitations under the License.
     - [x] **StreamGear:** `-enable_force_termination` now kills FFmpeg if it ignores `SIGTERM` for 2 seconds, instead of waiting for it forever _(#502)_.
     - [x] **StreamGear:** Added `-ffprefixes` _(list)_ attribute for FFmpeg options before the `-video_source` input in Single-Source Mode _(e.g. `-rtsp_transport`, `-protocol_whitelist`, `-ss`, `-hwaccel`)_, also used when validating the source _(#504)_.
     - [x] **Helper:** `validate_video` also accepts a list of FFmpeg input arguments, same as `validate_audio` _(#504)_.
+    - [x] **FFGear:** Added video stabilization for files through FFmpeg's `vid.stab` filters, with the `-stabilize` option of `deffcode>=0.3.3` _(#510)_.
     - [x] **NetGear_Async:** Added `send_hwm` attribute _(sender queue length with `zmq.PUSH/zmq.PULL` pattern, default `4`)_, same as NetGear _(#506)_.
     - [x] **NetGear/NetGear_Async:** With `zmq.PUB/zmq.SUB` pattern, the sender now waits 0.5 seconds before its termination signal _(`close()`, `aclose()` or NetGear's `send(None)`)_, so it's no longer dropped behind the last queued frame and receivers end promptly. It's still best-effort _(#507)_.
-    - [x] **Tests:** Added `test_stop_process_tree` for stopping FFmpeg behind a launcher shim on Windows _(#502)_, `test_stop_from_multiple_threads` for simultaneous FFGear `stop()` calls _(#508)_, `test_disable_ffmpeg_window` for FFGear on Windows _(abhiTronix/deffcode#113)_, `test_check_output_no_window` for FFmpeg checks on Windows, `test_netgear_async_push_queue_bounded` for `send_hwm` _(#506)_, and `test_pubsub_termination_delivered`/`test_netgear_async_pubsub_termination` for the `zmq.PUB/zmq.SUB` termination signal _(#507)_. Added `test_output_params_order` for WriteGear _(#501)_, and `test_ss_ffprefixes`/`test_ffprefixes_invalid` for StreamGear _(#504)_.
+    - [x] **Tests:** Added `test_stop_process_tree` for stopping FFmpeg behind a launcher shim on Windows _(#502)_, `test_stop_from_multiple_threads` for simultaneous FFGear `stop()` calls _(#508)_, `test_disable_ffmpeg_window` for FFGear on Windows _(abhiTronix/deffcode#113)_, `test_check_output_no_window` for FFmpeg checks on Windows, `test_netgear_async_push_queue_bounded` for `send_hwm` _(#506)_, and `test_pubsub_termination_delivered`/`test_netgear_async_pubsub_termination` for the `zmq.PUB/zmq.SUB` termination signal _(#507)_. Added `test_output_params_order` for WriteGear _(#501)_, and `test_ss_ffprefixes`/`test_ffprefixes_invalid` for StreamGear _(#504)_. Added `test_stabilize`/`test_stabilize_fallback` for FFGear's `-stabilize` _(#510)_, `test_check_gstreamer_support_logging` _(#503)_, and `test_generate_webdata_logging` _(#505)_.
     - [x] **Docs:** Documented WriteGear's parameter order around an extra `-i`, and fixed the `-clones` example that had input options below it _(#501)_.
+    - [x] **Docs:** Added FFGear video stabilization usage example, parameter and FAQ; compared it with the Stabilizer class _(#510)_.
 
 ??? danger "Breaking Updates/Changes"
     - [ ] 💥 **FFGear:** Requires `deffcode>=0.3.3`.
@@ -46,6 +48,8 @@ limitations under the License.
     - [x] **WriteGear:** Fixed `-codec:v` being overridden by the default encoder. It's now an alias of `-vcodec`, same as `-c:v`.
     - [x] **NetGear_Async:** Fixed the `zmq.PUSH/zmq.PULL` sender queueing up to 1000 raw frames in memory _(about 6 GB at 1080p)_ with a slow or absent receiver _(#506)_.
     - [x] **Helper:** Fixed FFmpeg checks _(version, encoders, pixel formats, etc.)_ flashing console windows in windowed apps on Windows, even with WriteGear's `-disable_ffmpeg_window`. `check_output` now always uses `CREATE_NO_WINDOW`.
+    - [x] **Helper:** Fixed `check_gstreamer_support(logging=False)` still logging a `GStreamer not found!` warning _(#503)_.
+    - [x] **WebGear/WebGear_RTC:** Fixed a `CRITICAL` message about missing data-files on a normal first run, even with `logging=False`. It's now logged only when existing data-files are overwritten _(#505)_.
 
 ## v0.4.0 (2026-12-13)
 

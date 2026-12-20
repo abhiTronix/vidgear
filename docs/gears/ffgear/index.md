@@ -36,6 +36,7 @@ FFGear API provides **direct, transparent access** to the full **FFdecoder** fea
 - [x] **Per-Frame Metadata Extraction** — asynchronous frame metadata extraction through the `showinfo` filter.
 - [x] **Live Complex Filtergraphs** — support for live simple and complex FFmpeg filter pipelines.
 - [x] **Multi-Input Sources** — multiple simultaneous inputs routed via `-map` or `-filter_complex`.
+- [x] **Video Stabilization** — steady shaky video files with FFmpeg's two-pass `vid.stab` filters.
 - [x] **Wide Source Support** — capture USB, virtual, and IP camera feeds by index similar to OpenCV, along with support for multimedia files, image sequences, desktop screen capture, and network streams *(HTTP(s), RTSP/RTP, etc.)*.
 
 Internally, FFGear employs the [**Threaded Queue mode**](../../bonus/TQM/) (configurable via `QUEUE_SIZE`, `THREADED_QUEUE_MODE`, `THREAD_TIMEOUT`) for zero-bottleneck asynchronous frame delivery, and maintains the standard OpenCV-Python coding syntax for drop-in integration.

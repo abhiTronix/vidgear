@@ -47,6 +47,10 @@ def Stabilizer(
     """
     Factory that returns a stabilizer instance for the requested `mode`.
 
+    !!! tip "FFGear also provides its own stabilizer through FFmpeg"
+        For video files, FFGear's `-stabilize` option stabilizes frames with FFmpeg's `vid.stab` filters while
+        decoding. It reads the whole source first, so use this class for live sources.
+
     Parameters:
         mode (StabilizerMode): selects the stabilization algorithm.
             Defaults to `StabilizerMode.ASW`.

@@ -89,6 +89,12 @@ Use FFGear when you need GPU decoding, advanced FFmpeg pipelines, or YUV pixel f
 
 &thinsp;
 
+## How to stabilize shaky video with FFGear?
+
+**Answer:** For video files, pass `{"-stabilize": True}` via the `options` dictionary. It requires `deffcode>=0.3.3` and FFmpeg built with `libvidstab`, and FFGear reads the whole file once before returning the first frame. See [Usage Examples ➶](../gears/ffgear/usage/#using-ffgear-with-video-stabilization). For cameras and live streams, use the [Stabilizer Class ➶](../gears/stabilizer/) instead.
+
+&thinsp;
+
 ## How to open RTSP/RTP network streams with FFGear?
 
 **Answer:** Simply provide the RTSP/RTP URL as the `source` parameter. You can also pass FFmpeg transport parameters via `options` (e.g. `{"-rtsp_transport": "tcp"}`). See [Usage Examples ➶](../gears/ffgear/usage/#using-ffgear-with-network-streams).

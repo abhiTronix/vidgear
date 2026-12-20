@@ -228,6 +228,7 @@ All remaining keys in `options` are forwarded **directly** to [FFdecoder's `ffpa
 | `-extract_metadata` | bool | Enables per-frame metadata extraction via `showinfo` filter. `read()` returns `(frame, metadata)` tuples. |
 | `-ffprefixes` | list | Additional FFmpeg CLI prefixes (e.g. `["-stream_loop", "-1"]`, or `["-noautorotate"]` to keep rotated sources in coded orientation). |
 | `-extra_outputs` | list | Additional FFmpeg outputs _(record, transcode or stream)_ written by the same pipeline. See [usage example ➶](advanced/#decoding-with-same-filtering-for-multiple-outputs). |
+| `-stabilize` | bool or dict | Stabilizes shaky video files through FFmpeg's two-pass `vid.stab` filters. Use `True`, or a dict of filter options _(e.g. `{"shakiness": 8, "smoothing": 30}`)_. See [usage example ➶](usage/#using-ffgear-with-video-stabilization). _(requires `deffcode>=0.3.3`)_ |
 | `-capture_stderr` | bool | Captures the last 50 lines of FFmpeg's stderr, retained as FFGear's `stderr_tail` after `stop()` _(requires DeFFcode with `-capture_stderr` support)_. |
 
 !!! tip "Full list of all FFdecoder parameters can be found [here ➶](https://abhitronix.github.io/deffcode/latest/reference/ffdecoder/params/)"
