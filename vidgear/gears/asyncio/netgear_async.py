@@ -691,8 +691,9 @@ class NetGear_Async:
                 self.__queue.get_nowait()
             self.__z_auth is not None and self.__z_auth.stop()
             # release ZMQ context, waiting (off the loop) for lingering messages
+            # shielded, else cancelling drops it while queued behind a busy executor
             if not self.__msg_context.closed:
-                await asyncio.to_thread(self.__msg_context.term)
+                await asyncio.shield(asyncio.to_thread(self.__msg_context.term))
         self.__logging and logger.info(
             "{} successfully terminated!".format(
                 "Receive Mode" if self.__receive_mode else "Send Mode"
