@@ -21,7 +21,7 @@ limitations under the License.
 document$.subscribe(function () {
   // DASH StreamGear demo
   var player_dash = new Clappr.Player({
-    source: 'https://glcdn.githack.com/abhiTronix/vidgear-docs-additionals/-/raw/abc0c193ab26e21f97fa30c9267de6beb8a72295/streamgear_video_segments/DASH/streamgear_dash.mpd',
+    source: 'https://raw.githubusercontent.com/abhiTronix/vidgear-docs-additionals/abc0c193ab26e21f97fa30c9267de6beb8a72295/streamgear_video_segments/DASH/streamgear_dash.mpd',
     plugins: [DashShakaPlayback, LevelSelector],
     shakaConfiguration: {
       streaming: {
@@ -45,13 +45,13 @@ document$.subscribe(function () {
     width: '100%',
     height: '100%',
     parentId: '#player_dash',
-    poster: 'https://glcdn.githack.com/abhiTronix/vidgear-docs-additionals/-/raw/abc0c193ab26e21f97fa30c9267de6beb8a72295/streamgear_video_segments/DASH/hd_thumbnail.jpg',
+    poster: 'https://raw.githubusercontent.com/abhiTronix/vidgear-docs-additionals/abc0c193ab26e21f97fa30c9267de6beb8a72295/streamgear_video_segments/DASH/hd_thumbnail.jpg',
     preload: 'metadata',
   })
 
   // HLS StremGear demo
   var player_hls = new Clappr.Player({
-    source: 'https://glcdn.githack.com/abhiTronix/vidgear-docs-additionals/-/raw/abc0c193ab26e21f97fa30c9267de6beb8a72295/streamgear_video_segments/HLS/streamgear_hls.m3u8',
+    source: 'https://raw.githubusercontent.com/abhiTronix/vidgear-docs-additionals/abc0c193ab26e21f97fa30c9267de6beb8a72295/streamgear_video_segments/HLS/streamgear_hls.m3u8',
     plugins: [LevelSelector], // HLS playback is built into @clappr/player
     hlsUseNextLevel: false,
     hlsMinimumDvrSize: 60,
@@ -81,13 +81,13 @@ document$.subscribe(function () {
     width: '100%',
     height: '100%',
     parentId: '#player_hls',
-    poster: 'https://glcdn.githack.com/abhiTronix/vidgear-docs-additionals/-/raw/abc0c193ab26e21f97fa30c9267de6beb8a72295/streamgear_video_segments/HLS/hd_thumbnail.jpg',
+    poster: 'https://raw.githubusercontent.com/abhiTronix/vidgear-docs-additionals/abc0c193ab26e21f97fa30c9267de6beb8a72295/streamgear_video_segments/HLS/hd_thumbnail.jpg',
     preload: 'metadata',
   })
 
   // DASH Stabilizer demo
   var player_stab = new Clappr.Player({
-    source: 'https://glcdn.githack.com/abhiTronix/vidgear-docs-additionals/-/raw/abc0c193ab26e21f97fa30c9267de6beb8a72295/stabilizer_video_chunks/stabilizer_dash.mpd',
+    source: 'https://raw.githubusercontent.com/abhiTronix/vidgear-docs-additionals/abc0c193ab26e21f97fa30c9267de6beb8a72295/stabilizer_video_chunks/stabilizer_dash.mpd',
     plugins: [DashShakaPlayback],
     shakaConfiguration: {
       streaming: {
@@ -100,7 +100,7 @@ document$.subscribe(function () {
     width: '100%',
     height: '100%',
     parentId: '#player_stab',
-    poster: 'https://glcdn.githack.com/abhiTronix/vidgear-docs-additionals/-/raw/abc0c193ab26e21f97fa30c9267de6beb8a72295/stabilizer_video_chunks/hd_thumbnail_2.png',
+    poster: 'https://raw.githubusercontent.com/abhiTronix/vidgear-docs-additionals/abc0c193ab26e21f97fa30c9267de6beb8a72295/stabilizer_video_chunks/hd_thumbnail_2.png',
     preload: 'metadata',
   })
 })
