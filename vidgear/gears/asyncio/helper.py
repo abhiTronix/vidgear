@@ -201,13 +201,13 @@ def generate_webdata(
         or not validate_webdata(template_dir, ["index.html", "404.html", "500.html"])
         or not validate_webdata(js_static_dir, js_files)
     ):
-        logger.critical(
-            "Overwriting existing {} data-files with bundled default data-files!".format(
-                c_name.capitalize()
+        # nothing to overwrite on a normal first run, so stay quiet
+        if overwrite_default or os.path.isdir(path):
+            logger.critical(
+                "Overwriting existing {} data-files with bundled default data-files!".format(
+                    c_name.capitalize()
+                )
             )
-            if overwrite_default
-            else "Failed to detect critical {} data-files!".format(c_name.capitalize())
-        )
         # copy default files bundled with vidgear, other files in `path` are left untouched
         logging and logger.info("Copying bundled default data-files to `{}`".format(path))
         # (`copyfile` skips permission bits, as read-only installs would make copies read-only too)

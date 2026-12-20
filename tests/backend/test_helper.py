@@ -293,6 +293,24 @@ def test_generate_webdata_bundled(tmp_path, c_name):
     assert extra.read_text() == "extra"
 
 
+@pytest.mark.parametrize("c_name", ["webgear", "webgear_rtc"])
+def test_generate_webdata_logging(tmp_path, monkeypatch, caplog, c_name):
+    """
+    First run is silent with `logging=False`, but replacing existing files is always logged
+    """
+    monkeypatch.setattr(log.getLogger("Helper_Async"), "handlers", [caplog.handler])
+    path = generate_webdata(str(tmp_path), c_name=c_name)
+    assert not caplog.records
+    # an incomplete folder is refilled, which replaces user's other files too
+    Path(path, "templates", "404.html").unlink()
+    generate_webdata(str(tmp_path), c_name=c_name)
+    assert [r.levelname for r in caplog.records] == ["CRITICAL"]
+    # new folder with logging enabled
+    caplog.clear()
+    generate_webdata(str(tmp_path / "new"), c_name=c_name, logging=True)
+    assert [r.levelname for r in caplog.records] == ["INFO"]
+
+
 @pytest.mark.xfail(raises=Exception)
 def test_validate_webdata():
     """
@@ -615,6 +633,17 @@ def test_check_gstreamer_support():
     """
     expected = re.search(r"GStreamer:\s+YES", cv2.getBuildInformation()) is not None
     assert check_gstreamer_support(logging=True) == expected
+
+
+@pytest.mark.parametrize("logging", [True, False])
+def test_check_gstreamer_support_logging(monkeypatch, caplog, logging):
+    """
+    Missing GStreamer is only logged with `logging=True`
+    """
+    monkeypatch.setattr(cv2, "getBuildInformation", lambda: "GStreamer:                   NO")
+    monkeypatch.setattr(log.getLogger("Helper"), "handlers", [caplog.handler])
+    assert check_gstreamer_support(logging=logging) is False
+    assert ("GStreamer not found!" in caplog.text) == logging
 
 
 @pytest.mark.parametrize(
