@@ -393,7 +393,7 @@ def check_gstreamer_support(logging: bool = False) -> bool:
         logging and logger.debug("Found GStreamer version:{}".format(version[0]))
         return version[0] >= "1.0.0"
     else:
-        logger.warning("GStreamer not found!")
+        logging and logger.warning("GStreamer not found!")
         return False
 
 
