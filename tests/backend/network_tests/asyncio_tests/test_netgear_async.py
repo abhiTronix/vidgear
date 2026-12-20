@@ -24,8 +24,10 @@ import asyncio
 import logging as log
 import os
 import pickle
+import threading
 import time
 import warnings
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import msgspec
@@ -217,6 +219,28 @@ async def test_netgear_async_aclose_cancelled():
     with pytest.raises(asyncio.CancelledError):
         await closing
     assert server._NetGear_Async__msg_socket.closed
+    assert server._NetGear_Async__msg_context.closed
+
+
+@pytest.mark.asyncio
+async def test_netgear_async_aclose_cancelled_busy_executor():
+    """
+    ZMQ context is released even if `aclose()` is cancelled while that's queued behind a busy executor
+    """
+    executor = ThreadPoolExecutor(max_workers=1)
+    asyncio.get_running_loop().set_default_executor(executor)
+    release = threading.Event()
+    executor.submit(release.wait, 30)
+    server = NetGear_Async(port=get_free_port(), pattern=2, timeout=1.0)
+    closing = asyncio.ensure_future(server.aclose())
+    try:
+        await asyncio.sleep(0.1)  # context termination is queued now
+        closing.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await closing
+    finally:
+        release.set()
+    await asyncio.to_thread(lambda: None)  # runs after the queued termination
     assert server._NetGear_Async__msg_context.closed
 
 
