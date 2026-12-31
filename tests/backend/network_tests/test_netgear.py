@@ -449,6 +449,41 @@ def test_send_timeout_reconnects_instead_of_blocking(pattern, port):
         server.close()
 
 
+@pytest.mark.parametrize("pattern", [0, 1])
+def test_send_timeout_reconnects_before_abandoning(pattern, port):
+    """
+    A send-side timeout with retries left closes the socket, builds a replacement with the
+    same send timeout, and returns, and only the following timeout exhausts the budget (#515)
+    """
+
+    class _TimedOutSocket:
+        """Stands in for a socket whose send can never be queued."""
+
+        def __init__(self):
+            self.closed = False
+
+        def send_multipart(self, *args, **kwargs):
+            raise zmq.Again()
+
+        def close(self, linger=0):
+            self.closed = True
+
+    server = NetGear(port=port, pattern=pattern, max_retries=2, request_timeout=4)
+    try:
+        first = _TimedOutSocket()
+        server._NetGear__msg_socket = first
+        assert server.send(small_frame()) is None
+        assert first.closed
+        replacement = server._NetGear__msg_socket
+        assert replacement is not first
+        assert replacement.sndtimeo == 4000
+        server._NetGear__msg_socket = _TimedOutSocket()
+        with pytest.raises(RuntimeError, match="Abandoning"):
+            server.send(small_frame())
+    finally:
+        server.close()
+
+
 @pytest.mark.parametrize(
     "pattern, target_data, expected, options",
     [
