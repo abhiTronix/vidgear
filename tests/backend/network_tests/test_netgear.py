@@ -411,6 +411,44 @@ def test_secure_mode_reconnect_keeps_curve(port, tmp_path):
         server.close()
 
 
+@pytest.mark.parametrize("pattern", [0, 1])
+def test_send_timeout_bounds_synchronous_patterns(pattern, port):
+    """
+    A failed handshake can drop the connection queue, leaving `send_multipart` with nowhere
+    to put the message, so the send itself must be bounded by `request_timeout` (#515)
+    """
+    server = NetGear(port=port, pattern=pattern, request_timeout=4)
+    try:
+        assert server._NetGear__msg_socket.sndtimeo == 4000
+    finally:
+        server.close()
+
+
+@pytest.mark.parametrize("pattern", [0, 1])
+def test_send_timeout_reconnects_instead_of_blocking(pattern, port):
+    """
+    A send that times out is handled like a missing reply: the socket reconnects and the
+    usual retry limit applies, instead of `zmq.Again` escaping from `send()` (#515)
+    """
+
+    class _TimedOutSocket:
+        """Stands in for a socket whose send can never be queued."""
+
+        def send_multipart(self, *args, **kwargs):
+            raise zmq.Again()
+
+        def close(self, linger=0):
+            pass
+
+    server = NetGear(port=port, pattern=pattern, max_retries=1, request_timeout=4)
+    try:
+        server._NetGear__msg_socket = _TimedOutSocket()
+        with pytest.raises(RuntimeError, match="Abandoning"):
+            server.send(small_frame())
+    finally:
+        server.close()
+
+
 @pytest.mark.parametrize(
     "pattern, target_data, expected, options",
     [

@@ -615,6 +615,10 @@ class NetGear:
                 sock.sndhwm = self.__send_hwm
                 sock.sndtimeo = self.__request_timeout
                 sock.immediate = True
+            if self.__pattern in (0, 1) and not self.__receive_mode:
+                # bound the send itself: when a failed handshake drops the connection queue,
+                # `send_multipart` has nowhere to put the message and would block forever
+                sock.sndtimeo = self.__request_timeout
             if self.__curve_keys is not None:
                 secret, public, server_public = self.__curve_keys
                 sock.curve_secretkey = secret
@@ -977,6 +981,11 @@ class NetGear:
                 raise RuntimeError(
                     "[NetGear:ERROR] :: Client(s) seems to be offline, `send()` timed out!"
                 ) from e
+            if self.__pattern < 2 and not self.__msg_flag:
+                # The send itself timed out, so treat it like a missing reply: reconnect,
+                # and raise once `max_retries` is exhausted
+                self.__reconnect()
+                return None
             raise
 
         # asynchronous patterns don't wait for confirmation
