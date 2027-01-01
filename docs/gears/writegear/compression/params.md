@@ -135,12 +135,15 @@ This parameter allows us to exploit almost all FFmpeg supported parameters effor
 
     ??? info "Parameter order around an extra input (`-i`)"
 
-        FFmpeg applies the parameters above an extra `-i` to that input, and the ones below it to the output. So define input options _(e.g. `-f`, `-ac`, `-ar`, `-thread_queue_size`, `-ss`, `-itsoffset`)_ **above** `-i`:
+        FFmpeg applies the parameters above an extra `-i` to that input, and the ones below it to the output. So define input options _(e.g. `-f`, `-ac`, `-ar`, `-ss`, `-itsoffset`)_ **above** `-i`:
 
         ```python
         # executes as `ffmpeg <piped frames> -f alsa -ac 1 -i hw:1 -vcodec libx264 -crf 20 <output>`
         output_params = {"-vcodec": "libx264", "-crf": 20, "-f": "alsa", "-ac": 1, "-i": "hw:1"}
         ```
+
+        !!! note "`-thread_queue_size` and FFmpeg versions"
+            FFmpeg applied this option to inputs up to 9.0, and applies it to the muxer only from 9.1, where putting it above `-i` fails with `Option thread_queue_size ... cannot be applied to input url`. On older versions, add it above `-i` _(e.g. `{"-thread_queue_size": "512"}`)_ when a live input drops packets. On 9.1 or newer, it only grows the output queue, so leave it below `-i`.
 
         Common output-only parameters _(e.g. `-vcodec`/`-c:v`, `-crf`, `-preset`, `-tune`, `-b:v`, `-maxrate`, `-bufsize`, `-pix_fmt`, `-profile:v`, `-g`, `-vf`, `-map`)_ always apply to the output: WriteGear moves them below the last `-i` itself. Keep any other output parameter below `-i`, including those FFmpeg also accepts for inputs _(e.g. `-acodec`, `-r`, `-t`)_.
 

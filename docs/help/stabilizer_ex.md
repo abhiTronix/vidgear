@@ -72,7 +72,6 @@ In this example code, we will merging the audio from a Audio Device _(for e.g. W
             output_params = {
                 "-f": "dshow", # !!! warning: always keep this line above "-i" parameter !!!
                 "-i":"audio=Microphone (USB2.0 Camera)",
-                "-thread_queue_size": "512",
                 "-ac": "2",
                 "-acodec": "aac",
                 "-ar": "44100",
@@ -117,7 +116,6 @@ In this example code, we will merging the audio from a Audio Device _(for e.g. W
             ```python
             # assign appropriate input audio-source
             output_params = {
-                "-thread_queue_size": "512",
                 "-ac": "2",
                 "-ar": "48000",
                 "-f": "alsa", # !!! warning: always keep this line above "-i" parameter !!!
@@ -159,7 +157,6 @@ In this example code, we will merging the audio from a Audio Device _(for e.g. W
             ```python
             # assign appropriate input audio-source
             output_params = {
-                "-thread_queue_size": "512",
                 "-ac": "2",
                 "-ar": "48000",
                 "-f": "avfoundation", # !!! warning: always keep this line above "-audio_device_index" parameter !!!
@@ -170,11 +167,15 @@ In this example code, we will merging the audio from a Audio Device _(for e.g. W
         !!! failure "If audio still doesn't work then reach us out on [Gitter ➶](https://gitter.im/vidgear/community) Community channel"
 
 
+!!! note "If live audio drops packets"
+
+    FFmpeg's `-thread_queue_size` can help, but only on the input with FFmpeg older than 9.1: add `"-thread_queue_size": "512"` **above** the `-f` and `-i` lines. FFmpeg 9.1 accepts it for the muxer only, so above `-i` it fails with `Option thread_queue_size ... cannot be applied to input url`.
+
 !!! danger "Make sure this `-i` audio-source it compatible with provided video-source, otherwise you could encounter multiple errors or no output at all."
 
 !!! warning "You **MUST** use [`-input_framerate`](../gears/writegear/compression/params/#supported-parameters) attribute to set exact value of input framerate when using external audio in Real-time Frames mode, otherwise audio delay will occur in output streams."
 
-```python linenums="1" hl_lines="14-19"
+```python linenums="1" hl_lines="14-18"
 # import required libraries
 from vidgear.gears import WriteGear
 from vidgear.gears.stabilizer import Stabilizer
@@ -189,7 +190,6 @@ stab = Stabilizer(smoothing_radius=30, crop_n_zoom=True, border_size=5, logging=
 # change with your webcam soundcard, plus add additional required FFmpeg parameters for your writer
 output_params = {
     "-input_framerate": stream.get(cv2.CAP_PROP_FPS) if stream.get(cv2.CAP_PROP_FPS) > 0 else 30, # unknown FPS is `-1` on OpenCV 5.x
-    "-thread_queue_size": "512",
     "-ac": "2",
     "-ar": "48000",
     "-f": "alsa", # (1)
