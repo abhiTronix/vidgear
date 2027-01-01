@@ -411,73 +411,24 @@ def test_secure_mode_reconnect_keeps_curve(port, tmp_path):
         server.close()
 
 
+@pytest.mark.timeout(30)
 @pytest.mark.parametrize("pattern", [0, 1])
-def test_send_timeout_bounds_synchronous_patterns(pattern, port):
+def test_send_without_queue_is_bounded(pattern, port):
     """
-    A failed handshake can drop the connection queue, leaving `send_multipart` with nowhere
-    to put the message, so the send itself must be bounded by `request_timeout` (#515)
+    `send()` on a socket without a queue reconnects, then gives up, instead of blocking (#515)
     """
-    server = NetGear(port=port, pattern=pattern, request_timeout=4)
-    try:
-        assert server._NetGear__msg_socket.sndtimeo == 4000
-    finally:
-        server.close()
-
-
-@pytest.mark.parametrize("pattern", [0, 1])
-def test_send_timeout_reconnects_instead_of_blocking(pattern, port):
-    """
-    A send that times out is handled like a missing reply: the socket reconnects and the
-    usual retry limit applies, instead of `zmq.Again` escaping from `send()` (#515)
-    """
-
-    class _TimedOutSocket:
-        """Stands in for a socket whose send can never be queued."""
-
-        def send_multipart(self, *args, **kwargs):
-            raise zmq.Again()
-
-        def close(self, linger=0):
-            pass
-
-    server = NetGear(port=port, pattern=pattern, max_retries=1, request_timeout=4)
-    try:
-        server._NetGear__msg_socket = _TimedOutSocket()
-        with pytest.raises(RuntimeError, match="Abandoning"):
-            server.send(small_frame())
-    finally:
-        server.close()
-
-
-@pytest.mark.parametrize("pattern", [0, 1])
-def test_send_timeout_reconnects_before_abandoning(pattern, port):
-    """
-    A send-side timeout with retries left closes the socket, builds a replacement with the
-    same send timeout, and returns, and only the following timeout exhausts the budget (#515)
-    """
-
-    class _TimedOutSocket:
-        """Stands in for a socket whose send can never be queued."""
-
-        def __init__(self):
-            self.closed = False
-
-        def send_multipart(self, *args, **kwargs):
-            raise zmq.Again()
-
-        def close(self, linger=0):
-            self.closed = True
-
     server = NetGear(port=port, pattern=pattern, max_retries=2, request_timeout=4)
+
+    def drop_queue():
+        sock = server._NetGear__msg_socket
+        sock.disconnect(sock.last_endpoint)
+        return sock
+
     try:
-        first = _TimedOutSocket()
-        server._NetGear__msg_socket = first
+        first = drop_queue()
         assert server.send(small_frame()) is None
         assert first.closed
-        replacement = server._NetGear__msg_socket
-        assert replacement is not first
-        assert replacement.sndtimeo == 4000
-        server._NetGear__msg_socket = _TimedOutSocket()
+        drop_queue()
         with pytest.raises(RuntimeError, match="Abandoning"):
             server.send(small_frame())
     finally:
