@@ -444,6 +444,10 @@ In this example code, we will merging the audio from a Audio Device _(for e.g. W
     * You're running are Linux machine.
     * You already have appropriate audio driver and software installed on your machine.
 
+!!! note "If live audio drops packets"
+
+    FFmpeg's `-thread_queue_size` can help, but only on the input with FFmpeg older than 9.1: add `"-thread_queue_size": "512"` **above** the `-f` and `-i` lines, next to the other input options. FFmpeg 9.1 accepts the option for the muxer only, so above `-i` it fails with `Option thread_queue_size ... cannot be applied to input url`; leave it out, as in the examples below.
+
 
 ??? tip "Identifying and Specifying sound card on different OS platforms"
     
@@ -482,7 +486,6 @@ In this example code, we will merging the audio from a Audio Device _(for e.g. W
             output_params = {
                 "-f": "dshow", # !!! warning: always keep this line above "-i" parameter !!!
                 "-i":"audio=Microphone (USB2.0 Camera)",
-                "-thread_queue_size": "512",
                 "-ac": "2",
                 "-acodec": "aac",
                 "-ar": "44100",
@@ -527,7 +530,6 @@ In this example code, we will merging the audio from a Audio Device _(for e.g. W
             ```python
             # assign appropriate input audio-source
             output_params = {
-                "-thread_queue_size": "512",
                 "-ac": "2",
                 "-ar": "48000",
                 "-f": "alsa", # !!! warning: always keep this line above "-i" parameter !!!
@@ -569,7 +571,6 @@ In this example code, we will merging the audio from a Audio Device _(for e.g. W
             ```python
             # assign appropriate input audio-source
             output_params = {
-                "-thread_queue_size": "512",
                 "-ac": "2",
                 "-ar": "48000",
                 "-f": "avfoundation", # !!! warning: always keep this line above "-audio_device_index" parameter !!!
@@ -588,7 +589,7 @@ In this example code, we will merging the audio from a Audio Device _(for e.g. W
 
 !!! info "WriteGear ends the output with your last frame, even though a live audio device never ends _(it adds `-shortest`, see [extra inputs](params/#supported-parameters))_."
 
-```python linenums="1" hl_lines="11-16"
+```python linenums="1" hl_lines="11-15"
 # import required libraries
 from vidgear.gears import VideoGear
 from vidgear.gears import WriteGear
@@ -600,7 +601,6 @@ stream = VideoGear(source=0).start()
 # change with your webcam soundcard, plus add additional required FFmpeg parameters for your writer
 output_params = {
     "-input_framerate": stream.framerate,
-    "-thread_queue_size": "512",
     "-ac": "2",
     "-ar": "48000",
     "-f": "alsa", # !!! warning: always keep this line above "-i" parameter !!!
