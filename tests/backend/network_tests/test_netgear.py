@@ -435,6 +435,48 @@ def test_send_without_queue_is_bounded(pattern, port):
         server.close()
 
 
+@pytest.mark.timeout(60)
+def test_reply_dropped_when_sender_leaves(port):
+    """
+    A `PAIR` receiver drops the reply to a sender that has gone, and keeps receiving, instead
+    of waiting forever in the reply (#519)
+    """
+    client = NetGear(
+        address="127.0.0.1", port=port, receive_mode=True, max_retries=1, request_timeout=4
+    )
+    ctx = zmq.Context()
+    # a frame big enough that the sender has gone by the time the receiver answers
+    frame = np.zeros((1080, 1080, 3), np.uint8)
+    header = json.dumps(
+        {
+            "terminate_flag": False,
+            "compression": False,
+            "message": None,
+            "pattern": "0",
+            "dtype": "uint8",
+            "shape": frame.shape,
+        }
+    ).encode()
+    try:
+        # senders that send one frame and leave without waiting for the reply
+        for _ in range(3):
+            peer = ctx.socket(zmq.PAIR)
+            peer.connect("tcp://127.0.0.1:{}".format(port))
+            peer.send_multipart([header, frame.tobytes()])
+            peer.close(linger=2000)
+            time.sleep(0.15)
+        # the frames that were delivered arrive, and then the stream ends instead of hanging
+        received = []
+        item = client.recv()
+        while item is not None:
+            received.append(item.shape)
+            item = client.recv()
+        assert received and set(received) == {(1080, 1080, 3)}
+    finally:
+        client.close()
+        ctx.term()
+
+
 @pytest.mark.parametrize(
     "pattern, target_data, expected, options",
     [
