@@ -825,10 +825,18 @@ class NetGear:
 
             # handle replies in synchronous patterns (before decoding, REP must answer every request)
             if self.__pattern < 2:
-                if self.__bi_mode or self.__multiclient_mode:
-                    self.__send_return_data()
-                else:
-                    self.__msg_socket.send_string("Data received on device: {} !".format(self.__id))
+                try:
+                    # never wait here: a `PAIR` sender that already left can't take the reply (#519)
+                    if self.__bi_mode or self.__multiclient_mode:
+                        self.__send_return_data()
+                    else:
+                        self.__msg_socket.send_string(
+                            "Data received on device: {} !".format(self.__id), zmq.NOBLOCK
+                        )
+                except zmq.Again:
+                    logger.warning(
+                        "Dropped a reply: the sender that asked for it has already gone!"
+                    )
             elif self.__return_data is not None:
                 logger.warning("`return_data` is disabled for this pattern!")
 
@@ -874,13 +882,13 @@ class NetGear:
             )
             self.__msg_socket.send_multipart(
                 [json.dumps(return_dict).encode(), payload],
-                flags=self.__msg_flag,
+                flags=self.__msg_flag | zmq.NOBLOCK,
                 copy=self.__msg_copy,
                 track=self.__msg_track,
             )
         else:
             return_dict["data"] = return_data
-            self.__msg_socket.send_json(return_dict, self.__msg_flag)
+            self.__msg_socket.send_json(return_dict, self.__msg_flag | zmq.NOBLOCK)
 
     def recv(self, return_data: Any = None) -> Any:
         """
