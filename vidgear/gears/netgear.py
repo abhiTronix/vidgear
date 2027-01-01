@@ -246,7 +246,7 @@ class NetGear:
 
         # reliability settings
         self.__max_retries = 3  # synchronous patterns only
-        self.__request_timeout = 4000  # 4 secs (also `send()` timeout for pattern 3)
+        self.__request_timeout = 4000  # 4 secs (also `send()` timeout for patterns 0, 1, 3)
         self.__receive_timeout = None  # patterns 2 & 3 receiver only
         self.__send_hwm = 4  # pattern 3 sender queue length
 
