@@ -93,7 +93,7 @@ steps:
       python -m pip install -U pip wheel cython
       python -m pip install opencv-python==4.12.0.88 
       python -m pip install -U .[asyncio] yt-dlp[default] httpx2 six paramiko pyscreenshot
-      python -m pip install -U codecov pytest pytest-asyncio pytest-cov pytest-timeout mpegdash m3u8 async-asgi-testclient
+      python -m pip install -U codecov-cli pytest pytest-asyncio pytest-cov pytest-timeout mpegdash m3u8 async-asgi-testclient
     displayName: "Install pip dependencies"
 
   - script: |
@@ -102,18 +102,13 @@ steps:
 
   - bash: |
       echo "Exit Code was: $(exit_code)"
-      curl https://keybase.io/codecovsecops/pgp_keys.asc | gpg --no-default-keyring --keyring trustedkeys.gpg --import # One-time step  
-      curl -Os https://cli.codecov.io/latest/macos/codecov
-      curl -Os https://cli.codecov.io/latest/macos/codecov.SHA256SUM
-      curl -Os https://cli.codecov.io/latest/macos/codecov.SHA256SUM.sig
-      gpg --no-default-keyring --keyring trustedkeys.gpg --verify codecov.SHA256SUM.sig codecov.SHA256SUM
-      shasum -a 256 -c codecov.SHA256SUM
-      chmod +x codecov
       if [ "$(exit_code)" != "124" ]; then
-        ./codecov --verbose upload-process --fail-on-error -t $CODECOV_TOKEN -f coverage.xml -C $(Build.SourceVersion) -B $(Build.SourceBranch) -b $(Build.BuildNumber);
+        codecovcli --verbose upload-process --fail-on-error -t $CODECOV_TOKEN -f coverage.xml -C $(Build.SourceVersion) -B $(Build.SourceBranch) -b $(Build.BuildNumber);
       else
         echo "Timeout test - Skipped Codecov!"; 
       fi
     env:
       CODECOV_TOKEN: $(CODECOV_TOKEN) 
     displayName: Upload coverage to CodeCov
+    # fork PRs can't read CODECOV_TOKEN, so the upload would always fail
+    condition: and(succeeded(), ne(variables['System.PullRequest.IsFork'], 'True'))
