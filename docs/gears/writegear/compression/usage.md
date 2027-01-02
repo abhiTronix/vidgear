@@ -446,7 +446,7 @@ In this example code, we will merging the audio from a Audio Device _(for e.g. W
 
 !!! note "If live audio drops packets"
 
-    FFmpeg's `-thread_queue_size` can help, but only on the input with FFmpeg older than 9.1: add `"-thread_queue_size": "512"` **above** the `-f` and `-i` lines, next to the other input options. FFmpeg 9.1 accepts the option for the muxer only, so above `-i` it fails with `Option thread_queue_size ... cannot be applied to input url`; leave it out, as in the examples below.
+    On FFmpeg older than 7.0, add `"-thread_queue_size": "512"` **above** the `-f` and `-i` lines. Leave it out on newer versions, where it has no effect on inputs, and fails from FFmpeg 9.1 _(see [parameter order](params/#supported-parameters))_.
 
 
 ??? tip "Identifying and Specifying sound card on different OS platforms"
