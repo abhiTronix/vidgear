@@ -28,6 +28,8 @@ This parameter enforces [`dxcam`](https://github.com/ra1nty/DXcam) _(on Windows,
 
 !!! info "On Windows with `dxcam` installed, `monitor` selects a `dxcam` output instead: `0` is the first output _(not all screens)_. List them with `dxcam.output_info()`."
 
+!!! warning "With `dxcam`, only one ScreenGear instance at a time can capture a monitor: another one in the same process raises `RuntimeError`, until you `stop()` the first."
+
 !!! warning "Implication of using `monitor` parameter"
     Any value on `monitor` parameter other than `None` in ScreenGear API: 
     

@@ -149,3 +149,21 @@ def test_dxcam():
     assert first_frame(monitor=(0, 0), dxcam_target_fps=30).shape[2] == 3
     # recreate with a different region: singleton must be released
     assert first_frame(top=0, left=0, width=50, height=50).shape == (50, 50, 3)
+
+
+@pytest.mark.skipif(not DXCAM, reason="dxcam is Windows only")
+def test_dxcam_monitor_in_use():
+    first = ScreenGear().start()
+    try:
+        shape = first.read().shape
+        # same monitor, by default and by index
+        for kw in ({}, {"monitor": (0, 0)}):
+            with pytest.raises(RuntimeError, match="already in use"):
+                ScreenGear(**kw, **DIMS)
+        time.sleep(0.2)
+        # first instance is unaffected
+        assert first.read().shape == shape
+    finally:
+        first.stop()
+    # monitor is free again
+    assert first_frame(**DIMS).shape == (60, 100, 3)

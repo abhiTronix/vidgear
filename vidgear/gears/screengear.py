@@ -21,8 +21,9 @@ limitations under the License.
 # import the necessary packages
 import logging as log
 import platform
-from threading import Event, Thread
+from threading import Event, Lock, Thread
 from typing import Any, Self
+from weakref import WeakSet
 
 import cv2
 import numpy as np
@@ -50,6 +51,10 @@ logger = log.getLogger("ScreenGear")
 logger.propagate = False
 logger.addHandler(logger_handler())
 logger.setLevel(log.DEBUG)
+
+# dxcam shares one camera per monitor, so track the ones ScreenGear instances already own
+_dxcam_cameras = WeakSet()
+_dxcam_lock = Lock()
 
 
 class ScreenGear:
@@ -161,12 +166,19 @@ class ScreenGear:
                     )
                 )
             try:
-                self.__capture_object = dxcam.create(
-                    device_idx=device_idx,
-                    output_idx=output_idx,
-                    region=bbox,
-                    output_color="BGR",
-                )
+                with _dxcam_lock:
+                    camera = dxcam.create(
+                        device_idx=device_idx,
+                        output_idx=output_idx,
+                        region=bbox,
+                        output_color="BGR",
+                    )
+                    if camera in _dxcam_cameras:
+                        raise RuntimeError(
+                            "[ScreenGear:ERROR] :: This monitor is already in use by another ScreenGear instance, `stop()` it first. `dxcam` allows only one per monitor."
+                        )
+                    _dxcam_cameras.add(camera)
+                self.__capture_object = camera
             except IndexError as e:
                 raise ValueError(
                     "[ScreenGear:ERROR] :: Invalid `monitor` value {}, no such GPU/monitor. See `dxcam.output_info()`.".format(
@@ -281,7 +293,8 @@ class ScreenGear:
             self.__capture_object.close()
         elif self.__backend == "dxcam":
             # `release()` drops dxcam's cached singleton, `del` does not
-            self.__capture_object.release()
+            with _dxcam_lock:
+                self.__capture_object.release()
 
     def start(self) -> Self:
         """
